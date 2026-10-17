@@ -383,7 +383,7 @@ export function SearchButton() {
       id={SEARCH_BUTTON_ID}
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
-      className="glass-chip flex items-center gap-2 rounded-xl border border-white/[0.1] px-3 py-2 text-sm text-slate-400 hover:border-white/[0.16] hover:text-slate-200 light:border-slate-200 light:text-slate-500 light:hover:text-slate-800"
+      className="glass-chip font-display flex items-center gap-2 rounded-xl border border-white/[0.1] px-3 py-2 text-sm font-semibold text-slate-400 hover:border-white/[0.16] hover:text-slate-200 light:border-slate-200 light:text-slate-500 light:hover:text-slate-800"
       aria-label="Search (Ctrl K)"
     >
       <Search className="h-4 w-4" />
