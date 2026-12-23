@@ -12,6 +12,7 @@ import { auditHref, formatAuditAction, formatAuditDetails } from "@/lib/audit-fo
 import { rankCustomers } from "@/lib/customer-ranking";
 import Link from "next/link";
 import { VIZ } from "@/components/dash-viz/colors";
+import { formatQty } from "@/lib/quantity";
 import { forecastNextMonthRevenue } from "@/lib/ai-tools";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { BarChart3, Download, Wallet, TrendingDown } from "@/components/ui/icons";
@@ -149,7 +150,7 @@ export default async function ReportsPage() {
         </a>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Income (6 months)" value={totalIncome} prefix={CURRENCY_PREFIX} icon={Wallet} color={VIZ.emerald} trend={monthly.map((m) => m.income)} trendLabels={monthly.map((m) => m.longLabel)} />
         <KpiCard label="Expenses (6 months)" value={totalExpense} prefix={CURRENCY_PREFIX} icon={TrendingDown} color={VIZ.red} trend={monthly.map((m) => m.expense)} trendLabels={monthly.map((m) => m.longLabel)} />
         <KpiCard
@@ -351,7 +352,7 @@ export default async function ReportsPage() {
                           {p.name}
                         </Link>
                       </td>
-                      <td className="py-2 pr-3 text-right tabular-nums text-slate-300 light:text-slate-600">{p.units}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums text-slate-300 light:text-slate-600">{formatQty(p.units)}</td>
                       <td className="py-2 pr-3 text-right tabular-nums text-slate-300 light:text-slate-600">{formatCurrency(p.value, { cents: false })}</td>
                       <td className="py-2 text-right tabular-nums text-slate-500">{p.sharePct}%</td>
                     </tr>
@@ -397,7 +398,7 @@ export default async function ReportsPage() {
                           {p.name}
                         </Link>
                       </td>
-                      <td className="py-2 pr-3 text-right tabular-nums text-slate-300 light:text-slate-600">{p.units}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums text-slate-300 light:text-slate-600">{formatQty(p.units)}</td>
                       <td className="py-2 text-right tabular-nums text-slate-300 light:text-slate-600">{formatCurrency(p.value, { cents: false })}</td>
                     </tr>
                   ))}

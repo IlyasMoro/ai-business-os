@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COMPANY_NAME } from "@/lib/brand";
 import type { ComponentType } from "react";
 import { Check } from "@/components/ui/icons";
 import { Logo } from "@/components/brand/logo";
@@ -63,7 +64,7 @@ export function AuthShell({
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} AIBOS</span>
+          <span>© {new Date().getFullYear()} {COMPANY_NAME}</span>
           <nav className="flex gap-5">
             <Link href="/privacy" className="hover:text-slate-700">
               Privacy

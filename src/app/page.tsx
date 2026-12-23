@@ -55,7 +55,7 @@ const STATS = [
 
 // What people see in the browser tab and on Google: what AIBOS is, not just its name.
 export const metadata: Metadata = {
-  title: { absolute: "AIBOS: AI business software with CRM, invoicing, inventory and payroll in one" },
+  title: { absolute: "AIBOS by Synmart: ERP system with CRM, invoicing, inventory, payroll and AI" },
   description:
     "Run CRM, sales, inventory, accounting, HR, payroll and invoicing in one workspace, with an AI Copilot that proposes actions and waits for your approval. 14 day free trial, no credit card.",
 };
@@ -121,12 +121,12 @@ export default function Home() {
           ))}
         </div>
 
-        {/* The AIBOS mark as a map of the product: eight departments around one AI */}
+        {/* A map of the product: eight departments around one AI */}
         <section id="how" className={styles.section}>
           <SectionHead
             eyebrow="How it works"
             title="Eight departments, one AI at the center"
-            sub="Every point of the AIBOS logo is a part of your business. They all feed the AI Copilot in the middle, so it sees the whole picture and can act across all of them."
+            sub="Every point on the map is a part of your business. They all feed the AI Copilot in the middle, so it sees the whole picture and can act across all of them."
           />
           <Reveal className={cn(styles.glass, styles.constellationPanel)}>
             <ModuleConstellation />

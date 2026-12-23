@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL_NAME } from "@/lib/brand";
 import { AuroraBackdrop } from "@/components/landing/aurora-backdrop";
 
 export const metadata = {
@@ -15,13 +16,13 @@ export default function TermsPage() {
         </Link>
 
         <h1 className="mt-6 text-2xl font-semibold text-slate-50">Terms of Service</h1>
-        <p className="mt-2 text-sm text-slate-500">Last updated: July 9, 2026</p>
+        <p className="mt-2 text-sm text-slate-500">Last updated: 23 December 2026</p>
 
         <div className="mt-8 space-y-8 text-sm leading-relaxed">
           <section>
             <p>
               These Terms of Service (&ldquo;Terms&rdquo;) govern access to and use of AIBOS
-              (the &ldquo;Service&rdquo;), operated by [Company Legal Name] (&ldquo;we,&rdquo;
+              (the &ldquo;Service&rdquo;), operated by {LEGAL_NAME} (&ldquo;we,&rdquo;
               &ldquo;us,&rdquo; or &ldquo;the Company&rdquo;). By creating an account or otherwise
               using the Service, you agree to be bound by these Terms. If you do not agree, do not
               use the Service.
@@ -31,7 +32,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-slate-50">1. The Service</h2>
             <p className="mt-2">
-              AIBOS is a multi tenant business management platform that provides tools
+              AIBOS is an ERP system: a multi tenant business management platform that provides tools
               including customer relationship management, sales, inventory, procurement,
               invoicing, accounting, human resources, payroll, project management, a shared
               calendar, support ticketing, marketing campaign tracking, workflow automation, third
@@ -151,7 +152,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-slate-50">12. Governing Law</h2>
             <p className="mt-2">
-              These Terms are governed by the laws of [Jurisdiction], without regard to its
+              These Terms are governed by the laws of South Africa, without regard to its
               conflict of laws principles.
             </p>
           </section>
@@ -159,7 +160,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-slate-50">13. Contact</h2>
             <p className="mt-2">
-              Questions about these Terms can be sent to [Contact Email].
+              Questions about these Terms can be sent through{" "}
+              <Link href="/contact" className="text-cyan-300 hover:text-cyan-200">
+                our contact page
+              </Link>.
             </p>
           </section>
         </div>

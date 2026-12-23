@@ -34,7 +34,7 @@ export function CustomerShell({
         <p className="mt-6 text-center text-xs text-slate-400">
           Powered by{" "}
           <a href="/" target="_blank" rel="noreferrer" className="font-medium text-slate-500 hover:text-slate-700">
-            AIBOS
+            AIBOS by Synmart
           </a>
         </p>
       </div>

@@ -128,7 +128,7 @@ export async function inviteTeamMember(
     await sendEmailForCompany(session.companyId, {
       to: email,
       subject: `You're invited to join ${company?.name ?? "a company"} on AIBOS`,
-      html: `<p>You've been invited to join <strong>${company?.name ?? "a company"}</strong> on AIBOS.</p><p><a href="${inviteUrl}">${inviteUrl}</a></p><p>This link expires in 7 days.</p>`,
+      html: `<p>You've been invited to join <strong>${company?.name ?? "a company"}</strong> on AIBOS, the ERP system from Synmart.</p><p><a href="${inviteUrl}">${inviteUrl}</a></p><p>This link expires in 7 days.</p>`,
     });
   } catch (err) {
     console.error("[team] invite email failed:", err);

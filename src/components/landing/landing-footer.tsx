@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COMPANY_NAME } from "@/lib/brand";
 import { LogoBadge } from "@/components/brand/logo-badge";
 import { ArrowRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
@@ -95,7 +96,7 @@ export function LandingFooter({ className }: { className?: string }) {
         </div>
 
         <div className={styles.footBottom}>
-          <p>© {new Date().getFullYear()} AIBOS. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved. AIBOS is a {COMPANY_NAME} product.</p>
           <p className={styles.footBottomLinks}>
             <Link href="/privacy">Privacy</Link>
             <span aria-hidden>·</span>

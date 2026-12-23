@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { PanelLeftClose, PanelLeftOpen } from "@/components/ui/icons";
-import { LogoBadge } from "@/components/brand/logo-badge";
+import { FlowLogo } from "@/components/brand/flow-logo";
 import { cn } from "@/lib/utils";
 import { TileNav } from "./tile-nav";
 import { UserMenu } from "./user-menu";
@@ -57,8 +57,7 @@ export function Sidebar({
     >
       <div className="flex h-16 shrink-0 items-center justify-center px-2">
         <Link href="/dashboard" aria-label="AIBOS dashboard" className="flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-          {/* The same lockup as the landing page: the mark in its dark badge. */}
-          <LogoBadge iconOnly />
+          <FlowLogo mark={collapsed} className="h-11" />
         </Link>
       </div>
       <TileNav

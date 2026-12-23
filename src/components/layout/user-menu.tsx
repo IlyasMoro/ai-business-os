@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ChevronDown, CircleHelp, CreditCard, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "@/components/ui/icons";
 import { logout } from "@/lib/actions/auth";
+import { COMPANY_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 type Role = "OWNER" | "ADMIN" | "EMPLOYEE";
@@ -214,6 +215,7 @@ export function UserMenu({
                 Sign out
               </button>
             </form>
+            <p className="px-3 pb-1.5 pt-1 text-xs text-slate-500">AIBOS ERP by {COMPANY_NAME}</p>
           </div>
         </div>
       )}

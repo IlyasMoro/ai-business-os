@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL_NAME } from "@/lib/brand";
 import { AuroraBackdrop } from "@/components/landing/aurora-backdrop";
 
 export const metadata = {
@@ -15,12 +16,12 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="mt-6 text-2xl font-semibold text-slate-50">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-slate-500">Last updated: July 9, 2026</p>
+        <p className="mt-2 text-sm text-slate-500">Last updated: 23 December 2026</p>
 
         <div className="mt-8 space-y-8 text-sm leading-relaxed">
           <section>
             <p>
-              This Privacy Policy explains how [Company Legal Name] (&ldquo;we,&rdquo;
+              This Privacy Policy explains how {LEGAL_NAME} (&ldquo;we,&rdquo;
               &ldquo;us,&rdquo; or &ldquo;the Company&rdquo;) collects, uses, and protects
               information in connection with AIBOS (the &ldquo;Service&rdquo;). It applies
               to account holders, the users they invite into their company workspace, and, where
@@ -131,7 +132,10 @@ export default function PrivacyPage() {
             <p className="mt-2">
               Depending on where you are located, you may have rights to access, correct, export,
               or delete personal information we hold about you, or to object to or restrict
-              certain processing. To exercise these rights, contact us at [Contact Email]. If your
+              certain processing. To exercise these rights, contact us through{" "}
+              <Link href="/contact" className="text-cyan-300 hover:text-cyan-200">
+                our contact page
+              </Link>. If your
               information was entered into the Service by your employer or another company using
               the Service, please contact that company directly, as they control that data and we
               act on their instructions.
@@ -169,7 +173,10 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-slate-50">10. Contact</h2>
             <p className="mt-2">
-              Questions about this Privacy Policy can be sent to [Contact Email].
+              Questions about this Privacy Policy can be sent through{" "}
+              <Link href="/contact" className="text-cyan-300 hover:text-cyan-200">
+                our contact page
+              </Link>.
             </p>
           </section>
         </div>

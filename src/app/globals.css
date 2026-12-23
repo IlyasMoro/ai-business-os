@@ -833,3 +833,31 @@ select option {
     transform: translateX(-6px);
   }
 }
+
+/* ---------- The logo's colours (components/brand/flow-logo.tsx) ----------
+   The system's navy and light blue. On dark surfaces the navy is lifted, or
+   it would disappear into them. */
+.flow-logo,
+.flow-logo.on-dark {
+  --fl-name: #ffffff;
+  --fl-top-1: #1b3fbf;
+  --fl-top-2: #3b82f6;
+  --fl-low-1: #22d3ee;
+  --fl-low-2: #0fb5d9;
+  --fl-left-1: #3f74f0;
+  --fl-left-2: #1b3fbf;
+  --fl-right-1: #67e8f9;
+  --fl-right-2: #0fb5d9;
+}
+.light .flow-logo:not(.on-dark),
+.flow-logo.on-light {
+  --fl-name: #0b1f5e;
+  --fl-top-1: #0b1f5e;
+  --fl-top-2: #1b3fbf;
+  --fl-low-1: #22d3ee;
+  --fl-low-2: #0aa5cc;
+  --fl-left-1: #1b3fbf;
+  --fl-left-2: #0b1f5e;
+  --fl-right-1: #22d3ee;
+  --fl-right-2: #0aa5cc;
+}

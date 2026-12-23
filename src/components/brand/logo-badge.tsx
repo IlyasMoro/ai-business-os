@@ -1,29 +1,15 @@
-import Image from "next/image";
+import { COMPANY_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import styles from "@/components/landing/landing.module.css";
+import { FlowLogo } from "@/components/brand/flow-logo";
 
-/**
- * The AIBOS mark in its dark round badge, with the name beside it: the
- * lockup of the landing page's nav bar and footer, also used by the app's
- * menu. `iconOnly` drops the name (the shrunk menu). The name is white on
- * dark surfaces, near black on the light theme unless `onDark` is set.
- */
-export function LogoBadge({ iconOnly = false, onDark = false, className }: { iconOnly?: boolean; onDark?: boolean; className?: string }) {
+/** The logo with "by Synmart" beside it: the landing page's bar and footer. */
+export function LogoBadge({ onDark = false, className }: { onDark?: boolean; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className={styles.navBadge} aria-hidden>
-        <Image src="/logo-mark.png" alt="" width={64} height={64} priority />
+    <span className={cn("inline-flex items-center gap-3", className)}>
+      <FlowLogo tone={onDark ? "on-dark" : "on-light"} className="h-11 sm:h-12" />
+      <span className={cn("hidden border-l pl-3 text-xs font-medium leading-tight min-[420px]:block", onDark ? "border-white/15 text-slate-400" : "border-slate-200 text-slate-500")}>
+        by {COMPANY_NAME}
       </span>
-      {!iconOnly && (
-        <span
-          className={cn(
-            "font-display text-[15px] font-extrabold tracking-[0.18em] text-white",
-            !onDark && "light:text-[#0b0f17]"
-          )}
-        >
-          AIBOS
-        </span>
-      )}
     </span>
   );
 }

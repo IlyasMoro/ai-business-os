@@ -21,22 +21,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const description = "The all in one AI powered platform for running your business.";
+const description = "AIBOS is the ERP system from Synmart: sales, stock, finance, payroll and an AI Copilot in one place.";
 const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: { default: "AIBOS", template: "%s · AIBOS" },
+  title: { default: "AIBOS by Synmart", template: "%s · AIBOS" },
   description,
   openGraph: {
-    title: "AIBOS",
+    title: "AIBOS by Synmart",
     description,
     siteName: "AIBOS",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AIBOS",
+    title: "AIBOS by Synmart",
     description,
   },
 };

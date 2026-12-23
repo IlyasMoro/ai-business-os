@@ -81,7 +81,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
   if (light) {
     return (
       <header className="sticky top-0 z-50 h-0 px-3 sm:px-[4vw] xl:px-0">
-        {/* One floating white pill: the mark in a dark badge, the links in
+        {/* One floating white pill: the logo, the links in
             the middle, the trial as a glossy black pill on the right. The
             header takes no height, so the page runs up behind it. */}
         <div className={cn(styles.navBar, "mx-auto max-w-[1180px] translate-y-3")}>
@@ -91,7 +91,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
             aria-label="AIBOS home"
             className="flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
-            <LogoBadge className="[&>span:last-child]:text-[#0b0f17]" />
+            <LogoBadge />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
