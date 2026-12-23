@@ -28,7 +28,7 @@ export function TaskForm({
   }, [state]);
 
   return (
-    <form ref={formRef} action={formAction} className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <form ref={formRef} action={formAction} className="grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-6">
       <div className="col-span-2">
         <Input aria-label="Task title" name="title" placeholder="Task title" required />
         <FieldError messages={state?.errors?.title} />

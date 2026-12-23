@@ -16,8 +16,8 @@ export function BomLineForm({
   const action = addBomLine.bind(null, productId);
 
   return (
-    <form action={action} className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-      <div className="col-span-2 sm:col-span-3">
+    <form action={action} className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_6rem_auto]">
+      <div className="col-span-2 sm:col-span-1">
         <Select aria-label="Component" name="componentId" defaultValue="" required>
           <option value="" disabled>
             Select a component

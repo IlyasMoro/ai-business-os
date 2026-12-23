@@ -19,7 +19,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
   const roles = await listCompanyRoles(session.companyId);
 
   return (
-    <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
+    <div className="page-settings">
       <BackButton href="/dashboard/team" label="Team" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>

@@ -79,7 +79,7 @@ export default async function AccountPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div>
+      <div className="page-settings">
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">My account</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
           Signed in as {user.email} · {ROLE_LABEL[user.role]} at {user.company.name}

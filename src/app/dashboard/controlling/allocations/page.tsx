@@ -54,8 +54,8 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
         {saved && <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300 light:text-emerald-700">Saved.</p>}
       </div>
 
-      <div className="mt-2 max-w-4xl space-y-4">
-        {allocations.length === 0 && <p className="text-sm text-slate-500">No allocation cycles yet.</p>}
+      <div className="mt-2 space-y-4">
+        {allocations.length === 0 && <p className={`${card} p-8 text-center text-sm text-slate-500`}>No allocation cycles yet.</p>}
         {allocations.map((a) => (
           <div key={a.id} className={`${card} p-5`}>
             <div className="flex items-start justify-between gap-4">
@@ -103,7 +103,7 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
         ))}
       </div>
 
-      <form action={createAllocation} className={`${card} mt-6 max-w-4xl space-y-4 p-5`}>
+      <form action={createAllocation} className={`${card} mt-4 space-y-4 p-5`}>
         <p className="font-semibold text-slate-50 light:text-slate-900">New allocation cycle</p>
         {centers.length < 2 ? (
           <p className="text-sm text-slate-500">You need at least two active cost centers.</p>

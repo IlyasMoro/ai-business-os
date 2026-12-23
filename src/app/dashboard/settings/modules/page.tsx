@@ -36,7 +36,7 @@ export default async function ModulesPage({ searchParams }: { searchParams: Prom
   const savedLabel = modules.find((m) => m.key === saved);
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="page-settings">
       <SettingsTabs role={session.role} current="/dashboard/settings/modules" />
       <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Modules</h1>
       <p className="mt-1 text-sm text-slate-400 light:text-slate-500">

@@ -25,7 +25,7 @@ export default async function AutomationPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="max-w-5xl">
+      <div className="page-settings">
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Automation rules</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
           Rules that run automatically against your data. Stock transfers and purchase orders they draft wait for an owner or admin to approve them.

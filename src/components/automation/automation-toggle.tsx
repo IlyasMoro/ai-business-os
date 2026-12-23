@@ -35,7 +35,7 @@ export function AutomationToggle({
         <p className="mt-0.5 text-sm text-slate-400 light:text-slate-500">{description}</p>
       </div>
       <input ref={hiddenRef} type="hidden" name="enabled" defaultValue={enabled ? "true" : "false"} />
-      <label className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-white/10 transition-colors has-[:checked]:bg-emerald-500/80">
+      <label className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-white/10 transition-colors has-[:checked]:bg-cyan-400 light:has-[:checked]:bg-cyan-500">
         <input
           type="checkbox"
           defaultChecked={enabled}

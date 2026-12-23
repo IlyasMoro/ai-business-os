@@ -36,7 +36,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
     );
 
   return (
-    <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
+    <div className="page-settings">
       <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Messages</h1>
       <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
         What visitors sent through the contact page. Reply by email, then mark the message handled.
@@ -51,7 +51,7 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
         </Link>
       </div>
 
-      <ul className="mt-4 max-w-4xl space-y-3">
+      <ul className="mt-4 space-y-3">
         {messages.length === 0 && (
           <li className="rounded-2xl border border-white/[0.09] px-4 py-8 text-center text-sm text-slate-500 glass light:border-white/80">
             {showAll ? "No messages yet." : "Nothing open. You're all caught up."}

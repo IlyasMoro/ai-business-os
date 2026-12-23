@@ -22,7 +22,7 @@ export default async function ImportCustomersPage({ searchParams }: { searchPara
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="mx-auto max-w-4xl">
+      <div className="page-settings">
         <BackButton href="/dashboard/crm" label="Back to customers" />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

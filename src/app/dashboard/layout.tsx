@@ -111,8 +111,10 @@ export default async function DashboardLayout({
             locked: !branchCtx.canSwitch,
           }}
         />
-        <main className="page-stage flex-1 overflow-y-auto p-4 pb-24 sm:p-6">
-          {access.blocked ? <SubscriptionBlocked reason={access.reason} /> : children}
+        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6">
+          {/* Every page sits in one centred frame, so wide screens keep equal
+              space on both sides. See PAGE WIDTHS in globals.css. */}
+          <div className="page-stage page-frame">{access.blocked ? <SubscriptionBlocked reason={access.reason} /> : children}</div>
         </main>
         <BottomNav hiddenHrefs={hiddenHrefs} badges={badges} copilot={copilot} />
       </div>

@@ -92,7 +92,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
 
       {query && lots.length === 0 && <p className="mt-6 text-sm text-slate-500">No lot or serial matches &quot;{query}&quot;.</p>}
 
-      <div className="mt-6 max-w-4xl space-y-4">
+      <div className="mt-6 space-y-4">
         {lots.map((lot) => {
           const customers = new Map<string, string>();
           for (const m of lot.movements) {
@@ -198,7 +198,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
       </div>
 
       {!query && (
-        <div className={`${card} mt-2 max-w-4xl overflow-x-auto`}>
+        <div className={`${card} mt-2 overflow-x-auto`}>
           <h2 className="px-5 pt-4 text-sm font-semibold text-slate-50 light:text-slate-900">
             Expired or expiring within {inventory.expiryWarningDays} days
           </h2>

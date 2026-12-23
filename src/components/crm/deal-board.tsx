@@ -86,7 +86,7 @@ export function DealBoard({ deals }: { deals: BoardDeal[] }) {
             onDragLeave={() => setOverStage((s) => (s === column.id ? null : s))}
             onDrop={drop(column.id, null)}
             className={cn(
-              "flex w-64 shrink-0 flex-col rounded-xl border p-2 transition-colors",
+              "flex min-w-52 flex-1 flex-col rounded-xl border p-2 transition-colors",
               overStage === column.id ? "border-cyan-400/60 bg-cyan-400/[0.06]" : "border-white/[0.08] bg-white/[0.02] light:border-slate-200 light:bg-slate-50"
             )}
           >

@@ -20,7 +20,7 @@ export default async function ImportProductsPage({ searchParams }: { searchParam
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="mx-auto max-w-4xl">
+      <div className="page-settings">
         <BackButton href="/dashboard/inventory" label="Back to inventory" />
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Import products</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-400 light:text-slate-500">

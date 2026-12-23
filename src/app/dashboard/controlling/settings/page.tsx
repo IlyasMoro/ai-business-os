@@ -20,7 +20,7 @@ export default async function ControllingSettingsPage({ searchParams }: { search
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="mx-auto max-w-5xl">
+      <div>
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Controlling settings</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">How budgets are checked and costs are counted for your business.</p>
         <ControllingTabs active="/dashboard/controlling/settings" />
@@ -30,7 +30,9 @@ export default async function ControllingSettingsPage({ searchParams }: { search
           {saved && <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300 light:text-emerald-700">Saved.</p>}
         </div>
 
-        <div className={`${card} mt-2 max-w-2xl p-5`}>
+        {/* The same frame as the other Controlling tabs, so the tabs stay put. */}
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+        <div className={`${card} p-5`}>
           <p className="font-semibold text-slate-50 light:text-slate-900">Start from a template</p>
           <p className="text-sm text-slate-400 light:text-slate-500">Your fiscal year start stays as it is.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -48,9 +50,9 @@ export default async function ControllingSettingsPage({ searchParams }: { search
           </div>
         </div>
 
-        <form action={updateControllingSettings} className={`${card} mt-4 max-w-2xl space-y-5 p-5`}>
+        <form action={updateControllingSettings} className={`${card} space-y-5 p-5`}>
           <SettingToggle name="enabled" label="Use Controlling" description="Turn this off if you don't budget by department. The Controlling page is hidden while it's off." defaultChecked={s.enabled} />
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid items-start gap-4 sm:grid-cols-3">
             <div>
               <Label htmlFor="fiscalYearStartMonth">Fiscal year starts</Label>
               <Select id="fiscalYearStartMonth" name="fiscalYearStartMonth" defaultValue={s.fiscalYearStartMonth}>
@@ -62,7 +64,7 @@ export default async function ControllingSettingsPage({ searchParams }: { search
               </Select>
             </div>
             <div>
-              <Label htmlFor="overBudgetAction">When an expense goes over budget</Label>
+              <Label htmlFor="overBudgetAction">Over budget</Label>
               <Select id="overBudgetAction" name="overBudgetAction" defaultValue={s.overBudgetAction}>
                 <option value="NONE">Do nothing</option>
                 <option value="WARN">Save and warn</option>
@@ -79,6 +81,7 @@ export default async function ControllingSettingsPage({ searchParams }: { search
           <SettingToggle name="requireCostCenter" label="Require a cost object on expenses" description="Every new expense must name a cost center or internal order." defaultChecked={s.requireCostCenter} />
           <SubmitButton pendingText="Saving...">Save settings</SubmitButton>
         </form>
+        </div>
       </div>
     </div>
   );

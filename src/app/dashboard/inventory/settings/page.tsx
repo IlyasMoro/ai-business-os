@@ -25,7 +25,7 @@ export default async function InventorySettingsPage({ searchParams }: { searchPa
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="mx-auto max-w-5xl">
+      <div className="page-settings">
         <BackButton href="/dashboard/inventory" label="Back to inventory" />
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Inventory settings</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">How stock is costed, and how lot and serial tracked stock is picked and watched for expiry.</p>
@@ -35,7 +35,7 @@ export default async function InventorySettingsPage({ searchParams }: { searchPa
           {saved && <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300 light:text-emerald-700">Saved.</p>}
         </div>
 
-        <div className={`${card} mt-2 max-w-2xl p-5`}>
+        <div className={`${card} mt-2 p-5`}>
           <p className="font-semibold text-slate-50 light:text-slate-900">Start from a template</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {Object.entries(INVENTORY_PRESETS).map(([key, preset]) => (
@@ -52,7 +52,7 @@ export default async function InventorySettingsPage({ searchParams }: { searchPa
           </div>
         </div>
 
-        <form action={updateInventorySettings} className={`${card} mt-4 max-w-2xl space-y-5 p-5`}>
+        <form action={updateInventorySettings} className={`${card} mt-4 space-y-5 p-5`}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="pickingRule">Picking rule</Label>

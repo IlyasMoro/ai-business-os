@@ -194,14 +194,14 @@ export default async function SupportPage({
                     </td>
                     <td className="px-5 py-3">
                       <span
-                        className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 tabular-nums text-xs"
+                        className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
                         style={{
                           borderColor: `${priorityColor[ticket.priority]}40`,
                           backgroundColor: `${priorityColor[ticket.priority]}1a`,
                           color: priorityColor[ticket.priority],
                         }}
                       >
-                        {ticket.priority}
+                        {ticket.priority.charAt(0) + ticket.priority.slice(1).toLowerCase()}
                       </span>
                     </td>
                     <td className="px-5 py-3 text-slate-400 light:text-slate-500">

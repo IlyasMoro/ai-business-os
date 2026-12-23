@@ -80,7 +80,7 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
           </p>
         </div>
       ) : (
-        <div className="mx-auto mt-6 max-w-4xl space-y-6">
+        <div className="mt-6 space-y-6">
           {GROUPS.map((group) =>
             grouped[group.id].length === 0 ? null : (
               <section key={group.id} className="rounded-2xl border border-white/[0.09] p-5 glass light:border-white/80">

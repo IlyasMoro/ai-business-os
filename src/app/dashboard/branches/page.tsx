@@ -30,7 +30,7 @@ export default async function BranchesPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div>
+      <div className="page-settings">
         <SettingsTabs role={session.role} current="/dashboard/branches" />
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Branches</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
