@@ -83,7 +83,7 @@ export const PLANS: Plan[] = [
     branches: 1,
     aiRequests: 500,
     support: "Email",
-    adds: "Google integration",
+    adds: "Gmail integration",
     // The first card on the pricing page, so it lists everything.
     includesLabel: "What's included",
     features: [
@@ -93,7 +93,7 @@ export const PLANS: Plan[] = [
       "Sales, Invoicing, Returns, Support and Marketing",
       "Inventory, Procurement, Projects and Accounting",
       "HR, Payroll and Team",
-      "Google integration for Gmail and Calendar",
+      "Send emails from your own Gmail address",
       "AI Copilot with 500 requests a month",
       "Email support",
     ],
@@ -379,7 +379,7 @@ export const PLAN_MATRIX: PlanRowGroup[] = [
       },
       { label: "AI asks before it acts", values: ALL },
       { label: "Extra AI requests, never expire", values: perPlan(() => `$${AI_TOPUP_PRICE} per ${AI_TOPUP_REQUESTS}`) },
-      { label: "Google integration for Gmail and Calendar", values: withFeature("integrations") },
+      { label: "Send emails from your own Gmail address", values: withFeature("integrations") },
       { label: "Email for invoices, quotes, reminders and notifications", values: ALL },
     ],
   },

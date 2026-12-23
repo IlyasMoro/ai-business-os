@@ -8,12 +8,12 @@ import {
   FolderKanban,
   Plug,
   SlidersHorizontal,
-  Sparkles,
   UserSquare2,
   Users,
   Wallet,
   type Icon,
 } from "@/components/ui/icons";
+import { CopilotMark } from "@/components/brand/copilot-mark";
 import { cn } from "@/lib/utils";
 
 /* The AIBOS mark, told as a story: each of the eight outer dots is one of
@@ -35,7 +35,7 @@ const CORE: Node = {
   tagline: "Reads every department, answers in plain language, and always asks before it acts.",
   modules: ["Dashboard", "AI Copilot", "Calendar"],
   points: ["Answers questions from your live data", "Proposes tasks, emails and orders", "Nothing changes until you approve"],
-  icon: Sparkles,
+  icon: CopilotMark,
   color: "#67e8f9",
 };
 
@@ -138,7 +138,7 @@ export function ModuleConstellation() {
   // The AI Copilot at the center is always lit, so it is not a stop.
   useEffect(() => {
     if (reducedMotion || paused) return;
-    const id = window.setInterval(() => setActive((i) => (i % DEPARTMENTS.length) + 1), 3200);
+    const id = window.setInterval(() => setActive((i) => (i % DEPARTMENTS.length) + 1), 6000);
     return () => window.clearInterval(id);
   }, [reducedMotion, paused]);
 
@@ -235,7 +235,7 @@ export function ModuleConstellation() {
                   color: isActive || isCore ? node.color : "rgb(226 232 240)",
                 }}
               >
-                <Icon className={isCore ? "h-7 w-7 sm:h-8 sm:w-8" : "h-5 w-5 sm:h-6 sm:w-6"} />
+                <Icon className={isCore ? "h-10 w-10 sm:h-12 sm:w-12" : "h-5 w-5 sm:h-6 sm:w-6"} />
               </span>
               <span
                 className={cn(
@@ -255,7 +255,7 @@ export function ModuleConstellation() {
           a capital title in the landing heading style, an accent rule in the
           node's colour, its modules as chips and three points. */}
       <div className="flex min-h-[24rem] flex-col sm:min-h-[26rem]">
-        <div key={current.name} className="animate-fade-up">
+        <div key={current.name} className="animate-fade-up" style={{ animationDuration: "0.35s" }}>
           <div className="flex items-baseline justify-between gap-4">
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-cyan-400">
               {active === 0 ? "At the center" : "Department"}

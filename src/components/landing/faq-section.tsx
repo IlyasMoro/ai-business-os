@@ -61,7 +61,7 @@ export function FaqSection({ light = false }: { light?: boolean }) {
             <ShieldCheck className={cn("h-5 w-5", light ? "text-cyan-400" : "text-emerald-400")} />
             <p className="mt-3 text-sm font-semibold text-slate-100">How we handle your data</p>
             <p className={cn("mt-1 text-sm leading-relaxed", light ? "text-white/70" : "text-slate-400")}>
-              Every detail on storage, sharing and the AI provider is in our policy.
+              What we store, who processes it for us, and what the AI is sent.
             </p>
             <Link
               href="/privacy"
@@ -138,7 +138,7 @@ export function FaqRows({
                   : "border-white/15 text-slate-300 group-open:border-blue-400/50 group-open:bg-blue-500/15 group-open:text-blue-300"
               )}
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4 [&_path]:stroke-current [&_path]:[stroke-width:10]" />
             </span>
           </summary>
           <p

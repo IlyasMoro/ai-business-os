@@ -18,7 +18,7 @@ const TONES = {
     muted: "text-[#6b7686]",
     box: "border-[#d5dce5] bg-[#f6f8fb]",
     step: "border-[#d5dce5] bg-white text-[#0b1f5e] hover:bg-[#eef2f7]",
-    accent: "accent-blue-600",
+    accent: "accent-[#0891b2] [color-scheme:light]",
     line: "border-[#e6e9ee]",
   },
   app: {
@@ -27,7 +27,7 @@ const TONES = {
     muted: "text-slate-400 light:text-slate-500",
     box: "border-white/[0.08] bg-white/[0.03] light:border-slate-200 light:bg-slate-50",
     step: "border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/10 light:border-slate-300 light:bg-white light:text-slate-800",
-    accent: "accent-blue-500",
+    accent: "accent-cyan-400",
     line: "border-white/[0.06] light:border-slate-200",
   },
 } as const;
@@ -39,9 +39,12 @@ function Stepper({
   max,
   onChange,
   tone,
+  shown,
 }: {
   label: string;
   value: number;
+  /** What to show instead of the count, e.g. the requests the packs add up to. */
+  shown?: string;
   min: number;
   max: number;
   /** Called with +1 or -1. */
@@ -54,8 +57,8 @@ function Stepper({
       <button type="button" className={btn} onClick={() => onChange(-1)} disabled={value <= min} aria-label={`Fewer ${label.toLowerCase()}`}>
         <Minus className="h-3.5 w-3.5" />
       </button>
-      <span className={cn("w-8 text-center", tone.value)} aria-live="polite">
-        {value}
+      <span className={cn("min-w-8 text-center", tone.value)} aria-live="polite">
+        {shown ?? value}
       </span>
       <button type="button" className={btn} onClick={() => onChange(1)} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`}>
         <Plus className="h-3.5 w-3.5" />
@@ -150,10 +153,7 @@ export function EnterpriseBuilder({
               {ENTERPRISE.aiIncluded.toLocaleString("en-US")} included, then ${ENTERPRISE.aiPackPrice} per {ENTERPRISE.aiPackSize}
             </p>
           </div>
-          <div className="text-right">
-            <Stepper label="AI request packs" value={config.aiPacks} min={0} max={ENTERPRISE.maxAiPacks} onChange={(delta) => update((c) => ({ aiPacks: c.aiPacks + delta }))} tone={tone} />
-            <p className={cn("mt-1 text-xs tabular-nums", tone.muted)}>{aiTotal.toLocaleString("en-US")} a month</p>
-          </div>
+          <Stepper shown={aiTotal.toLocaleString("en-US")} label="AI request packs" value={config.aiPacks} min={0} max={ENTERPRISE.maxAiPacks} onChange={(delta) => update((c) => ({ aiPacks: c.aiPacks + delta }))} tone={tone} />
         </div>
 
         <label className="flex cursor-pointer items-center justify-between gap-3">

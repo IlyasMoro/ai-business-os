@@ -42,7 +42,7 @@ export function PricingPlans() {
             <div key={plan.id} className={cn(styles.plan, plan.popular && cn(styles.glass, styles.planFeat))}>
               <div className={styles.planHead}>
                 <h2 className={styles.planName}>{plan.name}</h2>
-                {plan.popular && <span className={styles.planBadge}>Most popular</span>}
+                {plan.popular && <span className={styles.planBadge}>Recommended</span>}
               </div>
               <p className={styles.planTag}>{plan.tagline}</p>
 

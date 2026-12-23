@@ -54,7 +54,7 @@ export function PricingCompare() {
               <th key={plan.id} scope="col" className={cn("px-1.5 pb-5 pt-6 text-center align-bottom sm:px-3", plan.popular && growthCol)}>
                 {plan.popular && (
                   <span className="mb-2 hidden rounded-full bg-cyan-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#0a1428] sm:inline-block">
-                    Most popular
+                    Recommended
                   </span>
                 )}
                 <span className="block text-xs font-extrabold uppercase tracking-[0.06em] text-[#0b1f5e] sm:text-sm">

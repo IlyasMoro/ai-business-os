@@ -98,7 +98,7 @@ export function PlanPicker({
           `${plan.aiRequests.toLocaleString("en-US")} AI requests a month`,
           ...(plan.adds ? [plan.adds] : []),
         ],
-        badge: isCurrent(plan.id) ? "Current plan" : plan.id === recommended ? "Fits your team" : plan.popular ? "Most popular" : null,
+        badge: isCurrent(plan.id) ? "Current plan" : plan.id === recommended ? "Fits your team" : plan.popular ? "Recommended" : null,
       };
     }),
     {
@@ -169,7 +169,7 @@ export function PlanPicker({
                 <span
                   className={cn(
                     "absolute -top-2.5 left-4 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                    card.badge === "Most popular"
+                    card.badge === "Recommended"
                       ? "border border-blue-500/60 bg-slate-950 text-blue-300 light:bg-white light:text-blue-700"
                       : "bg-cyan-400 text-[#0a1428]"
                   )}

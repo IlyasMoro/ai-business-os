@@ -128,6 +128,7 @@ function AppPreview() {
   return (
     <div className="relative mb-24 mt-8 max-w-lg" aria-hidden>
       <div style={{ "--d": "0.1s" } as React.CSSProperties} className="auth-rise rounded-2xl border border-white/10 bg-[#0b1430]/60 p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
+        <p className="mb-3 text-xs font-medium text-white/50">Example dashboard</p>
         <div className="grid grid-cols-2 gap-3">
           <PreviewTile label="Revenue this month" value={<CountUp to={1108240} prefix="R " delay={0.3} />} change="+6%" delay="0.2s" />
           <PreviewTile label="Invoices paid" value={<CountUp to={23} suffix=" of 36" delay={0.4} />} change="64%" delay="0.3s" />

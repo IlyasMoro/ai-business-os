@@ -823,8 +823,12 @@
   color: var(--cyan);
 }
 .planTick svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
+}
+.planTick svg path {
+  stroke: currentColor;
+  stroke-width: 12;
 }
 /* Ticks on dark glass (the Growth card). */
 .glass .planTick {
