@@ -85,7 +85,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Who can see payroll and accounting?",
-        a: "Only owners and admins. Employees see the modules they work in, while HR, payroll, accounting and reports stay with the people running the business.",
+        a: "Owners and admins, and any manager you give that access, such as your accountant. Employees see only the modules they work in, never payroll, accounting or HR.",
       },
       {
         q: "Can I export my data?",

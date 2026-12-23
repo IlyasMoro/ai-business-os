@@ -68,7 +68,7 @@ const DEPARTMENTS: Node[] = [
     name: "People",
     tagline: "Hire, pay and organize your team.",
     modules: ["HR", "Payroll", "Team"],
-    points: ["Staff records in one place", "Payroll for the whole team", "Pay kept private to owners and admins"],
+    points: ["Staff records in one place", "Payroll for the whole team", "You choose who can see pay"],
     icon: UserSquare2,
     color: "#f472b6",
   },
@@ -82,7 +82,7 @@ const DEPARTMENTS: Node[] = [
   },
   {
     name: "Insights",
-    tagline: "The whole business in one report, with an AI summary.",
+    tagline: "The whole business in one report, with what stands out.",
     modules: ["Reports"],
     points: ["Six month trends for the whole business", "Profit and margin for every branch", "Income expected next month"],
     icon: BarChart3,
@@ -239,7 +239,7 @@ export function ModuleConstellation() {
               </span>
               <span
                 className={cn(
-                  "pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-xs transition-colors",
+                  "pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0c1526]/90 px-2 py-0.5 text-xs transition-colors",
                   isCore ? "block font-bold text-cyan-200" : "hidden font-medium sm:block",
                   !isCore && (isActive ? "text-white" : "text-slate-300 group-hover:text-white")
                 )}
@@ -253,8 +253,9 @@ export function ModuleConstellation() {
 
       {/* Editorial text straight on the glass panel: eyebrow and counter,
           a capital title in the landing heading style, an accent rule in the
-          node's colour, its modules as chips and three points. */}
-      <div className="flex min-h-[24rem] flex-col sm:min-h-[26rem]">
+          node's colour, its modules as chips and three points. Tall enough
+          for the longest department, so the page below never moves. */}
+      <div className="flex min-h-[32rem] flex-col min-[380px]:min-h-[29rem] sm:min-h-[26rem]">
         <div key={current.name} className="animate-fade-up" style={{ animationDuration: "0.35s" }}>
           <div className="flex items-baseline justify-between gap-4">
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-cyan-400">

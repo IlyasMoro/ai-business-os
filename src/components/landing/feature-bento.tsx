@@ -54,7 +54,7 @@ export const FEATURES: Feature[] = [
     name: "Reports",
     shot: { src: "/screenshots/feature-reports.png", alt: "The reports page with six month income, expenses and expected income" },
     label: "Insights",
-    description: "Trends over six months and the numbers at risk, plus an AI summary of what actually needs your attention this week.",
+    description: "Trends over six months, profit for every branch, and a plain list of what stands out and what needs your attention.",
     icon: BarChart3,
     points: ["Six month trends side by side", "Profit and margin for every branch", "Income expected next month"],
   },

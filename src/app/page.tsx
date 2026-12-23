@@ -36,7 +36,7 @@ const TRUST = [
   {
     icon: UserCog,
     title: "Roles for every user",
-    text: "Employees see only their own modules. HR, payroll and accounting stay with owners and admins.",
+    text: "Employees see only their own modules. HR, payroll and accounting stay with owners, admins and the managers you choose.",
     link: { href: "/pricing", label: "Compare plans" },
   },
   {
@@ -81,7 +81,7 @@ export default function Home() {
           <div
             aria-hidden
             className={styles.heroBg}
-            style={{ backgroundImage: "url(/screenshots/dashboard-overview.png)" }}
+            style={{ backgroundImage: "url(/screenshots/hero-backdrop.webp)" }}
           />
           <div className={styles.heroIn}>
             <h1 className={cn(styles.heroH, "animate-fade-up animate-fade-up-2")}>
@@ -93,6 +93,15 @@ export default function Home() {
               CRM, sales, inventory, accounting, HR, payroll, invoicing, projects and support in one place, with an AI
               assistant that looks up real data and proposes the next step for you.
             </p>
+            <div className={cn(styles.footCta, "justify-center animate-fade-up animate-fade-up-4")}>
+              <Link href="/register" className={styles.btn}>
+                Start free trial
+              </Link>
+              <Link href="#how" className={styles.footGhost}>
+                See how it works
+                <ArrowRight aria-hidden />
+              </Link>
+            </div>
             <p className={cn(styles.heroNote, "animate-fade-up animate-fade-up-4")}>
               14 day free trial &nbsp;·&nbsp; No credit card required
             </p>
