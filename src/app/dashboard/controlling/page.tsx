@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { GroupedBarChart } from "@/components/dash-viz/grouped-bar-chart";
 import { StatusBadge } from "@/components/ui-dark/badge";
-import { ControllingTabs, PeriodPicker, UsageBar, VarianceBadge, money, percent } from "@/components/controlling/controlling-parts";
+import { PeriodPicker, UsageBar, VarianceBadge, money, percent } from "@/components/controlling/controlling-parts";
 import { costCenterPlanActual, getControllingSettings, sumBy, loadCostLines } from "@/lib/controlling";
 import { fiscalYearMonths, monthLabel, periodKey, periodOf, resolvePeriods, variance } from "@/lib/controlling-math";
 import { TriangleAlert } from "@/components/ui/icons";
@@ -79,9 +79,9 @@ export default async function ControllingPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Controlling</h1>
+          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Overview</h1>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
             Plan vs actual for {periodName}. Over budget expenses are{" "}
             {settings.overBudgetAction === "BLOCK" ? "blocked" : settings.overBudgetAction === "WARN" ? "flagged" : "not checked"}
@@ -90,7 +90,6 @@ export default async function ControllingPage({
         </div>
         <PeriodPicker action="/dashboard/controlling" fiscalYear={period.fiscalYear} month={period.month} startMonth={settings.fiscalYearStartMonth} years={period.years} />
       </div>
-      <ControllingTabs active="/dashboard/controlling" />
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[

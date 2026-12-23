@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/ui-dark/badge";
 import { Input, Label, Select } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { ControllingTabs, UsageBar, money } from "@/components/controlling/controlling-parts";
+import { UsageBar, money } from "@/components/controlling/controlling-parts";
 import { getControllingSettings, loadCostLines, sumBy } from "@/lib/controlling";
 import { variance } from "@/lib/controlling-math";
 import { createInternalOrder } from "@/lib/actions/controlling";
@@ -38,7 +38,6 @@ export default async function InternalOrdersPage({ searchParams }: { searchParam
       <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
         Temporary cost collectors with their own budget, like a trade fair or a repair, settled onto a cost center when done.
       </p>
-      <ControllingTabs active="/dashboard/controlling/orders" />
 
       <div className="mt-4">
         <ErrorBanner code={error} />

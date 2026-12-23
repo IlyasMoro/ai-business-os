@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui-dark/badge";
 import { Input, Label } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { ControllingTabs, PeriodPicker, UsageBar, VarianceBadge, money } from "@/components/controlling/controlling-parts";
+import { PeriodPicker, UsageBar, VarianceBadge, money } from "@/components/controlling/controlling-parts";
 import { costCenterPlanActual, getControllingSettings } from "@/lib/controlling";
 import { resolvePeriods, variance } from "@/lib/controlling-math";
 import { createCostCenter } from "@/lib/actions/controlling";
@@ -32,11 +32,10 @@ export default async function CostCentersPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Cost centers</h1>
         <PeriodPicker action="/dashboard/controlling/cost-centers" fiscalYear={period.fiscalYear} month={period.month} startMonth={settings.fiscalYearStartMonth} years={period.years} />
       </div>
-      <ControllingTabs active="/dashboard/controlling/cost-centers" />
 
       <div className="mt-4">
         <ErrorBanner code={error} />

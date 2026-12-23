@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { NavProgress } from "@/components/layout/nav-progress";
+import { SettingsShell } from "@/components/settings/settings-shell";
 import { cookies, headers } from "next/headers";
 import { getCurrentUser, verifySession } from "@/lib/dal";
 import { hiddenByRole } from "@/lib/company-roles";
@@ -90,6 +93,9 @@ export default async function DashboardLayout({
         company={{ subscription, planName: plan.name, logoUrl }}
         initialCollapsed={sidebarCollapsed}
       />
+      <Suspense>
+        <NavProgress />
+      </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           companyName={user.company.name}
@@ -114,7 +120,7 @@ export default async function DashboardLayout({
         <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6">
           {/* Every page sits in one centred frame, so wide screens keep equal
               space on both sides. See PAGE WIDTHS in globals.css. */}
-          <div className="page-stage page-frame">{access.blocked ? <SubscriptionBlocked reason={access.reason} /> : children}</div>
+          <div className="page-stage page-frame">{access.blocked ? <SubscriptionBlocked reason={access.reason} /> : <SettingsShell role={user.role}>{children}</SettingsShell>}</div>
         </main>
         <BottomNav hiddenHrefs={hiddenHrefs} badges={badges} copilot={copilot} />
       </div>

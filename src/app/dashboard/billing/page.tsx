@@ -1,4 +1,3 @@
-import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { startCheckout, changePlan, confirmCheckout, confirmAiTopUp, startAiTopUp, openBillingPortal, buyEnterprise } from "@/lib/actions/billing";
@@ -114,7 +113,6 @@ export default async function BillingPage({
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
       <div className="page-settings">
-        <SettingsTabs role={session.role} current="/dashboard/billing" />
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Plan and billing</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
           Manage your AIBOS subscription for {session.name ? "your company" : "this workspace"}.

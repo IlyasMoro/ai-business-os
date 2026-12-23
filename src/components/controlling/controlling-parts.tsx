@@ -5,35 +5,6 @@ import { StatusBadge } from "@/components/ui-dark/badge";
 import { VIZ } from "@/components/dash-viz/colors";
 import { fiscalYearLabel, fiscalYearMonths, monthLabel, periodKey, type VarianceStatus } from "@/lib/controlling-math";
 
-const TABS = [
-  { href: "/dashboard/controlling", label: "Overview" },
-  { href: "/dashboard/controlling/cost-centers", label: "Cost centers" },
-  { href: "/dashboard/controlling/orders", label: "Internal orders" },
-  { href: "/dashboard/controlling/allocations", label: "Allocations" },
-  { href: "/dashboard/controlling/profitability", label: "Profitability" },
-  { href: "/dashboard/controlling/settings", label: "Settings" },
-];
-
-export function ControllingTabs({ active }: { active: string }) {
-  return (
-    <nav className="mt-4 flex flex-wrap gap-1 border-b border-white/[0.06] light:border-slate-200">
-      {TABS.map((t) => (
-        <Link
-          key={t.href}
-          href={t.href}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm transition-colors ${
-            active === t.href
-              ? "border-cyan-400 font-medium text-cyan-300 light:border-cyan-600 light:text-cyan-800"
-              : "border-transparent text-slate-400 hover:text-slate-200 light:text-slate-500 light:hover:text-slate-800"
-          }`}
-        >
-          {t.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 const statusColor: Record<VarianceStatus, string> = {
   UNDER: VIZ.emerald,
   NEAR: VIZ.amber,

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CopilotMark } from "@/components/brand/copilot-mark";
+import { NAV_START_EVENT } from "@/components/layout/nav-progress";
 import { cn } from "@/lib/utils";
 import { FavouritesIcon, HomeIcon, SettingsIcon } from "./menu-icons";
 import { visibleNav, type NavBadge, type NavBadges, type NavGroup, type NavIcon, type NavItem, type Role } from "./nav-config";
@@ -232,6 +233,7 @@ export function TileNav({
                     if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(main.href, "_blank");
                     else {
                       if (!isActive(main.href, pathname)) setPendingHref(main.href);
+                      window.dispatchEvent(new Event(NAV_START_EVENT));
                       router.push(main.href);
                     }
                   } else if (open) setFly(null);

@@ -3,7 +3,6 @@ import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input, Label, Select } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { SettingToggle } from "@/components/ui-dark/setting-toggle";
-import { ControllingTabs } from "@/components/controlling/controlling-parts";
 import { getControllingSettings } from "@/lib/controlling";
 import { CONTROLLING_PRESETS } from "@/lib/controlling-presets";
 import { applyControllingPreset, updateControllingSettings } from "@/lib/actions/controlling";
@@ -23,7 +22,6 @@ export default async function ControllingSettingsPage({ searchParams }: { search
       <div>
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Controlling settings</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">How budgets are checked and costs are counted for your business.</p>
-        <ControllingTabs active="/dashboard/controlling/settings" />
 
         <div className="mt-4 space-y-3">
           <ErrorBanner code={error} />

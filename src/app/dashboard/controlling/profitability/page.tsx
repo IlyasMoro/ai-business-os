@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
-import { ControllingTabs, PeriodPicker, money, percent } from "@/components/controlling/controlling-parts";
+import { PeriodPicker, money, percent } from "@/components/controlling/controlling-parts";
 import { getControllingSettings } from "@/lib/controlling";
 import { contributionMargin, periodRange, resolvePeriods, type MarginLine } from "@/lib/controlling-math";
 
@@ -97,7 +97,7 @@ export default async function ProfitabilityPage({ searchParams }: { searchParams
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Profitability</h1>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
@@ -106,7 +106,6 @@ export default async function ProfitabilityPage({ searchParams }: { searchParams
         </div>
         <PeriodPicker action="/dashboard/controlling/profitability" fiscalYear={period.fiscalYear} month={period.month} startMonth={settings.fiscalYearStartMonth} years={period.years} />
       </div>
-      <ControllingTabs active="/dashboard/controlling/profitability" />
       <div className="mt-6 space-y-6">
         <MarginTable title="By product" rows={contributionMargin([...byProduct.values()])} hrefBase="/dashboard/inventory" />
         <MarginTable title="By customer" rows={contributionMargin([...byCustomer.values()])} hrefBase="/dashboard/crm" />

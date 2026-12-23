@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Boxes, Clock, CornerDownLeft, FileText, FolderKanban, LifeBuoy, Loader2, Plus, Receipt, Search, ShoppingCart, Truck, UserSquare2, Users, type Icon } from "@/components/ui/icons";
+import { NAV_START_EVENT } from "@/components/layout/nav-progress";
 import { cn } from "@/lib/utils";
 import { ASK_COPILOT_EVENT } from "@/components/assistant/copilot-panel";
 import { CopilotMark } from "@/components/brand/copilot-mark";
@@ -266,6 +267,7 @@ function SearchDialog({
     }
     if (row.group !== "Create" && row.group !== "Pages" && row.group !== "Recent") rememberRecent({ href: row.href, title: row.title, detail: row.detail });
     onClose();
+    window.dispatchEvent(new Event(NAV_START_EVENT));
     router.push(row.href);
   };
 

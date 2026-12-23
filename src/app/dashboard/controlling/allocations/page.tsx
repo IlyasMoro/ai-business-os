@@ -4,7 +4,7 @@ import { Input, Label, Select } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { ControllingTabs, money } from "@/components/controlling/controlling-parts";
+import { money } from "@/components/controlling/controlling-parts";
 import { getControllingSettings } from "@/lib/controlling";
 import { fiscalYearMonths, fiscalYearOf, monthLabel, periodKey, periodOf } from "@/lib/controlling-math";
 import { createAllocation, deleteAllocation, reverseAllocationRun, runAllocation } from "@/lib/actions/controlling";
@@ -47,7 +47,6 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
         Share a support cost center, like IT or rent, out to the cost centers that use it. Each cycle runs once per month
         and can be reversed.
       </p>
-      <ControllingTabs active="/dashboard/controlling/allocations" />
 
       <div className="mt-4 space-y-3">
         <ErrorBanner code={error} />

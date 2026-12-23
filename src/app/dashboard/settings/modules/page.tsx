@@ -6,7 +6,6 @@ import { getEdiSettings } from "@/lib/edi/settings";
 import { getControllingSettings } from "@/lib/controlling";
 import { cleanDisabledModules, SWITCHABLE_MODULES, type ModuleStore } from "@/lib/company-modules";
 import { setModuleEnabled } from "@/lib/actions/modules";
-import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +36,6 @@ export default async function ModulesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="page-settings">
-      <SettingsTabs role={session.role} current="/dashboard/settings/modules" />
       <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Modules</h1>
       <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
         Switch off what your business doesn&apos;t use. A switched off module leaves the menu and search for everyone, and its pages close. Nothing is deleted: switch it back on and everything is where you left it.

@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/landing/site-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { AiTerminalPreview } from "@/components/landing/ai-terminal-preview";
 import { ProductPreview } from "@/components/landing/product-preview";
-import { ModuleConstellation } from "@/components/landing/module-constellation";
+import { SaleStory } from "@/components/landing/sale-story";
 import { FeatureSlider } from "@/components/landing/feature-slider";
 import { FaqSection } from "@/components/landing/faq-section";
 import { STARTING_PRICE } from "@/lib/plans";
@@ -134,11 +134,11 @@ export default function Home() {
         <section id="how" className={styles.section}>
           <SectionHead
             eyebrow="How it works"
-            title="Eight departments, one AI at the center"
-            sub="Every point on the map is a part of your business. They all feed the AI Copilot in the middle, so it sees the whole picture and can act across all of them."
+            title="One sale. Every department up to date."
+            sub="Work is entered once. From the first quote to the money in the bank, each step updates the next, so nobody types the same thing twice."
           />
           <Reveal className={cn(styles.glass, styles.constellationPanel)}>
-            <ModuleConstellation />
+            <SaleStory />
           </Reveal>
         </section>
 

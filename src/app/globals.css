@@ -387,11 +387,31 @@ html.light body::after {
 
 /* Page stage: whatever mounts directly inside the dashboard's <main> (the
    loading skeleton, then the real page that streams in to replace it)
-   fades and rises in. Saving a form re-renders the same page without
+   fades in, without moving. Saving a form re-renders the same page without
    remounting it, so edits never replay the animation. */
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0.35; }
+}
+@keyframes nav-progress {
+  0% { transform: scaleX(0); }
+  30% { transform: scaleX(0.55); }
+  100% { transform: scaleX(0.94); }
+}
+/* The line at the top while the next page is on its way. A page that opens
+   within a blink never shows it. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: linear-gradient(90deg, #3f74f0, #22d3ee);
+  box-shadow: 0 0 10px rgb(34 211 238 / 0.6);
+  transform-origin: left;
+  opacity: 0;
+  animation: nav-progress 9s cubic-bezier(0.05, 0.75, 0.2, 1) forwards, nav-progress-show 120ms linear 140ms forwards;
+}
+@keyframes nav-progress-show {
+  to { opacity: 1; }
 }
 
 /* ---------- PAGE WIDTHS ----------
@@ -412,12 +432,14 @@ html.light body::after {
   max-width: 64rem;
   margin-inline: auto;
 }
-.page-stage > * {
-  animation: page-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.page-stage > *,
+.page-swap {
+  animation: page-in 160ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-stage > * { animation: none; }
+  .page-stage > *,
+  .page-swap { animation: none; }
 }
 
 /* FAQ rows (landing page): animate <details> open and close. Uses
