@@ -4,7 +4,7 @@ import { verifySession } from "@/lib/dal";
 import { DonutChart } from "@/components/dash-viz/donut-chart";
 import { VIZ } from "@/components/dash-viz/colors";
 import { StatusBadge } from "@/components/ui-dark/badge";
-import { Plus, Search, Download, Megaphone, Wallet, UserPlus, TrendingUp, Percent } from "lucide-react";
+import { Plus, Search, Download, Megaphone, Wallet, UserPlus, TrendingUp, Percent } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { fieldStyles } from "@/components/ui-dark/input";

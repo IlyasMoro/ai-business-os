@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { Badge } from "@/components/ui-dark/badge";
 import { getInventorySettings } from "@/lib/lots";
 import { expiryWarningCutoff, isExpired, isExpiringSoon } from "@/lib/lot-math";
-import { Search } from "lucide-react";
+import { Search } from "@/components/ui/icons";
 import { fieldStyles } from "@/components/ui-dark/input";
 
 export const metadata = { title: "Lot trace" };

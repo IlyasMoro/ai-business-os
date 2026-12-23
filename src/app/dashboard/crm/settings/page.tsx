@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ExternalLink, Mail } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Mail } from "@/components/ui/icons";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { hasFeature } from "@/lib/plan-limits";

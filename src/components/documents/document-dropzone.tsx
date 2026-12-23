@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
-import { UploadCloud, Loader2 } from "lucide-react";
+import { UploadCloud, Loader2 } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { MAX_DOCUMENTS_PER_UPLOAD, uploadBlocker } from "@/lib/document-files";
 import type { DocumentUploadState } from "@/lib/actions/documents";

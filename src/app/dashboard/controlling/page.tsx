@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/ui-dark/badge";
 import { ControllingTabs, PeriodPicker, UsageBar, VarianceBadge, money, percent } from "@/components/controlling/controlling-parts";
 import { costCenterPlanActual, getControllingSettings, sumBy, loadCostLines } from "@/lib/controlling";
 import { fiscalYearMonths, monthLabel, periodKey, periodOf, resolvePeriods, variance } from "@/lib/controlling-math";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "@/components/ui/icons";
 
 export const metadata = { title: "Controlling" };
 

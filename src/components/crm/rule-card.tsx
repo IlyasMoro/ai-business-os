@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/ui/icons";
 import { Badge } from "@/components/ui-dark/badge";
 import { Button } from "@/components/ui-dark/button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";

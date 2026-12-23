@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/ui/icons";
 import { LinkButton } from "@/components/ui-dark/button";
 import { getCurrentUser } from "@/lib/dal";
 import { getCompanyPlan } from "@/lib/plan-limits";

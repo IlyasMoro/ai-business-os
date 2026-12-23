@@ -11,7 +11,7 @@ import { getReturnPolicy } from "@/lib/returns-policy";
 import { CURRENCY_PREFIX, formatDate, formatCurrency } from "@/lib/utils";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
 import { ReturnStatusValues, type ReturnStatus } from "@/lib/returns-math";
-import { Plus, Search, ChevronLeft, ChevronRight, Settings2, Banknote, Undo2 } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Settings2, Banknote, Undo2 } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { fieldStyles } from "@/components/ui-dark/input";
 

@@ -9,7 +9,7 @@ import { DualProgressBar } from "@/components/dash-viz/dual-progress-bar";
 import { VIZ } from "@/components/dash-viz/colors";
 import { StatusBadge } from "@/components/ui-dark/badge";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
-import { Plus, Search, ChevronLeft, ChevronRight, Download, FolderKanban, PauseCircle, CheckCircle2 } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Download, FolderKanban, PauseCircle, CheckCircle2 } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { fieldStyles } from "@/components/ui-dark/input";

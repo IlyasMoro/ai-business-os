@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { buildMrpPlan, getMrpSettings } from "@/lib/mrp";
 import { createPurchaseOrdersFromPlan, createWorkOrderFromPlan } from "@/lib/actions/mrp";
-import { ClipboardList, Settings2, ShoppingCart, Wrench, TriangleAlert } from "lucide-react";
+import { ClipboardList, Settings2, ShoppingCart, Wrench, TriangleAlert } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 
 export const metadata = { title: "Planning" };

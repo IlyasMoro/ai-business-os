@@ -10,7 +10,7 @@ import { LinkButton } from "@/components/ui-dark/button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { DocumentsSection } from "@/components/documents/documents-section";
 import { deleteEmployee } from "@/lib/actions/hr";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Employee" };

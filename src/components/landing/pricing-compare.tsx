@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, Minus } from "lucide-react";
+import { Check, Minus } from "@/components/ui/icons";
 import { CUSTOM_PLAN, PLAN_MATRIX, LISTED_PLANS, type PlanCell } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";

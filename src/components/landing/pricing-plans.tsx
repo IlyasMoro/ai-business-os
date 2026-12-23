@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { aboutRand, CUSTOM_PLAN, LISTED_PLANS, ENTERPRISE_CONTACT_HREF } from "@/lib/plans";
 import { EnterpriseBuilder } from "@/components/billing/enterprise-builder";
 import { cn } from "@/lib/utils";

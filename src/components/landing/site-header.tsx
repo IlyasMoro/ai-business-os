@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogoBadge } from "@/components/brand/logo-badge";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles, Workflow, LayoutGrid, CircleHelp, Tag, Mail, LogIn, type LucideIcon } from "lucide-react";
+import { Menu, X, Sparkles, Workflow, LayoutGrid, CircleHelp, Tag, Mail, LogIn, type Icon } from "@/components/ui/icons";
 import { LinkButton } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
@@ -56,7 +56,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
   // On the landing page the links scroll in place; elsewhere they go home first.
   const sectionHref = (id: string) => (onLanding ? `#${id}` : `/#${id}`);
   const highlighted = SECTIONS.find((sec) => sec.id === activeSection)?.highlights ?? null;
-  type NavLink = { href: string; label: string; icon: LucideIcon; active: boolean; inBar: boolean };
+  type NavLink = { href: string; label: string; icon: Icon; active: boolean; inBar: boolean };
   // Every link, in order: the phone menu shows them all, the desktop bar only the main ones.
   const allLinks: NavLink[] = [
     ...SECTIONS.map((sec) => ({

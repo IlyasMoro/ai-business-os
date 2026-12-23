@@ -29,7 +29,7 @@ import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { markOverdueInvoices } from "@/lib/invoice-number";
 import { PAYMENT_METHODS, balanceDue, canDeleteInvoice, canEditInvoice } from "@/lib/invoice-rules";
 import { computeInvoiceSubtotal, computeInvoiceTax } from "@/lib/invoicing-math";
-import { Download, Send } from "lucide-react";
+import { Download, Send } from "@/components/ui/icons";
 import { EdiSendButton } from "@/components/edi/edi-send-button";
 import { BackButton } from "@/components/ui-dark/back-button";
 import { BranchTag } from "@/components/layout/branch-tag";

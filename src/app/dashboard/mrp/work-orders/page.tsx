@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/ui-dark/badge";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { getMrpSettings } from "@/lib/mrp";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
-import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { BackButton } from "@/components/ui-dark/back-button";
 

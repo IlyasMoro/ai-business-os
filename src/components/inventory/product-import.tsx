@@ -2,7 +2,7 @@
 
 import { formatCurrency } from "@/lib/utils";
 import { useActionState } from "react";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/ui/icons";
 import { Button } from "@/components/ui-dark/button";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { Label, Select } from "@/components/ui-dark/input";

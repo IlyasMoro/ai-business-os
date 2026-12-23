@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { Logo } from "@/components/brand/logo";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { CountUp } from "./count-up";
 
-/** A lucide icon, or a brand mark such as CopilotMark. */
+/** An icon from ui/icons, or a brand mark such as CopilotMark. */
 export type AuthPoint = { icon: ComponentType<{ className?: string }>; text: string };
 
 /* The screen every public form sits on (sign in, sign up, password reset,

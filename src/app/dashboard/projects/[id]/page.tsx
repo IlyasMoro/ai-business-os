@@ -12,7 +12,7 @@ import { TaskStatusForm } from "@/components/projects/task-status-form";
 import { ProjectStatusForm } from "@/components/projects/project-status-form";
 import { DocumentsSection } from "@/components/documents/documents-section";
 import { deleteProject, removeTask } from "@/lib/actions/projects";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Project" };

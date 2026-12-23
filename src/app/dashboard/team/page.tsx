@@ -15,7 +15,7 @@ import { revokeInvite, removeTeamMember } from "@/lib/actions/team";
 import { setMemberRole } from "@/lib/actions/roles";
 import { listCompanyRoles } from "@/lib/company-roles";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { canBillExtraUsers, getCompanyPlan, seatsUsed } from "@/lib/plan-limits";
 import { EXTRA_USER_PRICE, MAX_USERS } from "@/lib/plans";

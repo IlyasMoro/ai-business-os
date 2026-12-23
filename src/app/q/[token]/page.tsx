@@ -1,7 +1,7 @@
 import { formatCurrency, APP_TIME_ZONE } from "@/lib/utils";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle } from "@/components/ui/icons";
 import { db } from "@/lib/db";
 import { CustomerShell } from "@/components/public/customer-shell";
 import { displayStatus } from "@/lib/quotes";

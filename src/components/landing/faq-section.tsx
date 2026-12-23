@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Plus, ShieldCheck } from "lucide-react";
+import { ArrowRight, Plus, ShieldCheck } from "@/components/ui/icons";
 import { FAQ_GROUPS, type FaqItem } from "@/components/landing/faq-data";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/landing/reveal";

@@ -1,4 +1,4 @@
-import { Fingerprint, KeyRound, LogIn, ShieldCheck, UserRound } from "lucide-react";
+import { Fingerprint, KeyRound, LogIn, ShieldCheck, UserRound } from "@/components/ui/icons";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { getCurrentUser } from "@/lib/dal";
@@ -23,7 +23,7 @@ const ROLE_LABEL = { OWNER: "Owner", ADMIN: "Admin", EMPLOYEE: "Employee" } as c
 function CardHead({ icon: Icon, title, text }: { icon: typeof UserRound; title: string; text: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.06] bg-white/5 text-slate-300 light:border-slate-200 light:text-slate-600">
+      <span className="flex h-10 w-8 shrink-0 items-center justify-center text-slate-300 [&>svg]:h-7 [&>svg]:w-7 light:text-slate-600">
         <Icon className="h-5 w-5" />
       </span>
       <div>

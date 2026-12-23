@@ -1,0 +1,158 @@
+"use client";
+
+import { startTransition, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Maximize2, X } from "@/components/ui/icons";
+import { CopilotMark } from "@/components/brand/copilot-mark";
+import type { ChatMessageFormState } from "@/lib/validation/assistant";
+import { CopilotChat, type CopilotMessage } from "./copilot-chat";
+import { promptsFor } from "./copilot-prompts";
+
+/** Opens or closes the panel from anywhere: the top bar, the phone bar, Ctrl J. */
+export const TOGGLE_COPILOT_EVENT = "aibos:toggle-copilot";
+const COPILOT_PAGE = "/dashboard/assistant";
+const noSubscribe = () => () => {};
+
+type Conversation = { messages: CopilotMessage[]; canDecide: boolean; error?: string | null };
+
+async function call(body?: object): Promise<Conversation> {
+  const res = await fetch("/api/copilot", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  // Signed out elsewhere: the answer is the sign in page, not JSON.
+  if (res.redirected) throw new Error("You have been signed out. Reload the page to sign in again.");
+  if (!res.ok) throw new Error(res.status < 500 ? await res.text() : "The Copilot can't be reached right now. Please try again.");
+  return res.json();
+}
+
+const messageOf = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : "The Copilot can't be reached. Check your connection and try again.");
+
+/** The Copilot beside your work: it stays open while you move between pages
+ * and knows which one you are on. On wide screens it sits next to the page;
+ * on smaller ones it slides over it. */
+export function CopilotPanel({ companyName }: { companyName: string }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [wanted, setWanted] = useState(false);
+  const [chat, setChat] = useState<Conversation | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const cameFrom = useRef<HTMLElement | null>(null);
+  // The Copilot's own page already is the chat.
+  const onCopilotPage = pathname === COPILOT_PAGE;
+  const open = wanted && !onCopilotPage;
+
+  const close = useCallback(() => {
+    setWanted(false);
+    cameFrom.current?.focus?.();
+  }, []);
+
+  useEffect(() => {
+    const toggle = () => {
+      if (window.location.pathname === COPILOT_PAGE) {
+        document.querySelector<HTMLElement>('textarea[name="content"]')?.focus();
+        return;
+      }
+      if (open) return close();
+      cameFrom.current = document.activeElement as HTMLElement | null;
+      setWanted(true);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        toggle();
+      } else if (e.key === "Escape" && panelRef.current?.contains(document.activeElement)) {
+        close();
+      }
+    };
+    window.addEventListener(TOGGLE_COPILOT_EVENT, toggle);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener(TOGGLE_COPILOT_EVENT, toggle);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+
+  // Fetch the conversation each time it opens: it may have moved on elsewhere.
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    call().then(
+      (c) => {
+        if (!live) return;
+        setLoadError(null);
+        setChat(c);
+      },
+      (e) => live && setLoadError(messageOf(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [open]);
+
+  const send = async (content: string): Promise<ChatMessageFormState> => {
+    try {
+      const next = await call({ content, page: pathname });
+      // Together with the end of sending, so the message never shows twice.
+      startTransition(() => setChat(next));
+      return next.error ? { message: next.error } : undefined;
+    } catch (e) {
+      return { message: messageOf(e) };
+    }
+  };
+
+  const decide = async (actionId: string, choice: "approve" | "reject") => {
+    setChat(await call({ decide: choice, actionId }));
+    // The page behind may show what just changed.
+    router.refresh();
+  };
+
+  if (!open) return null;
+  return (
+    <aside
+      ref={panelRef}
+      aria-label="AI Copilot"
+      className="copilot-panel fixed inset-0 z-50 flex flex-col border-l border-white/[0.09] bg-[#080d18] sm:left-auto sm:w-[400px] sm:shadow-2xl min-[1500px]:sticky min-[1500px]:top-0 min-[1500px]:z-20 min-[1500px]:h-screen min-[1500px]:shrink-0 min-[1500px]:shadow-none light:border-slate-200 light:bg-[#f7f9fc]"
+    >
+      <header className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/[0.09] pl-4 pr-2 light:border-slate-200">
+        <CopilotMark className="h-7 w-7" />
+        <h2 className="flex-1 text-base font-semibold text-slate-50 light:text-slate-900">AI Copilot</h2>
+        <Link href={COPILOT_PAGE} aria-label="Open the full page" title="Open the full page" className={iconButton}>
+          <Maximize2 className="h-4 w-4" />
+        </Link>
+        <button type="button" onClick={close} aria-label="Close the Copilot" title="Close (Ctrl J)" className={iconButton}>
+          <X className="h-5 w-5" />
+        </button>
+      </header>
+      {chat ? (
+        <CopilotChat messages={chat.messages} canDecide={chat.canDecide} companyName={companyName} panel={{ send, decide, prompts: promptsFor(pathname) }} />
+      ) : (
+        <p role="status" className="p-6 text-sm text-slate-400 light:text-slate-500">
+          {loadError ?? "Opening your conversation..."}
+        </p>
+      )}
+    </aside>
+  );
+}
+
+const iconButton =
+  "flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900";
+
+/** "Ask Copilot" in the top bar, on every page. */
+export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
+  const mac = useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.platform), () => false);
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT))}
+      aria-label={`Ask the Copilot (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
+      title={`Ask the Copilot (${mac ? "⌘ J" : "Ctrl J"})`}
+      className="relative hidden h-[38px] items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
+    >
+      <CopilotMark className="h-5 w-5" />
+      <span className="hidden md:inline">Ask Copilot</span>
+      {waiting > 0 && (
+        <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-500 px-1 text-[11px] font-bold leading-none text-white">{waiting > 99 ? "99+" : waiting}</span>
+      )}
+    </button>
+  );
+}

@@ -11,8 +11,8 @@ import {
   Tag,
   User,
   UserRound,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 import { HONEYPOT_FIELD } from "@/lib/lead-form";
 import {
   asksForSize,
@@ -33,7 +33,7 @@ import {
 } from "@/components/auth/auth-fields";
 import styles from "@/components/landing/landing.module.css";
 
-const TOPIC_ICONS: Record<ContactTopicId, LucideIcon> = {
+const TOPIC_ICONS: Record<ContactTopicId, Icon> = {
   SALES: Tag,
   ENTERPRISE: Building2,
   SUPPORT: UserRound,

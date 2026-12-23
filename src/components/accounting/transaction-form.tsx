@@ -6,7 +6,7 @@ import { Input, Label, Select, Textarea, FieldError } from "@/components/ui-dark
 import { suggestCategory } from "@/lib/actions/accounting";
 import type { TransactionFormState } from "@/lib/validation/accounting";
 import type { CostObjectOptions } from "@/lib/controlling";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/ui/icons";
 
 type Action = (
   state: TransactionFormState,

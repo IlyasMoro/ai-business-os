@@ -9,7 +9,7 @@ import { ErrorBanner } from "@/components/ui/error-banner";
 import { getEdiSettings } from "@/lib/edi/settings";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
 import { DOC_TYPE_LABEL } from "@/lib/edi/labels";
-import { ArrowDownToLine, ArrowUpFromLine, Settings2, Upload, Users, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Settings2, Upload, Users, ChevronLeft, ChevronRight, TriangleAlert } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 
 export const metadata = { title: "EDI" };

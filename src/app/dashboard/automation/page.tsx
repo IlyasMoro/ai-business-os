@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { Input, Label } from "@/components/ui-dark/input";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { runAutomationsNow, updateWebhookUrl, clearWebhookUrl, sendTestWebhook } from "@/lib/actions/automation";
-import { Webhook } from "lucide-react";
+import { Webhook } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 
 export const metadata = { title: "Automation" };
@@ -117,7 +117,7 @@ export default async function AutomationPage({
 
         <div className="mt-8 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.06] light:border-slate-200 bg-white/5 text-slate-300 light:text-slate-600">
+            <span className="flex h-10 w-8 shrink-0 items-center justify-center text-slate-300 [&>svg]:h-7 [&>svg]:w-7 light:text-slate-600">
               <Webhook className="h-5 w-5" />
             </span>
             <div>

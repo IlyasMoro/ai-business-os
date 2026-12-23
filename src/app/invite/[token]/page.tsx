@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import Link from "next/link";
-import { GitBranch, Users } from "lucide-react";
+import { GitBranch, Users } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { db } from "@/lib/db";
 import { acceptInvite } from "@/lib/actions/team";

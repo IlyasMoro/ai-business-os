@@ -1,4 +1,4 @@
-import { ArrowDown, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
+import { ArrowDown, CheckCircle2, Clock, AlertTriangle } from "@/components/ui/icons";
 import { cn, formatDate } from "@/lib/utils";
 
 export const TRIAL_DAYS = 14;

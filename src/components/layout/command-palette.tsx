@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Boxes, Clock, CornerDownLeft, FileText, Loader2, Plus, Receipt, Search, ShoppingCart, Truck, UserSquare2, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Boxes, Clock, CornerDownLeft, FileText, Loader2, Plus, Receipt, Search, ShoppingCart, Truck, UserSquare2, Users, type Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { searchRecords, type SearchHit } from "@/lib/actions/search";
 import { navGroups, navPinned, navSettings, visibleNav, type NavIcon, type Role } from "./nav-config";
@@ -30,7 +30,7 @@ const KIND_HREF: Record<SearchHit["kind"], string> = {
 
 /** Things to create from anywhere: "new" lists them all. Each shows only
  * when its module is in the menu for this user and on the company's plan. */
-const ACTIONS: { title: string; href: string; module: string; icon: LucideIcon; words: string }[] = [
+const ACTIONS: { title: string; href: string; module: string; icon: Icon; words: string }[] = [
   { title: "New order", href: "/dashboard/sales/new", module: "/dashboard/sales", icon: ShoppingCart, words: "sale create" },
   { title: "New invoice", href: "/dashboard/invoicing/new", module: "/dashboard/invoicing", icon: Receipt, words: "bill create" },
   { title: "New quote", href: "/dashboard/quotes/new", module: "/dashboard/quotes", icon: FileText, words: "offer price create" },
@@ -251,7 +251,7 @@ function SearchDialog({
       <button type="button" aria-label="Close search" className="search-backdrop absolute inset-0 bg-black/40 light:bg-slate-900/15" onClick={onClose} />
       <div
         style={anchor}
-        className="search-drop glass-strong absolute overflow-hidden rounded-2xl border border-white/10 shadow-2xl light:border-slate-200 light:bg-white"
+        className="search-drop bg-[#0c1322] light:bg-white absolute overflow-hidden rounded-2xl border border-white/10 shadow-2xl light:border-slate-200 light:bg-white"
       >
         <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 light:border-slate-200">
           {searching ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-400" /> : <Search className="h-4 w-4 shrink-0 text-slate-400" />}
@@ -297,24 +297,9 @@ function SearchDialog({
                       on ? "bg-cyan-400/[0.13] light:bg-cyan-500/10" : "hover:bg-white/[0.04] light:hover:bg-slate-900/[0.03]"
                     )}
                   >
-                    {/* The icon in its section's colour, brighter when selected. */}
-                    <span
-                      className={cn(
-                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-shadow",
-                        !row.color && "border-white/[0.08] bg-white/[0.04] text-slate-300 light:border-slate-200 light:bg-slate-50 light:text-slate-600"
-                      )}
-                      style={
-                        row.color
-                          ? {
-                              color: row.color,
-                              backgroundColor: `${row.color}${on ? "33" : "1f"}`,
-                              borderColor: `${row.color}${on ? "80" : "4d"}`,
-                              boxShadow: on ? `0 0 18px -4px ${row.color}` : undefined,
-                            }
-                          : undefined
-                      }
-                    >
-                      {row.group === "Create" ? <Plus className="h-4 w-4" /> : <row.icon className="h-4 w-4" />}
+                    {/* A plain icon in its section's colour, as in the menu. */}
+                    <span className="flex h-8 w-7 shrink-0 items-center justify-center text-slate-300 light:text-slate-600" style={row.color ? { color: row.color } : undefined}>
+                      {row.group === "Create" ? <Plus className="h-5 w-5" /> : <row.icon className="h-[22px] w-[22px]" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-slate-100 light:text-slate-900">{row.title}</span>

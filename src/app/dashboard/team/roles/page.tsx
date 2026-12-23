@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, ShieldCheck, Users } from "lucide-react";
+import { Plus, ShieldCheck, Users } from "@/components/ui/icons";
 import { requireRole } from "@/lib/dal";
 import { listCompanyRoles } from "@/lib/company-roles";
 import { deleteCompanyRole } from "@/lib/actions/roles";

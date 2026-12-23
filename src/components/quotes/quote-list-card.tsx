@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-dark/card";
 import { LinkButton } from "@/components/ui-dark/button";
 import { QuoteStatusBadge, money, shortDate } from "@/components/quotes/quote-parts";

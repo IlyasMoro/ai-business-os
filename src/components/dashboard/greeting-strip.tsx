@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "@/components/ui/icons";
 import { APP_TIME_ZONE, formatCurrency } from "@/lib/utils";
 
 export type AttentionItem = {

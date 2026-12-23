@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, Receipt, Users, Wallet, Zap, type LucideIcon } from "lucide-react";
+import { BarChart3, Boxes, Receipt, Users, Wallet, Zap, type Icon } from "@/components/ui/icons";
 
 /* The landing page features, shown one at a time by FeatureSlider. Each
    pairs a real screenshot of the module (taken from the demo company) with
@@ -10,7 +10,7 @@ export type Feature = {
   /** Short eyebrow above the slide title. */
   label: string;
   description: string;
-  icon: LucideIcon;
+  icon: Icon;
   /** A real screenshot of the module, taken from the demo company. */
   shot: { src: string; alt: string };
   /** Three short points, each true of the screenshot or the product. */

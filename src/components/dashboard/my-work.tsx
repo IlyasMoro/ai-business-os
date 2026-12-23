@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { startOfDay, endOfDay } from "date-fns";
-import { ArrowRightLeft, BellRing, Boxes, CheckSquare, FileText, LifeBuoy, ShoppingCart, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, BellRing, Boxes, CheckSquare, FileText, LifeBuoy, ShoppingCart, type Icon } from "@/components/ui/icons";
 import { db } from "@/lib/db";
 import { lowStockAt } from "@/lib/stock";
 import { branchWhere } from "@/lib/branches";
@@ -9,7 +9,7 @@ import type { ModuleKey } from "@/lib/role-access";
 import { KpiCard } from "@/components/dash-viz/kpi-card";
 import { VIZ } from "@/components/dash-viz/colors";
 
-type WorkItem = { id: string; title: string; detail: string; href: string; due: Date | null; icon: LucideIcon };
+type WorkItem = { id: string; title: string; detail: string; href: string; due: Date | null; icon: Icon };
 
 /**
  * The dashboard for people whose role leaves out the company books (a

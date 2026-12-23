@@ -13,7 +13,7 @@ import { Badge, StatusBadge } from "@/components/ui-dark/badge";
 import { CURRENCY_PREFIX, formatDate, formatCurrency } from "@/lib/utils";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
 import { subMonths, startOfMonth, endOfMonth, format } from "date-fns";
-import { Plus, Search, ChevronLeft, ChevronRight, Download, Truck, Wallet, Clock, PackageCheck } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Download, Truck, Wallet, Clock, PackageCheck } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { fieldStyles } from "@/components/ui-dark/input";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-dark/card";
 import { Input, Label, Select } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";

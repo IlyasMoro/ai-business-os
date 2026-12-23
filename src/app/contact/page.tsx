@@ -1,4 +1,4 @@
-import { Building2, Clock, MessageSquare } from "lucide-react";
+import { Building2, Clock, MessageSquare } from "@/components/ui/icons";
 import { ContactForm } from "@/components/landing/contact-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { topicFromQuery } from "@/lib/contact";

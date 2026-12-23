@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@/components/ui/icons";
 import { LinkButton } from "./button";
 
 /** Friendly placeholder for a list with nothing in it yet (or no search
@@ -9,7 +9,7 @@ export function EmptyState({
   description,
   action,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   description: string;
   action?: { href: string; label: string; variant?: "primary" | "secondary" };

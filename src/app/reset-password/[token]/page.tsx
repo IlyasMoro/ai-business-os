@@ -1,4 +1,4 @@
-import { KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
+import { KeyRound, LockKeyhole, ShieldCheck } from "@/components/ui/icons";
 import { resetPassword } from "@/lib/actions/auth";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";

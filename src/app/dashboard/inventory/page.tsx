@@ -9,7 +9,7 @@ import { KpiCard } from "@/components/dash-viz/kpi-card";
 import { HorizontalBarChart } from "@/components/dash-viz/horizontal-bar-chart";
 import { VIZ } from "@/components/dash-viz/colors";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
-import { Plus, Search, ChevronLeft, ChevronRight, Boxes, Wallet, AlertTriangle, HeartPulse } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Boxes, Wallet, AlertTriangle, HeartPulse } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { fieldStyles } from "@/components/ui-dark/input";

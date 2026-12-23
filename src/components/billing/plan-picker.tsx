@@ -7,7 +7,7 @@ import { EnterpriseBuilder } from "@/components/billing/enterprise-builder";
 import { aboutRand, CUSTOM_PLAN, ENTERPRISE_CONTACT_HREF, EXTRA_USER_PRICE, EXTRA_USER_YEARLY_PRICE, PLANS, planById, type BillingInterval, type PlanId } from "@/lib/plans";
 import { ENTERPRISE, DEFAULT_ENTERPRISE, enterpriseQuote, type EnterpriseConfig } from "@/lib/enterprise";
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 
 type Choice = PlanId | "enterprise";
 
@@ -160,7 +160,7 @@ export function PlanPicker({
                 "relative flex min-w-0 cursor-pointer flex-col rounded-xl border px-4 pb-4 pt-4 transition-all",
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500",
                 on
-                  ? "border-cyan-400 bg-cyan-400/10 shadow-[0_0_0_1px_rgb(34_211_238),0_12px_40px_-12px_rgb(34_211_238/0.6)] light:bg-blue-50"
+                  ? "border-cyan-400 bg-cyan-400/10 shadow-[0_0_0_1px_rgb(34_211_238)] light:bg-blue-50"
                   : "border-white/[0.1] hover:-translate-y-0.5 hover:border-white/25 light:border-slate-200 light:bg-white light:hover:border-slate-300"
               )}
             >

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "@/components/ui/icons";
 import { LogoBadge } from "@/components/brand/logo-badge";
 import { cn } from "@/lib/utils";
 import { TileNav } from "./tile-nav";

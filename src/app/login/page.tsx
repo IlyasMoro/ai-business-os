@@ -1,4 +1,4 @@
-import { GitBranch, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { GitBranch, LayoutDashboard, ShieldCheck } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthShell } from "@/components/auth/auth-shell";

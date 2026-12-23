@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { MessageCircle, X } from "lucide-react";
+import { MessageCircle, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui-dark/button";
 import { Textarea } from "@/components/ui-dark/input";
 import { fillWhatsApp, whatsappLink, WHATSAPP_TEMPLATES, type WhatsAppTemplateId } from "@/lib/whatsapp";

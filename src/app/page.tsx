@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Download, Lock, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowRight, Download, Lock, ShieldCheck, UserCog } from "@/components/ui/icons";
 import { Reveal } from "@/components/landing/reveal";
 import { SiteHeader } from "@/components/landing/site-header";
 import { LandingFooter } from "@/components/landing/landing-footer";

@@ -1,4 +1,4 @@
-import { CreditCard, Gift, ShieldCheck } from "lucide-react";
+import { CreditCard, Gift, ShieldCheck } from "@/components/ui/icons";
 import { RegisterForm } from "@/components/auth/register-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 

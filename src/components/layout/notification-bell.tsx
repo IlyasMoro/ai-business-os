@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell } from "@/components/ui/icons";
 import type { Notification } from "@/lib/notifications";
 
 export function NotificationBell({ notifications }: { notifications: Notification[] }) {

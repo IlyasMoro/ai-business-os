@@ -12,7 +12,7 @@ import { PayrollRunStatusForm } from "@/components/payroll/payroll-run-status-fo
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { deletePayrollRun, removePayrollItem, duplicatePayrollRun } from "@/lib/actions/payroll";
 import { toDateInputValue, formatCurrency, formatDate } from "@/lib/utils";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Payroll run" };

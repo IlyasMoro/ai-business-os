@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useOptimistic, useRef } from "react";
-import { ArrowUp, Check, X } from "lucide-react";
+import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from "react";
+import { ArrowUp, Check, X } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { cn } from "@/lib/utils";
 import { Badge, type Tone } from "@/components/ui-dark/badge";
@@ -46,14 +46,24 @@ const SUGGESTIONS = [
 
 const MAX_LENGTH = 4000;
 
+/** Given by the side panel, which talks to /api/copilot instead of using
+ * server actions, and offers questions for the page behind it. */
+export type PanelMode = {
+  send: (content: string) => Promise<ChatMessageFormState>;
+  decide: (actionId: string, choice: "approve" | "reject") => Promise<void>;
+  prompts: string[];
+};
+
 export function CopilotChat({
   messages,
   canDecide,
   companyName,
+  panel,
 }: {
   messages: CopilotMessage[];
   canDecide: boolean;
   companyName: string;
+  panel?: PanelMode;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -73,7 +83,7 @@ export function CopilotChat({
     async (prev: ChatMessageFormState, formData: FormData) => {
       const content = String(formData.get("content") ?? "");
       addOptimistic(content);
-      const result = await sendChatMessage(prev, formData);
+      const result = await (panel ? panel.send(content) : sendChatMessage(prev, formData));
       // Sending failed (validation or rate limit): give the text back.
       if (result && inputRef.current && !inputRef.current.value) {
         inputRef.current.value = content;
@@ -89,6 +99,13 @@ export function CopilotChat({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end", behavior: visible.length > 1 ? "smooth" : "auto" });
   }, [visible.length, pending]);
+
+  // Opening the panel means you want to ask something. Not on a phone,
+  // where the keyboard would cover the suggested questions.
+  const inPanel = Boolean(panel);
+  useEffect(() => {
+    if (inPanel && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
+  }, [inPanel]);
 
   function resizeInput() {
     const el = inputRef.current;
@@ -111,10 +128,14 @@ export function CopilotChat({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
+      <div className={cn("min-h-0 flex-1 overflow-y-auto px-4", !panel && "sm:px-6")}>
         <div className="mx-auto flex max-w-3xl flex-col gap-6 py-6">
           {visible.length === 0 ? (
-            <Welcome companyName={companyName} onPick={submit} disabled={pending} />
+            panel ? (
+              <PanelWelcome prompts={panel.prompts} onPick={submit} disabled={pending} />
+            ) : (
+              <Welcome companyName={companyName} onPick={submit} disabled={pending} />
+            )
           ) : (
             visible.map((message) =>
               message.role === "USER" ? (
@@ -124,16 +145,17 @@ export function CopilotChat({
                   </div>
                 </div>
               ) : (
-                <AssistantMessage key={message.id} message={message} canDecide={canDecide} />
+                <AssistantMessage key={message.id} message={message} canDecide={canDecide} decide={panel?.decide} />
               )
             )
           )}
           {pending && <TypingIndicator />}
+          {panel && !pending && visible.length > 0 && <Prompts prompts={panel.prompts} onPick={submit} />}
           <div ref={bottomRef} />
         </div>
       </div>
 
-      <div className="border-t border-white/[0.06] px-4 pb-4 pt-3 light:border-slate-900/[0.06] sm:px-6">
+      <div className="border-t border-white/[0.06] px-4 pb-4 pt-3 light:border-slate-900/[0.06]">
         <form
           ref={formRef}
           className="mx-auto max-w-3xl"
@@ -148,7 +170,7 @@ export function CopilotChat({
               name="content"
               rows={1}
               maxLength={MAX_LENGTH}
-              placeholder="Ask about your customers, sales, stock or team..."
+              placeholder={panel ? "Ask about this page or your business..." : "Ask about your customers, sales, stock or team..."}
               aria-label="Message the AI Copilot"
               onInput={resizeInput}
               onKeyDown={(e) => {
@@ -174,7 +196,7 @@ export function CopilotChat({
             </p>
           )}
           <p className="mt-2 text-center text-xs text-slate-500">
-            Enter to send, Shift and Enter for a new line. The Copilot can make mistakes, and every change it proposes waits for approval.
+            {panel ? "" : "Enter to send, Shift and Enter for a new line. "}The Copilot can make mistakes, and every change it proposes waits for approval.
           </p>
         </form>
       </div>
@@ -190,7 +212,7 @@ function Avatar() {
   );
 }
 
-function AssistantMessage({ message, canDecide }: { message: CopilotMessage; canDecide: boolean }) {
+function AssistantMessage({ message, canDecide, decide }: { message: CopilotMessage; canDecide: boolean; decide?: PanelMode["decide"] }) {
   return (
     <div className="flex gap-3">
       <Avatar />
@@ -199,7 +221,7 @@ function AssistantMessage({ message, canDecide }: { message: CopilotMessage; can
         {message.actions.length > 0 && (
           <div className="mt-3 space-y-2">
             {message.actions.map((action) => (
-              <ActionCard key={action.id} action={action} canDecide={canDecide} />
+              <ActionCard key={action.id} action={action} canDecide={canDecide} decide={decide} />
             ))}
           </div>
         )}
@@ -208,12 +230,22 @@ function AssistantMessage({ message, canDecide }: { message: CopilotMessage; can
   );
 }
 
-function ActionCard({ action, canDecide }: { action: CopilotAction; canDecide: boolean }) {
+function ActionCard({ action, canDecide, decide }: { action: CopilotAction; canDecide: boolean; decide?: PanelMode["decide"] }) {
   const isPending = action.status === "PENDING";
+  const [failed, setFailed] = useState(false);
+  // A form action, so the buttons wait while it is being saved.
+  const act = (choice: "approve" | "reject") =>
+    decide
+      ? async () => {
+          setFailed(false);
+          await decide(action.id, choice).catch(() => setFailed(true));
+        }
+      : (choice === "approve" ? approveAiAction : rejectAiAction).bind(null, action.id);
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-xl border p-3",
+        !decide && "sm:flex-row sm:items-center sm:justify-between",
         isPending
           ? "border-amber-500/30 bg-amber-500/[0.06] light:border-amber-600/30 light:bg-amber-500/[0.08]"
           : "border-white/[0.08] bg-white/[0.03] light:border-slate-200 light:bg-white/60"
@@ -224,17 +256,18 @@ function ActionCard({ action, canDecide }: { action: CopilotAction; canDecide: b
         <Badge tone={statusTone[action.status]} className="mt-1.5">
           {statusLabel[action.status]}
         </Badge>
+        {failed && <p role="alert" className="mt-1.5 text-sm text-red-400 light:text-red-600">That could not be saved. Please try again.</p>}
       </div>
       {isPending &&
         (canDecide ? (
           <div className="flex shrink-0 gap-2">
-            <form action={approveAiAction.bind(null, action.id)}>
+            <form action={act("approve")}>
               <Button type="submit" size="sm" variant="primary">
                 <Check className="h-3.5 w-3.5" />
                 Approve
               </Button>
             </form>
-            <form action={rejectAiAction.bind(null, action.id)}>
+            <form action={act("reject")}>
               <Button type="submit" size="sm" variant="secondary">
                 <X className="h-3.5 w-3.5" />
                 Reject
@@ -244,6 +277,39 @@ function ActionCard({ action, canDecide }: { action: CopilotAction; canDecide: b
         ) : (
           <span className="shrink-0 text-xs text-slate-500">An owner or admin needs to approve this.</span>
         ))}
+    </div>
+  );
+}
+
+const promptClass =
+  "rounded-xl border border-white/[0.09] bg-white/[0.03] px-3.5 py-2.5 text-left text-sm text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:opacity-50 light:border-slate-200 light:bg-white light:text-slate-700 light:hover:border-cyan-600/40 light:hover:bg-cyan-500/10 light:hover:text-slate-900";
+
+/** The side panel before the first question: short, no big artwork. */
+function PanelWelcome({ prompts, onPick, disabled }: { prompts: string[]; onPick: (prompt: string) => void; disabled: boolean }) {
+  return (
+    <div>
+      <p className="text-base font-semibold text-slate-50 light:text-slate-900">What do you need?</p>
+      <p className="mt-1 text-sm text-slate-400 light:text-slate-500">I can see which page you have open. I always ask before changing anything.</p>
+      <div className="mt-5 flex flex-col gap-2">
+        {prompts.map((prompt) => (
+          <button key={prompt} type="button" disabled={disabled} onClick={() => onPick(prompt)} className={promptClass}>
+            {prompt}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Under the conversation: questions for the page now open. */
+function Prompts({ prompts, onPick }: { prompts: string[]; onPick: (prompt: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {prompts.slice(0, 2).map((prompt) => (
+        <button key={prompt} type="button" onClick={() => onPick(prompt)} className={cn(promptClass, "py-1.5 text-[13px]")}>
+          {prompt}
+        </button>
+      ))}
     </div>
   );
 }
@@ -276,7 +342,7 @@ function Welcome({
 }) {
   return (
     <div className="flex flex-col items-center py-10 text-center sm:py-16">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/25 bg-[#0b1220] shadow-[0_0_32px_-8px_rgba(34,211,238,0.55)] light:border-blue-600/20 light:bg-white">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/25 bg-[#0b1220] light:border-blue-600/20 light:bg-white">
         <CopilotMark className="h-11 w-11" />
       </div>
       <h2 className="mt-5 text-xl font-semibold text-slate-50 light:text-slate-900">

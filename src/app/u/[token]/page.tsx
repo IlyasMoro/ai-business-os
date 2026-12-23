@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "@/components/ui/icons";
 import { db } from "@/lib/db";
 import { readUnsubscribeToken } from "@/lib/unsubscribe";
 import { CustomerShell, publicButton } from "@/components/public/customer-shell";

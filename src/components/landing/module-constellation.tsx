@@ -12,8 +12,8 @@ import {
   UserSquare2,
   Users,
   Wallet,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /* The AIBOS mark, told as a story: each of the eight outer dots is one of
@@ -26,7 +26,7 @@ type Node = {
   modules: string[];
   /** Three things the department does, each true of the product. */
   points: [string, string, string];
-  icon: LucideIcon;
+  icon: Icon;
   color: string;
 };
 

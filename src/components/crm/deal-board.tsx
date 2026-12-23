@@ -2,7 +2,7 @@
 
 import { useOptimistic, useState, useTransition, type DragEvent } from "react";
 import Link from "next/link";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock } from "@/components/ui/icons";
 import { moveDeal } from "@/lib/actions/pipeline";
 import { DEAL_STAGES, type DealStage } from "@/lib/crm-pipeline";
 import { cn, formatCurrency, formatDayMonth } from "@/lib/utils";

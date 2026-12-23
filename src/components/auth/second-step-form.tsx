@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowLeft, KeyRound, ShieldCheck } from "@/components/ui/icons";
 import { verifySecondStep } from "@/lib/actions/auth";
 import { AuthAlert, AuthField, AuthSubmit, authLink } from "@/components/auth/auth-fields";
 

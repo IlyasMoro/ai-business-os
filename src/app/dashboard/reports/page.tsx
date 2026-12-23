@@ -14,7 +14,7 @@ import Link from "next/link";
 import { VIZ } from "@/components/dash-viz/colors";
 import { forecastNextMonthRevenue } from "@/lib/ai-tools";
 import { CopilotMark } from "@/components/brand/copilot-mark";
-import { BarChart3, Download, Wallet, TrendingDown } from "lucide-react";
+import { BarChart3, Download, Wallet, TrendingDown } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { StatusBadge } from "@/components/ui-dark/badge";
 import { getCampaignsWithStats } from "@/lib/campaign-data";

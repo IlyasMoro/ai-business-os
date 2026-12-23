@@ -9,7 +9,7 @@ const variantClasses: Record<Variant, string> = {
   // The brand cyan with dark ink, the same as the website's main buttons,
   // so signing up and working in the app feel like one product.
   primary:
-    "border border-cyan-300/60 bg-cyan-400 font-semibold text-[#0a1428] hover:bg-cyan-300 hover:shadow-[0_0_24px_-6px_rgb(34_211_238/0.7)] " +
+    "border border-cyan-300/60 bg-cyan-400 font-semibold text-[#0a1428] hover:bg-cyan-300 " +
     "light:border-cyan-500/50 light:text-[#0a1428]",
   secondary:
     "border border-white/[0.08] bg-white/[0.04] backdrop-blur-md text-slate-200 hover:border-white/10 hover:bg-white/5 " +

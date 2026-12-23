@@ -1,6 +1,7 @@
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { BranchSwitcher } from "@/components/layout/branch-switcher";
+import { CopilotButton } from "@/components/assistant/copilot-panel";
 import { CommandPalette, SearchButton } from "@/components/layout/command-palette";
 import type { NavBadges, Role } from "@/components/layout/nav-config";
 import type { Notification } from "@/lib/notifications";
@@ -19,6 +20,7 @@ export function Topbar({
   planName,
   logoUrl,
   branch,
+  copilot = false,
 }: {
   companyName: string;
   userName: string;
@@ -33,11 +35,13 @@ export function Topbar({
   planName: string;
   logoUrl: string | null;
   branch: { options: { id: string; name: string; code: string }[]; currentId: string | null; locked: boolean };
+  /** This member can use the Copilot. */
+  copilot?: boolean;
 }) {
   return (
     <header className="relative z-30 flex h-16 items-center justify-between gap-2 border-b border-white/[0.09] px-3 sm:px-6 light:border-white/80 glass-panel">
       {/* The company card lives at the top of the menu (sidebar, or the phone
-          menu), so the bar keeps only the branch, Search and the bell. */}
+          menu), so the bar keeps only the branch, Search, the Copilot and the bell. */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <MobileNav
           role={role}
@@ -54,6 +58,7 @@ export function Topbar({
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <SearchButton />
+        {copilot && <CopilotButton waiting={badges?.["/dashboard/assistant"]?.count} />}
         <NotificationBell notifications={notifications} />
       </div>
       <CommandPalette role={role} isPlatformAdmin={isPlatformAdmin} hiddenHrefs={hiddenHrefs} lockedHrefs={lockedHrefs} />

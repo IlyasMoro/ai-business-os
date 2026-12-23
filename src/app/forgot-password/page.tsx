@@ -1,4 +1,4 @@
-import { KeyRound, MailCheck, ShieldCheck } from "lucide-react";
+import { KeyRound, MailCheck, ShieldCheck } from "@/components/ui/icons";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 

@@ -1,4 +1,4 @@
-import { FileArchive, FileImage, FileSpreadsheet, FileText, File as FileIcon, Download } from "lucide-react";
+import { FileArchive, FileImage, FileSpreadsheet, FileText, File as FileIcon, Download } from "@/components/ui/icons";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-dark/card";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { formatFileSize, formatDate } from "@/lib/utils";

@@ -3,7 +3,7 @@
 import { Suspense, useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fingerprint, Loader2, Mail } from "lucide-react";
+import { Fingerprint, Loader2, Mail } from "@/components/ui/icons";
 import { browserSupportsWebAuthn, startAuthentication, WebAuthnError } from "@simplewebauthn/browser";
 import { login } from "@/lib/actions/auth";
 import { AuthAlert, AuthField, AuthSubmit, PasswordField, authLink } from "@/components/auth/auth-fields";

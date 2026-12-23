@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import { verifySession, hasRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { BackButton } from "@/components/ui-dark/back-button";

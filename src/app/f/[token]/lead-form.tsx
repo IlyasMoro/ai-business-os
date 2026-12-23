@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "@/components/ui/icons";
 import { publicButton, publicField, publicLabel } from "@/components/public/customer-shell";
 import { HONEYPOT_FIELD } from "@/lib/lead-form";
 import type { LeadFormState } from "./actions";

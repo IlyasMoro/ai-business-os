@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { User } from "lucide-react";
+import { User } from "@/components/ui/icons";
 import { AuthAlert, AuthField, AuthSubmit, PasswordField } from "@/components/auth/auth-fields";
 import type { AcceptInviteFormState } from "@/lib/validation/team";
 

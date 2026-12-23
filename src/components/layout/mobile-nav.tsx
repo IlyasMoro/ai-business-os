@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { statusLine, type CompanyCard } from "./company-status";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/ui/icons";
 import { NavLinks } from "./nav-links";
 import { OPEN_MENU_EVENT } from "./bottom-nav";
 import { UserMenu } from "./user-menu";

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Building2, Mail, User } from "lucide-react";
+import { Building2, Mail, User } from "@/components/ui/icons";
 import { register } from "@/lib/actions/auth";
 import { AuthAlert, AuthField, AuthSubmit, PasswordField, authLink } from "@/components/auth/auth-fields";
 

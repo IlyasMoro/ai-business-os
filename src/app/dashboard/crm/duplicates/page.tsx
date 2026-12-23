@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/utils";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "@/components/ui/icons";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { BackButton } from "@/components/ui-dark/back-button";

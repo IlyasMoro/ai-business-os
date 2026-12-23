@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-dark/card";
 import { Badge, StatusBadge } from "@/components/ui-dark/badge";
 import { DOC_TYPE_LABEL, prettyX12 } from "@/lib/edi/labels";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { BackButton } from "@/components/ui-dark/back-button";
 

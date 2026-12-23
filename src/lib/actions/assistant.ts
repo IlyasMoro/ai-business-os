@@ -14,6 +14,7 @@ import { sendEmailForCompany } from "@/lib/email-for-company";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getCompanyPlan, takeAiRequest } from "@/lib/plan-limits";
 import { generateAssistantReply } from "@/lib/ai";
+import { describeOpenPage } from "@/lib/copilot-page";
 import { getBusinessSnapshot, formatSnapshotForPrompt } from "@/lib/business-snapshot";
 import { ChatMessageSchema, type ChatMessageFormState } from "@/lib/validation/assistant";
 import { TicketStatusValues, TicketPriorityValues } from "@/lib/validation/support";
@@ -24,6 +25,9 @@ export async function sendChatMessage(
   formData: FormData
 ): Promise<ChatMessageFormState> {
   const session = await verifySession();
+  if (!canOpenModule(session, "assistant")) {
+    return { message: "Your role doesn't include the Copilot." };
+  }
 
   const validated = ChatMessageSchema.safeParse({
     content: formData.get("content"),
@@ -73,12 +77,15 @@ export async function sendChatMessage(
   // and only the modules their role opens.
   const { viewBranch } = await getBranchContext();
   const can = (key: ModuleKey) => canOpenModule(session, key);
-  const [company, snapshot] = await Promise.all([
+  const page = formData.get("page");
+  const [company, snapshot, openPage] = await Promise.all([
     db.company.findUnique({
       where: { id: session.companyId },
       select: { name: true },
     }),
     getBusinessSnapshot(session.companyId, viewBranch?.id ?? null),
+    // Sent by the side panel: the page it is open beside.
+    describeOpenPage(session.companyId, typeof page === "string" ? page : null, can),
   ]);
 
   // Created up front (with placeholder content) so any actions the assistant
@@ -107,7 +114,8 @@ export async function sendChatMessage(
           content: message.content,
         })),
         viewBranch ? { id: viewBranch.id, name: viewBranch.name } : null,
-        can
+        can,
+        openPage
       )) || "I couldn't generate a response. Please try again.";
   } catch {
     finalContent = "Sorry, I ran into an error reaching the assistant. Please try again.";

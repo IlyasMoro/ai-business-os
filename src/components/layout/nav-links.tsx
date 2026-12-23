@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import Link from "next/link";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Lock, Star } from "lucide-react";
+import { ChevronRight, Lock, Star } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { FEATURE_MIN_PLAN, planById, type PlanFeature } from "@/lib/plans";
 import { navItems, navPinned, visibleNav, type NavBadge, type NavBadges, type NavGroup, type NavItem, type Role } from "./nav-config";

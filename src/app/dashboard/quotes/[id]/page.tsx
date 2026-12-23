@@ -1,7 +1,7 @@
 import { formatDateTime } from "@/lib/utils";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Copy, Download, Eye, Link2, Mail, PenLine } from "lucide-react";
+import { Copy, Download, Eye, Link2, Mail, PenLine } from "@/components/ui/icons";
 import { verifySession, hasRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { lockedWhere } from "@/lib/branches";

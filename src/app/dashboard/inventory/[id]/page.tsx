@@ -21,7 +21,7 @@ import { setProductTracking } from "@/lib/actions/lots";
 import { Select, Label, Input } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { SettingToggle } from "@/components/ui-dark/setting-toggle";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 import { StockAdjustForm } from "@/components/inventory/stock-adjust-form";
 import { getStockHistory } from "@/lib/stock-history-data";

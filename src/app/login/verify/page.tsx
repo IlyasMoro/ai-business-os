@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { KeyRound, LockKeyhole, Smartphone } from "lucide-react";
+import { KeyRound, LockKeyhole, Smartphone } from "@/components/ui/icons";
 import { readSecondStep } from "@/lib/session";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SecondStepForm } from "@/components/auth/second-step-form";

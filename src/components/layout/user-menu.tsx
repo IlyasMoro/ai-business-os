@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronDown, CircleHelp, CreditCard, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronDown, CircleHelp, CreditCard, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "@/components/ui/icons";
 import { logout } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
 

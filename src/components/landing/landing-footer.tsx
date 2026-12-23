@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogoBadge } from "@/components/brand/logo-badge";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
 

@@ -5,7 +5,7 @@ import { EventForm } from "@/components/calendar/event-form";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { deleteCalendarEvent } from "@/lib/actions/calendar";
-import { CalendarClock, FileText, CheckSquare, FolderKanban, Banknote, BellRing, Handshake } from "lucide-react";
+import { CalendarClock, FileText, CheckSquare, FolderKanban, Banknote, BellRing, Handshake } from "@/components/ui/icons";
 
 export const metadata = { title: "Calendar" };
 

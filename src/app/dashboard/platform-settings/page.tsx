@@ -15,7 +15,7 @@ import {
   updateOpenAiSettings,
   clearOpenAiSettings,
 } from "@/lib/actions/platform-settings";
-import { Mail, Sparkles, ShieldCheck } from "lucide-react";
+import { Mail, Sparkles, ShieldCheck } from "@/components/ui/icons";
 
 export const metadata = { title: "Platform settings" };
 
@@ -65,7 +65,7 @@ export default async function PlatformSettingsPage({
 
         <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.06] light:border-slate-200 bg-white/5 text-slate-300 light:text-slate-600">
+            <span className="flex h-10 w-8 shrink-0 items-center justify-center text-slate-300 [&>svg]:h-7 [&>svg]:w-7 light:text-slate-600">
               <Mail className="h-5 w-5" />
             </span>
             <div>
@@ -119,7 +119,7 @@ export default async function PlatformSettingsPage({
 
         <div className="mt-4 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.06] light:border-slate-200 bg-white/5 text-slate-300 light:text-slate-600">
+            <span className="flex h-10 w-8 shrink-0 items-center justify-center text-slate-300 [&>svg]:h-7 [&>svg]:w-7 light:text-slate-600">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
@@ -164,7 +164,7 @@ export default async function PlatformSettingsPage({
 
         <div className="mt-4 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.06] light:border-slate-200 bg-white/5 text-slate-300 light:text-slate-600">
+            <span className="flex h-10 w-8 shrink-0 items-center justify-center text-slate-300 [&>svg]:h-7 [&>svg]:w-7 light:text-slate-600">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div>

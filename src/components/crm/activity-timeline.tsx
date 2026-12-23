@@ -1,6 +1,6 @@
 import { formatDateTime } from "@/lib/utils";
 import Link from "next/link";
-import { Mail, MessageCircle, MessageSquareText, Phone, Users } from "lucide-react";
+import { Mail, MessageCircle, MessageSquareText, Phone, Users } from "@/components/ui/icons";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-dark/card";
 import { Input, Label, Select, Textarea } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";

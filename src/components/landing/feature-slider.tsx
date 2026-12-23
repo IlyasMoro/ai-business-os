@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "@/components/ui/icons";
 import { FEATURES } from "@/components/landing/feature-bento";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";

@@ -12,7 +12,7 @@ import { TicketMessageForm } from "@/components/support/ticket-message-form";
 import { DocumentsSection } from "@/components/documents/documents-section";
 import { deleteTicket, deleteTicketMessage } from "@/lib/actions/support";
 import { formatDistanceToNow } from "date-fns";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Ticket" };

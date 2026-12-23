@@ -9,7 +9,7 @@ import { RuleCard } from "@/components/crm/rule-card";
 import { cleanRule, describeRule, MAX_RULES, STARTER_RULES } from "@/lib/crm-rules";
 import { addStarterRule, deleteRule, saveRule, setRuleActive } from "@/lib/actions/crm-rules";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 
 export const metadata = { title: "CRM rules" };
 

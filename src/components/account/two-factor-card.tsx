@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, ShieldCheck, ShieldOff, Smartphone } from "lucide-react";
+import { Check, Copy, Download, ShieldCheck, ShieldOff, Smartphone } from "@/components/ui/icons";
 import {
   cancelTwoFactorSetup,
   confirmTwoFactor,

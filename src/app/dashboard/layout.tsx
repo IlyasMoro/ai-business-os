@@ -15,6 +15,7 @@ import { getCompanyPlan } from "@/lib/plan-limits";
 import { FEATURE_MIN_PLAN, planAllows, type PlanFeature } from "@/lib/plans";
 import { Sidebar, SIDEBAR_COOKIE } from "@/components/layout/sidebar";
 import { getNavBadges } from "@/lib/nav-badges";
+import { CopilotPanel } from "@/components/assistant/copilot-panel";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Topbar } from "@/components/layout/topbar";
 import { SubscriptionBlocked } from "@/components/billing/subscription-blocked";
@@ -73,6 +74,8 @@ export default async function DashboardLayout({
   const onBillingPage = pathname.startsWith("/dashboard/billing");
   const access = onBillingPage ? { blocked: false as const } : await checkSubscriptionAccess(user.companyId);
 
+  const copilot = !access.blocked && canOpenModule(session, "assistant");
+
   return (
     <div className="app-text flex min-h-screen">
       <Sidebar
@@ -101,6 +104,7 @@ export default async function DashboardLayout({
           subscription={subscription}
           planName={plan.name}
           logoUrl={logoUrl}
+          copilot={copilot}
           branch={{
             options: branchCtx.branches.filter((b) => b.active || b.id === branchCtx.viewBranchId).map(({ id, name, code }) => ({ id, name, code })),
             currentId: branchCtx.viewBranchId,
@@ -110,8 +114,9 @@ export default async function DashboardLayout({
         <main className="page-stage flex-1 overflow-y-auto p-4 pb-24 sm:p-6">
           {access.blocked ? <SubscriptionBlocked reason={access.reason} /> : children}
         </main>
-        <BottomNav hiddenHrefs={hiddenHrefs} badges={badges} />
+        <BottomNav hiddenHrefs={hiddenHrefs} badges={badges} copilot={copilot} />
       </div>
+      {copilot && <CopilotPanel companyName={user.company.name} />}
     </div>
   );
 }

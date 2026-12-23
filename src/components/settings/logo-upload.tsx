@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type DragEvent } from "react";
-import { ImageUp, X } from "lucide-react";
+import { ImageUp, X } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { cn } from "@/lib/utils";
 

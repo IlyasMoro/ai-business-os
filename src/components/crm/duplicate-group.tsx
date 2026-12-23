@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Merge } from "lucide-react";
+import { Merge } from "@/components/ui/icons";
 import { Button } from "@/components/ui-dark/button";
 import { cn } from "@/lib/utils";
 

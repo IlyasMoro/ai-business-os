@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { format } from "date-fns";
-import { BarChart3, AlertTriangle, ArrowDown, ArrowUp, Lightbulb, Store, TrendingDown, TrendingUp, Trophy, Wallet, Percent } from "lucide-react";
+import { BarChart3, AlertTriangle, ArrowDown, ArrowUp, Lightbulb, Store, TrendingDown, TrendingUp, Trophy, Wallet, Percent } from "@/components/ui/icons";
 import { requireRole } from "@/lib/dal";
 import { getBranchPerformance, PERIOD_DAYS, EXPIRING_DAYS } from "@/lib/branch-performance-data";
 import type { Insight, ScoredBranch } from "@/lib/branch-performance";

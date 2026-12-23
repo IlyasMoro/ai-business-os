@@ -5,7 +5,7 @@ import { Button } from "@/components/ui-dark/button";
 import { Input, Label, Select, Textarea, FieldError } from "@/components/ui-dark/input";
 import { suggestPriority } from "@/lib/actions/support";
 import type { TicketFormState } from "@/lib/validation/support";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/ui/icons";
 
 type Action = (
   state: TicketFormState,

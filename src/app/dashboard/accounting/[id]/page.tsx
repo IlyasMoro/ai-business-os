@@ -8,7 +8,7 @@ import { Badge, StatusBadge } from "@/components/ui-dark/badge";
 import { LinkButton } from "@/components/ui-dark/button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { deleteTransaction } from "@/lib/actions/accounting";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Transaction" };

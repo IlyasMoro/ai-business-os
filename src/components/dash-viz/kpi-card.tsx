@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown } from "@/components/ui/icons";
 import { AnimatedCounter } from "./animated-counter";
 import { Sparkline } from "./sparkline";
 import { SpotlightCard } from "./spotlight-card";
@@ -42,7 +42,7 @@ export function KpiCard({
   prefix?: string;
   suffix?: string;
   decimals?: number;
-  /** A lucide icon, or a brand mark such as CopilotMark. */
+  /** An icon from ui/icons, or a brand mark such as CopilotMark. */
   icon: ComponentType<{ className?: string }>;
   color: string;
   /** Money over time: drawn as a sparkline. Leave out for counts. */
@@ -57,8 +57,8 @@ export function KpiCard({
   hint?: string;
   /** Makes the whole tile a link to the list behind the number. */
   href?: string;
-  /** The page's headline number: a larger figure and a soft glow in the
-   * card's colour, so the eye lands on it first. */
+  /** The page's headline number: a larger figure and a light tint in
+   * the card's colour, so the eye lands on it first. */
   featured?: boolean;
 }) {
   const tile = (
@@ -70,15 +70,9 @@ export function KpiCard({
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 rounded-2xl"
-          style={{ background: `radial-gradient(120% 90% at 100% 0%, ${color}2e, transparent 60%)` }}
+          style={{ background: `radial-gradient(120% 90% at 100% 0%, ${color}1f, transparent 60%)` }}
         />
       )}
-      {/* Thin lit strip along the top edge in the card's accent colour. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-70"
-        style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }}
-      />
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-300 light:text-slate-600">{label}</p>
@@ -90,11 +84,8 @@ export function KpiCard({
           {change && <ChangeBadge change={change} />}
           {hint && <p className="mt-1 text-xs text-slate-400 light:text-slate-500">{hint}</p>}
         </div>
-        <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${color}1a`, color, boxShadow: `0 0 18px -4px ${color}66` }}
-        >
-          <Icon className="h-5 w-5" />
+        <span className="shrink-0" style={{ color }}>
+          <Icon className={featured ? "h-8 w-8" : "h-7 w-7"} />
         </span>
       </div>
       {/* No line for a series that is all zero: it would only draw the floor. */}

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ui/icons";
 import { AuthAlert, AuthSubmit, PasswordField, authLink } from "@/components/auth/auth-fields";
 import type { ResetPasswordFormState } from "@/lib/validation/auth";
 

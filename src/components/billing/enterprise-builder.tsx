@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/ui/icons";
 import { ENTERPRISE, enterpriseQuote, normalizeEnterprise, type EnterpriseConfig } from "@/lib/enterprise";
 import type { BillingInterval } from "@/lib/plans";
 import { cn } from "@/lib/utils";

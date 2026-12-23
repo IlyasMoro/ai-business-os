@@ -12,7 +12,7 @@ import { VIZ } from "@/components/dash-viz/colors";
 import { StatusBadge } from "@/components/ui-dark/badge";
 import { CURRENCY_PREFIX, formatDate, formatCurrency } from "@/lib/utils";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
-import { Plus, ChevronLeft, ChevronRight, Download, Banknote, Clock, CheckCircle2 } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Download, Banknote, Clock, CheckCircle2 } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
 

@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { startRegistration, browserSupportsWebAuthn, WebAuthnError } from "@simplewebauthn/browser";
-import { Fingerprint, Plus, Trash2 } from "lucide-react";
+import { Fingerprint, Plus, Trash2 } from "@/components/ui/icons";
 import { removePasskey } from "@/lib/actions/sign-in-methods";
 import { Button } from "@/components/ui-dark/button";
 import { SubmitButton } from "@/components/ui-dark/submit-button";

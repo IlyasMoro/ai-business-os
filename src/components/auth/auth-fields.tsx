@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, type LucideIcon } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, type Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /* Form parts for the public forms (sign in, sign up, password reset,
@@ -30,7 +30,7 @@ type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "name"> & {
   id: string;
   name?: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   errors?: string[];
   /** Small text under the field, shown while there is no error. */
   hint?: ReactNode;

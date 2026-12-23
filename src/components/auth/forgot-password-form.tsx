@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail } from "@/components/ui/icons";
 import { requestPasswordReset } from "@/lib/actions/auth";
 import { AuthAlert, AuthField, AuthSubmit, authLink } from "@/components/auth/auth-fields";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { DealBoard } from "@/components/crm/deal-board";

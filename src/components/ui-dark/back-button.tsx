@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 
 /** The "Back to …" button at the top of detail and settings pages. */

@@ -1,6 +1,6 @@
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
-import { ArrowRight, ArrowRightLeft, Plus } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, Plus } from "@/components/ui/icons";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { getBranchContext } from "@/lib/branches";
