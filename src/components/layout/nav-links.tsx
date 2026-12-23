@@ -84,25 +84,11 @@ function FavouriteStar({ on, label, onToggle, className }: { on: boolean; label:
   );
 }
 
-/** Coloured icon tile in the section's colour, glowing on hover. */
-function IconTile({ icon: Icon, color, active, size = "md" }: { icon: NavItem["icon"]; color: string; active?: boolean; size?: "md" | "sm" }) {
+/** A page's icon in the panel: a plain line icon in the section's colour. */
+function PageIcon({ icon: Icon, color }: { icon: NavItem["icon"]; color: string }) {
   return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-lg border transition-[box-shadow,background-color] duration-200 group-hover/fly:shadow-[0_0_18px_-4px_var(--c)]",
-        size === "md" ? "h-9 w-9" : "h-7 w-7",
-      )}
-      style={
-        {
-          "--c": color,
-          color,
-          background: `linear-gradient(160deg, ${color}${active ? "66" : "3d"}, ${color}${active ? "2e" : "14"})`,
-          boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.1)",
-          borderColor: `${color}${active ? "80" : "4d"}`,
-        } as CSSProperties
-      }
-    >
-      <Icon className="h-[18px] w-[18px] [stroke-width:1.7]" />
+    <span className="flex h-8 w-7 shrink-0 items-center justify-center transition-transform duration-200 group-hover/fly:scale-110 motion-reduce:transition-none" style={{ color }}>
+      <Icon className="h-[25px] w-[25px]" />
     </span>
   );
 }
@@ -263,11 +249,11 @@ export function NavLinks({
         ) : (
           <item.icon
             className={cn(
-              "h-[18px] w-[18px] shrink-0 [stroke-width:1.75] transition-[color,filter,transform] duration-200",
-              // Neon at rest, brighter when open or hovered; flat on the light theme.
+              "h-[21px] w-[21px] shrink-0 transition-[color,filter,transform] duration-200",
+              // Quiet at rest, brighter when open or hovered.
               active
-                ? "text-cyan-200 drop-shadow-[0_0_7px_rgb(34_211_238/0.95)] light:text-cyan-700 light:drop-shadow-none"
-                : "text-cyan-300/80 drop-shadow-[0_0_4px_rgb(34_211_238/0.45)] group-hover/link:scale-105 group-hover/link:text-cyan-200 group-hover/link:drop-shadow-[0_0_7px_rgb(34_211_238/0.85)] light:text-cyan-700/80 light:drop-shadow-none",
+                ? "text-cyan-200 light:text-cyan-700"
+                : "text-cyan-300/80 group-hover/link:scale-105 group-hover/link:text-cyan-200 light:text-cyan-700/80",
             )}
           />
         )}
@@ -348,11 +334,11 @@ export function NavLinks({
             >
               <group.icon
                 className={cn(
-                  "h-[18px] w-[18px] shrink-0 [stroke-width:1.75] transition-[color,filter,transform] duration-200",
-                  // Each section glows in its own colour: soft at rest, bright when lit.
+                  "h-[21px] w-[21px] shrink-0 transition-[color,filter,transform] duration-200",
+                  // Each section in its own colour: soft at rest, full when lit.
                   lit
-                    ? "text-(--c) drop-shadow-[0_0_7px_var(--c)] light:drop-shadow-none"
-                    : "text-[color-mix(in_oklab,var(--c)_72%,transparent)] drop-shadow-[0_0_4px_color-mix(in_oklab,var(--c)_45%,transparent)] group-hover/heading:scale-105 group-hover/heading:text-(--c) group-hover/heading:drop-shadow-[0_0_7px_var(--c)] light:drop-shadow-none",
+                    ? "text-(--c)"
+                    : "text-[color-mix(in_oklab,var(--c)_72%,transparent)] group-hover/heading:scale-105 group-hover/heading:text-(--c)",
                 )}
               />
               {collapsed ? null : (
@@ -523,7 +509,7 @@ export function Flyout({
                 active ? "bg-white/[0.06] light:bg-slate-900/[0.04]" : "hover:bg-white/[0.05] light:hover:bg-slate-900/[0.03]",
               )}
             >
-              <IconTile icon={item.icon} color={group.color} active={active} />
+              <PageIcon icon={item.icon} color={group.color} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-sm font-medium text-slate-100 light:text-slate-900">
                   <span className="truncate">{item.label}</span>

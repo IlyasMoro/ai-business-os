@@ -653,7 +653,8 @@ select option {
 }
 
 /* ---------- Icon tile menu (components/layout/tile-nav.tsx) ----------
-   --c is the section's colour. The gem is the little plate the icon sits on. */
+   Plain line icons with the name underneath; only the open section has a
+   background and colour. --c is the section's colour. */
 .menu-rail {
   scrollbar-width: none;
 }
@@ -661,52 +662,32 @@ select option {
   display: none;
 }
 .menu-tile {
-  border: 1px solid transparent;
-  color: var(--color-slate-300);
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  --tint: transparent;
+  color: #c3ccda;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 .menu-gem {
   position: relative;
   display: flex;
-  height: 42px;
-  width: 42px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 13px;
-  color: color-mix(in oklab, var(--c) 86%, white);
-  border: 1px solid color-mix(in oklab, var(--c) 22%, transparent);
-  background: linear-gradient(160deg, color-mix(in oklab, var(--c) 20%, transparent), color-mix(in oklab, var(--c) 6%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 .menu-name {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 17px;
 }
 .menu-tile:hover,
 .menu-tile.is-open {
   background: rgb(255 255 255 / 0.05);
   color: white;
 }
-.menu-tile:hover .menu-gem,
-.menu-tile.is-open .menu-gem {
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 6px 18px -8px var(--c);
-}
 .menu-tile.is-here {
+  /* Colour only on the section you are in. */
+  --tint: var(--c);
+  background: rgb(148 170 210 / 0.17);
   color: white;
-  border-color: color-mix(in oklab, var(--c) 34%, transparent);
-  background: color-mix(in oklab, var(--c) 13%, transparent);
 }
 .menu-tile.is-here .menu-name {
   font-weight: 700;
-}
-.menu-tile.is-here .menu-gem {
-  color: white;
-  background: linear-gradient(160deg, color-mix(in oklab, var(--c) 88%, white), color-mix(in oklab, var(--c) 78%, black));
-  border-color: color-mix(in oklab, var(--c) 70%, white);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 20px -8px var(--c);
 }
 .light .menu-tile {
   color: var(--color-slate-600);
@@ -714,29 +695,21 @@ select option {
 .light .menu-tile:hover,
 .light .menu-tile.is-open {
   background: rgb(15 23 42 / 0.05);
-  color: var(--color-slate-900);
+  color: var(--color-slate-950);
 }
 .light .menu-tile.is-here {
+  background: rgb(30 64 120 / 0.12);
   color: var(--color-slate-950);
-  background: color-mix(in oklab, var(--c) 14%, transparent);
 }
-.light .menu-gem {
-  color: color-mix(in oklab, var(--c) 62%, black);
-}
-.light .menu-tile.is-here .menu-gem {
-  color: white;
-  background: linear-gradient(160deg, color-mix(in oklab, var(--c) 78%, black), color-mix(in oklab, var(--c) 58%, black));
-}
-/* Short laptop screens: smaller plates, so every section still fits. */
+/* Short laptop screens: tighter, so every section still fits. */
 @media (min-width: 640px) and (max-height: 860px) {
   .menu-rail .menu-tile {
-    padding-block: 4px;
-    gap: 2px;
+    padding-block: 6px;
+    gap: 3px;
   }
-  .menu-rail .menu-gem {
-    height: 36px;
-    width: 36px;
-    border-radius: 11px;
+  .menu-rail .menu-gem svg {
+    height: 26px;
+    width: 26px;
   }
   .menu-rail .menu-name {
     font-size: 12px;
@@ -744,8 +717,7 @@ select option {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu-tile,
-  .menu-gem {
+  .menu-tile {
     transition: none;
   }
 }

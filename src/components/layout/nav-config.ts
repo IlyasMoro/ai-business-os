@@ -1,41 +1,48 @@
 import {
-  Store,
-  ArrowRightLeft,
-  MapPin,
-  LayoutDashboard,
-  Users,
-  Boxes,
-  Truck,
-  ShoppingCart,
-  Receipt,
-  Wallet,
-  UserSquare2,
-  Banknote,
-  FolderKanban,
-  LifeBuoy,
-  BarChart3,
-  Zap,
-  Plug,
-  Megaphone,
-  Calendar,
-  Settings,
-  Building2,
-  CreditCard,
-  UserPlus,
-  Undo2,
-  Factory,
-  ArrowLeftRight,
-  Target,
-  FileText,
-  Inbox,
-  LayoutGrid,
-} from "lucide-react";
-import { ConnectIcon, FinanceIcon, OperationsIcon, PeopleIcon, PlatformIcon, SalesIcon, WorkIcon } from "./menu-icons";
+  AccountingIcon,
+  AutomationIcon,
+  BillingIcon,
+  BranchPerformanceIcon,
+  BranchesIcon,
+  CalendarIcon,
+  CompaniesIcon,
+  CompanyIcon,
+  ConnectIcon,
+  ControllingIcon,
+  CrmIcon,
+  DashboardIcon,
+  EdiIcon,
+  FinanceIcon,
+  HrIcon,
+  IntegrationsIcon,
+  InventoryIcon,
+  InvoicingIcon,
+  MarketingIcon,
+  MessagesIcon,
+  ModulesIcon,
+  OperationsIcon,
+  OrdersIcon,
+  PayrollIcon,
+  PeopleIcon,
+  PlanningIcon,
+  PlatformIcon,
+  PlatformSettingsIcon,
+  ProcurementIcon,
+  ProjectsIcon,
+  QuotesIcon,
+  ReportsIcon,
+  ReturnsIcon,
+  SalesIcon,
+  SupportIcon,
+  TeamIcon,
+  TransfersIcon,
+  WorkIcon,
+} from "./menu-icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 
 export type Role = "OWNER" | "ADMIN" | "EMPLOYEE";
 
-/** A menu icon: a lucide icon, or a brand mark such as CopilotMark. */
+/** A menu icon: one of the menu icons, or a brand mark such as CopilotMark. */
 export type NavIcon = React.ComponentType<{ className?: string }>;
 
 export type NavItem = {
@@ -65,12 +72,12 @@ export type NavBadges = Record<string, NavBadge>;
 /** The everyday pages, always visible at the top of the menu above the
  * department groups. Reports is here rather than in a group of its own. */
 export const navPinned: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, description: "Your business at a glance" },
+  { href: "/dashboard", label: "Dashboard", icon: DashboardIcon, description: "Your business at a glance" },
   // The AIBOS logo's centre point, the Copilot's own mark.
   { href: "/dashboard/assistant", label: "AI Copilot", icon: CopilotMark, description: "Ask questions, get suggested next steps" },
-  { href: "/dashboard/calendar", label: "Calendar", icon: Calendar, description: "Due dates, tasks and follow ups" },
-  { href: "/dashboard/reports", label: "Reports", icon: BarChart3, roles: ["OWNER", "ADMIN"], description: "Revenue, costs and profit over time" },
-  { href: "/dashboard/reports/branches", label: "Branch performance", icon: Store, roles: ["OWNER", "ADMIN"], description: "Rank and compare every branch" },
+  { href: "/dashboard/calendar", label: "Calendar", icon: CalendarIcon, description: "Due dates, tasks and follow ups" },
+  { href: "/dashboard/reports", label: "Reports", icon: ReportsIcon, roles: ["OWNER", "ADMIN"], description: "Revenue, costs and profit over time" },
+  { href: "/dashboard/reports/branches", label: "Branch performance", icon: BranchPerformanceIcon, roles: ["OWNER", "ADMIN"], description: "Rank and compare every branch" },
 ];
 
 /** Modules with no `roles` are visible to everyone; HR/Payroll/Accounting
@@ -84,13 +91,13 @@ export const navGroups: NavGroup[] = [
     color: "#3987e5",
     icon: SalesIcon,
     items: [
-      { href: "/dashboard/crm", label: "CRM", icon: Users, description: "Customers, leads, deals and follow ups" },
-      { href: "/dashboard/marketing", label: "Marketing", icon: Megaphone, description: "Campaigns, budgets and the leads they bring" },
-      { href: "/dashboard/quotes", label: "Quotes", icon: FileText, description: "Price offers customers accept online" },
-      { href: "/dashboard/sales", label: "Sales", icon: ShoppingCart, description: "Customer orders from pending to fulfilled" },
-      { href: "/dashboard/returns", label: "Returns", icon: Undo2, description: "Returned goods, refunds and credit" },
-      { href: "/dashboard/invoicing", label: "Invoicing", icon: Receipt, description: "Invoices, payments and overdue reminders" },
-      { href: "/dashboard/support", label: "Support", icon: LifeBuoy, description: "Customer tickets and their status" },
+      { href: "/dashboard/crm", label: "CRM", icon: CrmIcon, description: "Customers, leads, deals and follow ups" },
+      { href: "/dashboard/marketing", label: "Marketing", icon: MarketingIcon, description: "Campaigns, budgets and the leads they bring" },
+      { href: "/dashboard/quotes", label: "Quotes", icon: QuotesIcon, description: "Price offers customers accept online" },
+      { href: "/dashboard/sales", label: "Sales", icon: OrdersIcon, description: "Customer orders from pending to fulfilled" },
+      { href: "/dashboard/returns", label: "Returns", icon: ReturnsIcon, description: "Returned goods, refunds and credit" },
+      { href: "/dashboard/invoicing", label: "Invoicing", icon: InvoicingIcon, description: "Invoices, payments and overdue reminders" },
+      { href: "/dashboard/support", label: "Support", icon: SupportIcon, description: "Customer tickets and their status" },
     ],
   },
   {
@@ -98,10 +105,10 @@ export const navGroups: NavGroup[] = [
     color: "#d95926",
     icon: OperationsIcon,
     items: [
-      { href: "/dashboard/inventory", label: "Inventory", icon: Boxes, description: "Products, stock per branch, kg and expiry" },
-      { href: "/dashboard/transfers", label: "Transfers", icon: ArrowRightLeft, description: "Move stock between branches" },
-      { href: "/dashboard/procurement", label: "Procurement", icon: Truck, description: "Purchase orders, suppliers and deliveries" },
-      { href: "/dashboard/mrp", label: "Planning / MRP", icon: Factory, description: "What to buy or make, and work orders" },
+      { href: "/dashboard/inventory", label: "Inventory", icon: InventoryIcon, description: "Products, stock per branch, kg and expiry" },
+      { href: "/dashboard/transfers", label: "Transfers", icon: TransfersIcon, description: "Move stock between branches" },
+      { href: "/dashboard/procurement", label: "Procurement", icon: ProcurementIcon, description: "Purchase orders, suppliers and deliveries" },
+      { href: "/dashboard/mrp", label: "Planning / MRP", icon: PlanningIcon, description: "What to buy or make, and work orders" },
     ],
   },
   {
@@ -109,8 +116,8 @@ export const navGroups: NavGroup[] = [
     color: "#199e70",
     icon: FinanceIcon,
     items: [
-      { href: "/dashboard/accounting", label: "Accounting", icon: Wallet, roles: ["OWNER", "ADMIN"], description: "Income, expenses and the books" },
-      { href: "/dashboard/controlling", label: "Controlling", icon: Target, roles: ["OWNER", "ADMIN"], description: "Cost centres, budgets and profitability" },
+      { href: "/dashboard/accounting", label: "Accounting", icon: AccountingIcon, roles: ["OWNER", "ADMIN"], description: "Income, expenses and the books" },
+      { href: "/dashboard/controlling", label: "Controlling", icon: ControllingIcon, roles: ["OWNER", "ADMIN"], description: "Cost centres, budgets and profitability" },
     ],
   },
   {
@@ -118,8 +125,8 @@ export const navGroups: NavGroup[] = [
     color: "#c98500",
     icon: PeopleIcon,
     items: [
-      { href: "/dashboard/hr", label: "HR", icon: UserSquare2, roles: ["OWNER", "ADMIN"], description: "Employees, roles and departments" },
-      { href: "/dashboard/payroll", label: "Payroll", icon: Banknote, roles: ["OWNER", "ADMIN"], description: "Pay runs and payslips" },
+      { href: "/dashboard/hr", label: "HR", icon: HrIcon, roles: ["OWNER", "ADMIN"], description: "Employees, roles and departments" },
+      { href: "/dashboard/payroll", label: "Payroll", icon: PayrollIcon, roles: ["OWNER", "ADMIN"], description: "Pay runs and payslips" },
     ],
   },
   {
@@ -127,8 +134,8 @@ export const navGroups: NavGroup[] = [
     color: "#d55181",
     icon: WorkIcon,
     items: [
-      { href: "/dashboard/projects", label: "Projects", icon: FolderKanban, description: "Projects, tasks, budgets and progress" },
-      { href: "/dashboard/automation", label: "Automation", icon: Zap, roles: ["OWNER", "ADMIN"], description: "Rules that run tasks for you" },
+      { href: "/dashboard/projects", label: "Projects", icon: ProjectsIcon, description: "Projects, tasks, budgets and progress" },
+      { href: "/dashboard/automation", label: "Automation", icon: AutomationIcon, roles: ["OWNER", "ADMIN"], description: "Rules that run tasks for you" },
     ],
   },
   {
@@ -136,7 +143,7 @@ export const navGroups: NavGroup[] = [
     color: "#9085e9",
     icon: ConnectIcon,
     items: [
-      { href: "/dashboard/edi", label: "EDI", icon: ArrowLeftRight, roles: ["OWNER", "ADMIN"], description: "Orders and invoices exchanged with partners" },
+      { href: "/dashboard/edi", label: "EDI", icon: EdiIcon, roles: ["OWNER", "ADMIN"], description: "Orders and invoices exchanged with partners" },
     ],
   },
   {
@@ -144,9 +151,9 @@ export const navGroups: NavGroup[] = [
     color: "#94a3b8",
     icon: PlatformIcon,
     items: [
-      { href: "/dashboard/admin", label: "Companies", icon: Building2, platformAdminOnly: true, description: "Every company on the platform" },
-      { href: "/dashboard/admin/messages", label: "Messages", icon: Inbox, platformAdminOnly: true, description: "Messages sent through the contact form" },
-      { href: "/dashboard/platform-settings", label: "Platform Settings", icon: Settings, platformAdminOnly: true, description: "Keys and settings for the whole platform" },
+      { href: "/dashboard/admin", label: "Companies", icon: CompaniesIcon, platformAdminOnly: true, description: "Every company on the platform" },
+      { href: "/dashboard/admin/messages", label: "Messages", icon: MessagesIcon, platformAdminOnly: true, description: "Messages sent through the contact form" },
+      { href: "/dashboard/platform-settings", label: "Platform Settings", icon: PlatformSettingsIcon, platformAdminOnly: true, description: "Keys and settings for the whole platform" },
     ],
   },
 ];
@@ -155,12 +162,12 @@ export const navGroups: NavGroup[] = [
  * with tabs across the top of each page, so they stay out of the everyday
  * menu. Search still finds every one. */
 export const navSettings: NavItem[] = [
-  { href: "/dashboard/settings", label: "Company", icon: Building2, roles: ["OWNER", "ADMIN"], description: "Name, industry and logo" },
-  { href: "/dashboard/settings/modules", label: "Modules", icon: LayoutGrid, roles: ["OWNER", "ADMIN"], description: "Turn modules on or off for the whole company" },
-  { href: "/dashboard/branches", label: "Branches", icon: MapPin, roles: ["OWNER", "ADMIN"], description: "Add and manage your branches" },
-  { href: "/dashboard/team", label: "Team and roles", icon: UserPlus, roles: ["OWNER", "ADMIN"], description: "Who can sign in, and what each role can open" },
-  { href: "/dashboard/integrations", label: "Integrations", icon: Plug, roles: ["OWNER", "ADMIN"], description: "Google, email and other connected apps" },
-  { href: "/dashboard/billing", label: "Plan and billing", icon: CreditCard, roles: ["OWNER"], description: "Your plan, payments and invoices" },
+  { href: "/dashboard/settings", label: "Company", icon: CompanyIcon, roles: ["OWNER", "ADMIN"], description: "Name, industry and logo" },
+  { href: "/dashboard/settings/modules", label: "Modules", icon: ModulesIcon, roles: ["OWNER", "ADMIN"], description: "Turn modules on or off for the whole company" },
+  { href: "/dashboard/branches", label: "Branches", icon: BranchesIcon, roles: ["OWNER", "ADMIN"], description: "Add and manage your branches" },
+  { href: "/dashboard/team", label: "Team and roles", icon: TeamIcon, roles: ["OWNER", "ADMIN"], description: "Who can sign in, and what each role can open" },
+  { href: "/dashboard/integrations", label: "Integrations", icon: IntegrationsIcon, roles: ["OWNER", "ADMIN"], description: "Google, email and other connected apps" },
+  { href: "/dashboard/billing", label: "Plan and billing", icon: BillingIcon, roles: ["OWNER"], description: "Your plan, payments and invoices" },
 ];
 
 export const navItems: NavItem[] = [...navGroups.flatMap((group) => group.items), ...navSettings];

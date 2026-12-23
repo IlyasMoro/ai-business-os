@@ -81,8 +81,9 @@ export function TileNav({
     ...(copilot ? [{ key: "copilot", label: copilot.label, icon: CopilotMark, color: "#38bdf8", href: copilot.href }] : []),
     ...(favouriteItems.length ? [groupTile({ label: "Favourites", icon: FavouritesIcon, color: "#fbbf24", items: favouriteItems })] : []),
     ...merged.map(groupTile),
-    ...(settings.length ? [groupTile({ label: "Settings", icon: SettingsIcon, color: "#94a3b8", items: settings })] : []),
     ...(platform ? [groupTile(platform)] : []),
+    // Kept at the foot of the menu, away from the daily work.
+    ...(settings.length ? [groupTile({ label: "Settings", icon: SettingsIcon, color: "#94a3b8", items: settings })] : []),
   ];
 
   // ---- The panel beside the menu ----
@@ -143,7 +144,7 @@ export function TileNav({
   };
 
   return (
-    <nav ref={navRef} aria-label="Main menu" onScroll={() => setFly(null)} className="menu-rail min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1 antialiased">
+    <nav ref={navRef} aria-label="Main menu" onScroll={() => setFly(null)} className="menu-rail flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden px-1.5 pb-2 pt-1 antialiased">
       {tiles.map((tile) => {
         const here = tile.group
           ? tile.key !== "Favourites" && tile.group.items.some((i) => isActive(i.href, currentPath))
@@ -154,18 +155,18 @@ export function TileNav({
         const Icon = tile.icon;
         const style = { "--c": tile.color } as CSSProperties;
         const className = cn(
-          "menu-tile group/tile relative flex w-full flex-col items-center justify-center rounded-xl text-center",
+          "menu-tile group/tile relative flex w-full flex-col items-center justify-center rounded-lg text-center",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400",
-          compact ? "py-2" : "gap-1 px-1 py-2",
+          compact ? "py-3" : "gap-1.5 px-1 py-2.5",
           here && "is-here",
           open && "is-open",
         );
         const body = (
           <>
             <span className="menu-gem">
-              <Icon className="h-[25px] w-[25px]" />
+              <Icon className="h-8 w-8" />
               {badge && (
-                <span className={cn("absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none tabular-nums", DOT[badge.tone])}>
+                <span className={cn("absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none tabular-nums", DOT[badge.tone])}>
                   {badge.count > 99 ? "99+" : badge.count}
                 </span>
               )}
@@ -176,7 +177,7 @@ export function TileNav({
         const label = `${tile.label}${badge ? `, ${badge.count} waiting` : ""}`;
 
         return (
-          <div key={tile.key} onMouseEnter={(e) => enter(tile, e.currentTarget)} onMouseLeave={leave}>
+          <div key={tile.key} className={cn("shrink-0", tile.key === "Settings" && "mt-auto")} onMouseEnter={(e) => enter(tile, e.currentTarget)} onMouseLeave={leave}>
             {tile.group ? (
               <button
                 type="button"
