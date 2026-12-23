@@ -19,7 +19,6 @@ import {
   Megaphone,
   Calendar,
   Settings,
-  SlidersHorizontal,
   Building2,
   CreditCard,
   UserPlus,
@@ -31,6 +30,7 @@ import {
   Inbox,
   LayoutGrid,
 } from "lucide-react";
+import { ConnectIcon, FinanceIcon, OperationsIcon, PeopleIcon, PlatformIcon, SalesIcon, WorkIcon } from "./menu-icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 
 export type Role = "OWNER" | "ADMIN" | "EMPLOYEE";
@@ -48,11 +48,10 @@ export type NavItem = {
   description?: string;
 };
 
-/** `icon` marks the group heading; it matches the department icons in the
- * landing page constellation (components/landing/module-constellation.tsx). */
+/** `icon` marks the group heading: one of the menu icons in menu-icons.tsx. */
 export type NavGroup = {
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: NavIcon;
   /** The section's own colour for its icons in the hover menu and when
    * open (validated categorical palette, dark surface steps). */
   color: string;
@@ -83,7 +82,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Customers and Sales",
     color: "#3987e5",
-    icon: Users,
+    icon: SalesIcon,
     items: [
       { href: "/dashboard/crm", label: "CRM", icon: Users, description: "Customers, leads, deals and follow ups" },
       { href: "/dashboard/marketing", label: "Marketing", icon: Megaphone, description: "Campaigns, budgets and the leads they bring" },
@@ -97,7 +96,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Operations",
     color: "#d95926",
-    icon: Boxes,
+    icon: OperationsIcon,
     items: [
       { href: "/dashboard/inventory", label: "Inventory", icon: Boxes, description: "Products, stock per branch, kg and expiry" },
       { href: "/dashboard/transfers", label: "Transfers", icon: ArrowRightLeft, description: "Move stock between branches" },
@@ -108,7 +107,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Finance",
     color: "#199e70",
-    icon: Wallet,
+    icon: FinanceIcon,
     items: [
       { href: "/dashboard/accounting", label: "Accounting", icon: Wallet, roles: ["OWNER", "ADMIN"], description: "Income, expenses and the books" },
       { href: "/dashboard/controlling", label: "Controlling", icon: Target, roles: ["OWNER", "ADMIN"], description: "Cost centres, budgets and profitability" },
@@ -117,7 +116,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "People",
     color: "#c98500",
-    icon: UserSquare2,
+    icon: PeopleIcon,
     items: [
       { href: "/dashboard/hr", label: "HR", icon: UserSquare2, roles: ["OWNER", "ADMIN"], description: "Employees, roles and departments" },
       { href: "/dashboard/payroll", label: "Payroll", icon: Banknote, roles: ["OWNER", "ADMIN"], description: "Pay runs and payslips" },
@@ -126,7 +125,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Work Management",
     color: "#d55181",
-    icon: FolderKanban,
+    icon: WorkIcon,
     items: [
       { href: "/dashboard/projects", label: "Projects", icon: FolderKanban, description: "Projects, tasks, budgets and progress" },
       { href: "/dashboard/automation", label: "Automation", icon: Zap, roles: ["OWNER", "ADMIN"], description: "Rules that run tasks for you" },
@@ -135,7 +134,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Connectivity",
     color: "#9085e9",
-    icon: Plug,
+    icon: ConnectIcon,
     items: [
       { href: "/dashboard/edi", label: "EDI", icon: ArrowLeftRight, roles: ["OWNER", "ADMIN"], description: "Orders and invoices exchanged with partners" },
     ],
@@ -143,7 +142,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Platform",
     color: "#94a3b8",
-    icon: SlidersHorizontal,
+    icon: PlatformIcon,
     items: [
       { href: "/dashboard/admin", label: "Companies", icon: Building2, platformAdminOnly: true, description: "Every company on the platform" },
       { href: "/dashboard/admin/messages", label: "Messages", icon: Inbox, platformAdminOnly: true, description: "Messages sent through the contact form" },

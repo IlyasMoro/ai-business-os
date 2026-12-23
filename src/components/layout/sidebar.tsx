@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { LogoBadge } from "@/components/brand/logo-badge";
 import { cn } from "@/lib/utils";
-import { NavLinks } from "./nav-links";
+import { TileNav } from "./tile-nav";
 import { UserMenu } from "./user-menu";
 import type { NavBadges, Role } from "./nav-config";
 import { statusLine, type CompanyCard } from "./company-status";
@@ -52,33 +52,32 @@ export function Sidebar({
         // Sticky at screen height: the page scrolls, the menu and its
         // shrink button stay in view.
         "sticky top-0 z-30 hidden h-screen shrink-0 flex-col self-start border-r border-white/[0.09] transition-[width] duration-200 ease-out sm:flex light:border-white/80 glass-panel",
-        collapsed ? "w-[4.5rem]" : "w-64"
+        collapsed ? "w-[4.5rem]" : "w-[6.75rem]"
       )}
     >
-      <div className={cn("flex h-16 items-center", collapsed ? "justify-center px-2" : "px-5")}>
+      <div className="flex h-16 shrink-0 items-center justify-center px-2">
         <Link href="/dashboard" aria-label="AIBOS dashboard" className="flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
           {/* The same lockup as the landing page: the mark in its dark badge. */}
-          <LogoBadge iconOnly={collapsed} />
+          <LogoBadge iconOnly />
         </Link>
       </div>
-      <NavLinks
+      <TileNav
         role={role}
         isPlatformAdmin={isPlatformAdmin}
         hiddenHrefs={hiddenHrefs}
         lockedHrefs={lockedHrefs}
         badges={badges}
-        flyout
-        collapsed={collapsed}
+        compact={collapsed}
       />
-      <div className={cn("flex gap-1 border-t border-white/[0.06] p-3 light:border-slate-200", collapsed ? "flex-col items-center px-2" : "items-center")}>
-        <div className={collapsed ? "" : "min-w-0 flex-1"}>
-          <UserMenu userName={userName} email={email} role={role} companyName={companyName} status={statusLine(company.subscription)} compact={collapsed} />
+      <div className={cn("flex items-center justify-center gap-1 border-t border-white/[0.06] px-2 py-3 light:border-slate-200", collapsed && "flex-col")}>
+        <div>
+          <UserMenu userName={userName} email={email} role={role} companyName={companyName} status={statusLine(company.subscription)} compact />
         </div>
         <button
           type="button"
           onClick={toggle}
-          aria-label={collapsed ? "Show the full menu" : "Shrink the menu to icons"}
-          title={collapsed ? "Show the full menu" : "Shrink the menu to icons"}
+          aria-label={collapsed ? "Show the names" : "Hide the names"}
+          title={collapsed ? "Show the names" : "Hide the names"}
           // Shrunk, the button stacks above the avatar so it stays easy to find.
           className={cn(
             "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900",

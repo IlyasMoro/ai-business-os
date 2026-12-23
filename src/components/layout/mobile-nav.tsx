@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { statusLine, type CompanyCard } from "./company-status";
 import { Menu, X } from "lucide-react";
 import { NavLinks } from "./nav-links";
+import { OPEN_MENU_EVENT } from "./bottom-nav";
 import { UserMenu } from "./user-menu";
 import type { Role, NavBadges } from "./nav-config";
 
@@ -65,6 +66,11 @@ export function MobileNav({
     };
   }, [mounted]);
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  // More, in the bar along the bottom, opens this menu.
+  useEffect(() => {
+    window.addEventListener(OPEN_MENU_EVENT, openMenu);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, openMenu);
+  }, []);
 
   return (
     <>

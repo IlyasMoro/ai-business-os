@@ -90,18 +90,19 @@ function IconTile({ icon: Icon, color, active, size = "md" }: { icon: NavItem["i
     <span
       className={cn(
         "flex shrink-0 items-center justify-center rounded-lg border transition-[box-shadow,background-color] duration-200 group-hover/fly:shadow-[0_0_18px_-4px_var(--c)]",
-        size === "md" ? "h-8 w-8" : "h-7 w-7",
+        size === "md" ? "h-9 w-9" : "h-7 w-7",
       )}
       style={
         {
           "--c": color,
           color,
-          backgroundColor: `${color}${active ? "33" : "1f"}`,
+          background: `linear-gradient(160deg, ${color}${active ? "66" : "3d"}, ${color}${active ? "2e" : "14"})`,
+          boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.1)",
           borderColor: `${color}${active ? "80" : "4d"}`,
         } as CSSProperties
       }
     >
-      <Icon className="h-4 w-4" />
+      <Icon className="h-[18px] w-[18px] [stroke-width:1.7]" />
     </span>
   );
 }
@@ -452,7 +453,7 @@ export function NavLinks({
  * tile in the section's colour, name, one line description, waiting work and
  * a favourite star each. Fixed position, so the scrolling menu never clips
  * it; nudged up when it would run off the bottom of the screen. */
-function Flyout({
+export function Flyout({
   group,
   top,
   left,
@@ -491,7 +492,7 @@ function Flyout({
       aria-label={group.label}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className="glass-strong fixed z-50 w-[24rem] overflow-hidden rounded-xl border border-white/10 p-2 shadow-2xl light:border-slate-200 light:bg-white"
+      className="fixed z-50 w-[24rem] overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322] p-2 shadow-2xl light:border-slate-200 light:bg-white"
       style={{ top: y, left }}
     >
       {/* A thin line of the section's colour along the top. */}

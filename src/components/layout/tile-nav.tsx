@@ -1,0 +1,223 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CopilotMark } from "@/components/brand/copilot-mark";
+import { cn } from "@/lib/utils";
+import { FavouritesIcon, HomeIcon, SettingsIcon } from "./menu-icons";
+import { visibleNav, type NavBadge, type NavBadges, type NavGroup, type NavIcon, type NavItem, type Role } from "./nav-config";
+import { Flyout, isActive } from "./nav-links";
+import { useFavourites } from "./nav-prefs";
+
+const COPILOT = "/dashboard/assistant";
+const noSubscribe = () => () => {};
+
+/** Short tile names; the full section name heads the panel. */
+const TILE_LABEL: Record<string, string> = { "Customers and Sales": "Sales", "Work Management": "Work" };
+
+type Tile = { key: string; label: string; icon: NavIcon; color: string; href?: string; group?: NavGroup };
+
+/** All the work waiting in a section, in the most urgent tone among it. */
+function sumBadges(items: NavItem[], badges: NavBadges): NavBadge | null {
+  const found = items.map((i) => badges[i.href]).filter(Boolean);
+  const count = found.reduce((s, b) => s + b.count, 0);
+  if (!count) return null;
+  const tone = found.some((b) => b.tone === "red") ? "red" : found.some((b) => b.tone === "amber") ? "amber" : "blue";
+  return { count, tone };
+}
+
+const DOT: Record<NavBadge["tone"], string> = {
+  red: "bg-red-500 text-white",
+  amber: "bg-amber-400 text-amber-950",
+  blue: "bg-blue-500 text-white",
+};
+
+/** The desktop menu: a column of large icon tiles, one per section. Hover or
+ * click a tile and its pages open beside it. `compact` hides the names. */
+export function TileNav({
+  role,
+  isPlatformAdmin = false,
+  hiddenHrefs = [],
+  lockedHrefs = [],
+  badges = {},
+  compact = false,
+}: {
+  role: Role;
+  isPlatformAdmin?: boolean;
+  hiddenHrefs?: string[];
+  lockedHrefs?: string[];
+  badges?: NavBadges;
+  compact?: boolean;
+}) {
+  const pathname = usePathname();
+  const [favourites, toggleFavourite] = useFavourites();
+
+  // Light up the clicked page at once, until the new page has arrived.
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [seenPathname, setSeenPathname] = useState(pathname);
+  if (pathname !== seenPathname) {
+    setSeenPathname(pathname);
+    setPendingHref(null);
+  }
+  const currentPath = pendingHref ?? pathname;
+
+  const { pinned, groups, settings } = visibleNav({ role, isPlatformAdmin, hiddenHrefs });
+  const section = (label: string) => groups.find((g) => g.label === label);
+  // Connectivity has a single page, so it shares the Work tile.
+  const connect = section("Connectivity");
+  const merged = groups
+    .filter((g) => g.label !== "Connectivity" && g.label !== "Platform")
+    .map((g) => (g.label === "Work Management" && connect ? { ...g, items: [...g.items, ...connect.items] } : g));
+  if (connect && !section("Work Management")) merged.push(connect);
+  const platform = section("Platform");
+  const copilot = pinned.find((i) => i.href === COPILOT);
+  const everyPage = [...pinned, ...groups.flatMap((g) => g.items), ...settings];
+  const favouriteItems = favourites.flatMap((href) => everyPage.find((i) => i.href === href) ?? []);
+
+  const groupTile = (g: NavGroup): Tile => ({ key: g.label, label: TILE_LABEL[g.label] ?? g.label, icon: g.icon, color: g.color, group: g });
+  const tiles: Tile[] = [
+    groupTile({ label: "Home", icon: HomeIcon, color: "#22d3ee", items: pinned.filter((i) => i.href !== COPILOT) }),
+    ...(copilot ? [{ key: "copilot", label: copilot.label, icon: CopilotMark, color: "#38bdf8", href: copilot.href }] : []),
+    ...(favouriteItems.length ? [groupTile({ label: "Favourites", icon: FavouritesIcon, color: "#fbbf24", items: favouriteItems })] : []),
+    ...merged.map(groupTile),
+    ...(settings.length ? [groupTile({ label: "Settings", icon: SettingsIcon, color: "#94a3b8", items: settings })] : []),
+    ...(platform ? [groupTile(platform)] : []),
+  ];
+
+  // ---- The panel beside the menu ----
+  const [fly, setFly] = useState<{ key: string; top: number; left: number } | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const openTimer = useRef<number | undefined>(undefined);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const canHover = useSyncExternalStore(noSubscribe, () => window.matchMedia("(hover: hover) and (pointer: fine)").matches, () => false);
+
+  useEffect(() => {
+    if (!fly) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setFly(null);
+      navRef.current?.querySelector<HTMLElement>(`[data-tile="${fly.key}"]`)?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setFly(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [fly]);
+  useEffect(
+    () => () => {
+      window.clearTimeout(openTimer.current);
+      window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  const place = (key: string, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setFly({ key, top: r.top, left: r.right + 10 });
+  };
+  const enter = (tile: Tile, el: HTMLElement) => {
+    if (!canHover) return;
+    window.clearTimeout(closeTimer.current);
+    window.clearTimeout(openTimer.current);
+    if (!tile.group) {
+      openTimer.current = window.setTimeout(() => setFly(null), 60);
+      return;
+    }
+    openTimer.current = window.setTimeout(() => place(tile.key, el), fly ? 60 : 140);
+  };
+  const leave = () => {
+    window.clearTimeout(openTimer.current);
+    closeTimer.current = window.setTimeout(() => setFly(null), 240);
+  };
+  const stay = () => window.clearTimeout(closeTimer.current);
+  const pick = (href: string) => (e: MouseEvent) => {
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !isActive(href, pathname)) setPendingHref(href);
+    window.clearTimeout(openTimer.current);
+    setFly(null);
+  };
+
+  return (
+    <nav ref={navRef} aria-label="Main menu" onScroll={() => setFly(null)} className="menu-rail min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1 antialiased">
+      {tiles.map((tile) => {
+        const here = tile.group
+          ? tile.key !== "Favourites" && tile.group.items.some((i) => isActive(i.href, currentPath))
+          : isActive(tile.href!, currentPath);
+        const open = fly?.key === tile.key;
+        // A favourite is already counted on its own section's tile.
+        const badge = tile.key === "Favourites" ? null : tile.group ? sumBadges(tile.group.items, badges) : badges[tile.href!];
+        const Icon = tile.icon;
+        const style = { "--c": tile.color } as CSSProperties;
+        const className = cn(
+          "menu-tile group/tile relative flex w-full flex-col items-center justify-center rounded-xl text-center",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400",
+          compact ? "py-2" : "gap-1 px-1 py-2",
+          here && "is-here",
+          open && "is-open",
+        );
+        const body = (
+          <>
+            <span className="menu-gem">
+              <Icon className="h-[25px] w-[25px]" />
+              {badge && (
+                <span className={cn("absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none tabular-nums", DOT[badge.tone])}>
+                  {badge.count > 99 ? "99+" : badge.count}
+                </span>
+              )}
+            </span>
+            {!compact && <span className="menu-name">{tile.label}</span>}
+          </>
+        );
+        const label = `${tile.label}${badge ? `, ${badge.count} waiting` : ""}`;
+
+        return (
+          <div key={tile.key} onMouseEnter={(e) => enter(tile, e.currentTarget)} onMouseLeave={leave}>
+            {tile.group ? (
+              <button
+                type="button"
+                data-tile={tile.key}
+                style={style}
+                className={className}
+                aria-label={label}
+                aria-expanded={open}
+                onClick={(e) => {
+                  window.clearTimeout(openTimer.current);
+                  // With a mouse the panel is already open from hovering, so a click keeps it.
+                  if (open && !(canHover && e.detail > 0)) setFly(null);
+                  else place(tile.key, e.currentTarget);
+                }}
+              >
+                {body}
+              </button>
+            ) : (
+              <Link href={tile.href!} style={style} className={className} aria-label={label} aria-current={here ? "page" : undefined} onClick={pick(tile.href!)}>
+                {body}
+              </Link>
+            )}
+            {/* Straight after its tile, so Tab goes from the tile into the panel. */}
+            {open && fly && tile.group && (
+              <Flyout
+                group={tile.group}
+                top={fly.top}
+                left={fly.left}
+                currentPath={currentPath}
+                lockedHrefs={lockedHrefs}
+                badges={badges}
+                favourites={favourites}
+                onToggleFavourite={toggleFavourite}
+                onEnter={stay}
+                onLeave={leave}
+                onPick={pick}
+              />
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}

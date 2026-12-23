@@ -15,6 +15,7 @@ import { getCompanyPlan } from "@/lib/plan-limits";
 import { FEATURE_MIN_PLAN, planAllows, type PlanFeature } from "@/lib/plans";
 import { Sidebar, SIDEBAR_COOKIE } from "@/components/layout/sidebar";
 import { getNavBadges } from "@/lib/nav-badges";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { Topbar } from "@/components/layout/topbar";
 import { SubscriptionBlocked } from "@/components/billing/subscription-blocked";
 
@@ -106,9 +107,10 @@ export default async function DashboardLayout({
             locked: !branchCtx.canSwitch,
           }}
         />
-        <main className="page-stage flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="page-stage flex-1 overflow-y-auto p-4 pb-24 sm:p-6">
           {access.blocked ? <SubscriptionBlocked reason={access.reason} /> : children}
         </main>
+        <BottomNav hiddenHrefs={hiddenHrefs} badges={badges} />
       </div>
     </div>
   );
