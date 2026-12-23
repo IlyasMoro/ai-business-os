@@ -32,7 +32,7 @@ export const FEATURES: Feature[] = [
     label: "Stock",
     description: "Set a reorder point once. Products that fall to it are flagged, so you can order before you run out.",
     icon: Boxes,
-    points: ["Reorder points for every product", "Low stock flagged before you run out", "Stock value at cost, always current"],
+    points: ["Reorder points for every product", "Stock counted at every branch", "Stock value at cost, always current"],
   },
   {
     name: "Invoicing",

@@ -113,7 +113,7 @@ export default function Home() {
         <section id="copilot" className="scroll-mt-24">
           <div className={styles.shot}>
             <ProductPreview />
-            <div className="relative mt-6 sm:absolute sm:-bottom-12 sm:-right-6 sm:mt-0 sm:w-[24rem] md:-bottom-16 md:-right-10 md:w-[34rem]">
+            <div className="relative mx-auto mt-6 max-w-xl lg:absolute lg:-bottom-14 lg:right-4 lg:mx-0 lg:mt-0 lg:w-[23rem] min-[1360px]:-right-8">
               <AiTerminalPreview />
             </div>
           </div>
