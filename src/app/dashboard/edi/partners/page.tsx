@@ -76,7 +76,7 @@ export default async function EdiPartnersPage({
                       {p.name}
                       {!p.enabled && <Badge tone="slate">Off</Badge>}
                     </p>
-                    <p className="font-mono text-xs text-slate-500">
+                    <p className="tabular-nums text-xs text-slate-500">
                       ISA {p.isaQualifier}:{p.isaId} · GS {p.gsId}
                     </p>
                     <p className="mt-1 text-xs text-slate-400 light:text-slate-500">

@@ -86,7 +86,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
           name="q"
           defaultValue={query}
           placeholder="Lot or serial number..."
-          className={fieldStyles("pl-9 font-mono")}
+          className={fieldStyles("pl-9 tabular-nums")}
         />
       </form>
 
@@ -103,7 +103,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
             <div key={lot.id} className={`${card} p-5`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-lg font-semibold text-slate-50 light:text-slate-900">
+                  <p className="tabular-nums text-lg font-semibold text-slate-50 light:text-slate-900">
                     {lot.lotNumber} <span className="font-sans text-sm font-normal text-slate-400">at {lot.branch.name}</span>
                   </p>
                   <Link href={`/dashboard/inventory/${lot.product.id}`} className="text-sm text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
@@ -145,7 +145,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
                         {tr && (
                           <>
                             {m.kind === "TRANSFER_OUT" ? ` to ${tr.toBranch.name} on ` : ` from ${tr.fromBranch.name} on `}
-                            <Link href={`/dashboard/transfers/${tr.id}`} className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
+                            <Link href={`/dashboard/transfers/${tr.id}`} className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
                               {tr.transferNumber}
                             </Link>
                           </>
@@ -161,7 +161,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
                         {wo && (
                           <>
                             {" on "}
-                            <Link href={`/dashboard/mrp/work-orders/${wo.id}`} className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
+                            <Link href={`/dashboard/mrp/work-orders/${wo.id}`} className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
                               {wo.woNumber}
                             </Link>
                           </>
@@ -178,7 +178,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
                         {rma && (
                           <>
                             {" on "}
-                            <Link href={`/dashboard/returns/${rma.id}`} className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
+                            <Link href={`/dashboard/returns/${rma.id}`} className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
                               {rma.rmaNumber}
                             </Link>
                           </>
@@ -211,7 +211,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
                   {expiring.map((lot) => (
                     <tr key={lot.id} className="border-t border-white/[0.04] light:border-slate-100">
                       <td className="px-5 py-2">
-                        <Link href={`/dashboard/inventory/trace?q=${encodeURIComponent(lot.lotNumber)}`} className="font-mono text-slate-50 hover:text-blue-400 light:text-slate-900">
+                        <Link href={`/dashboard/inventory/trace?q=${encodeURIComponent(lot.lotNumber)}`} className="tabular-nums text-slate-50 hover:text-blue-400 light:text-slate-900">
                           {lot.lotNumber}
                         </Link>
                       </td>

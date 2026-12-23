@@ -86,7 +86,7 @@ export default async function TransferDetailPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="font-mono text-2xl font-semibold text-slate-50 light:text-slate-900">{transfer.transferNumber}</h1>
+              <h1 className="tabular-nums text-2xl font-semibold text-slate-50 light:text-slate-900">{transfer.transferNumber}</h1>
               <StatusBadge status={transfer.status} tone={TRANSFER_TONE[transfer.status]} />
             </div>
             <p className="mt-1 inline-flex items-center gap-1.5 text-slate-300 light:text-slate-600">
@@ -156,7 +156,7 @@ export default async function TransferDetailPage({
                     <li key={item.id} className="flex items-center justify-between gap-4 py-2 text-sm">
                       <div>
                         <p className="font-semibold text-slate-50 light:text-slate-900">
-                          {item.product.name} <span className="font-mono text-xs text-slate-500">{item.product.sku}</span>
+                          {item.product.name} <span className="tabular-nums text-xs text-slate-500">{item.product.sku}</span>
                         </p>
                         {isDraft && (
                           <p className={`text-xs ${available < item.quantity ? "text-red-400" : "text-slate-500"}`}>
@@ -216,7 +216,7 @@ export default async function TransferDetailPage({
                       {m.lot.product.name}{" "}
                       <Link
                         href={`/dashboard/inventory/trace?q=${encodeURIComponent(m.lot.lotNumber)}`}
-                        className="font-mono text-slate-50 hover:text-blue-400 light:text-slate-900"
+                        className="tabular-nums text-slate-50 hover:text-blue-400 light:text-slate-900"
                       >
                         {m.lot.lotNumber}
                       </Link>

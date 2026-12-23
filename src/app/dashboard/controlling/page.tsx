@@ -164,7 +164,7 @@ export default async function ControllingPage({
                     <tr key={r.id} className="border-b border-white/[0.04] last:border-0">
                       <td className="px-5 py-3">
                         <Link href={`/dashboard/controlling/cost-centers/${r.id}?fy=${period.fiscalYear}`} className="font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
-                          <span className="font-mono">{r.code}</span> {r.name}
+                          <span className="tabular-nums">{r.code}</span> {r.name}
                         </Link>
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums text-slate-300 light:text-slate-600">{money(r.plan)}</td>
@@ -218,7 +218,7 @@ export default async function ControllingPage({
                     <tr key={o.id} className="border-b border-white/[0.04] last:border-0">
                       <td className="px-5 py-3">
                         <Link href={`/dashboard/controlling/orders/${o.id}`} className="font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
-                          <span className="font-mono">{o.orderNumber}</span> {o.name}
+                          <span className="tabular-nums">{o.orderNumber}</span> {o.name}
                         </Link>
                       </td>
                       <td className="px-5 py-3">

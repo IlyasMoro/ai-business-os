@@ -1,4 +1,5 @@
 import { formatDate } from "@/lib/utils";
+import { AutoSelect } from "@/components/ui-dark/auto-select";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/dal";
@@ -70,7 +71,7 @@ export default async function CostCenterPage({
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">
-                <span className="font-mono">{cc.code}</span> {cc.name}
+                <span className="tabular-nums">{cc.code}</span> {cc.name}
               </h1>
               {!cc.active && <Badge tone="slate">Inactive</Badge>}
               <VarianceBadge status={v.status} />
@@ -81,16 +82,13 @@ export default async function CostCenterPage({
             </p>
           </div>
           <form method="GET" className="flex items-center gap-2">
-            <select aria-label="Financial year" name="fy" defaultValue={period.fiscalYear} className="rounded-md border border-white/[0.09] light:border-white/80 px-3 py-2 text-sm text-slate-50 light:text-slate-900 glass">
+            <AutoSelect aria-label="Financial year" name="fy" defaultValue={period.fiscalYear} className="w-auto">
               {period.years.map((y) => (
                 <option key={y} value={y}>
                   {fiscalYearLabel(y, settings.fiscalYearStartMonth)}
                 </option>
               ))}
-            </select>
-            <button type="submit" className="rounded-md border border-white/[0.06] light:border-slate-200 px-3 py-2 text-sm text-slate-300">
-              Show
-            </button>
+            </AutoSelect>
           </form>
         </div>
 

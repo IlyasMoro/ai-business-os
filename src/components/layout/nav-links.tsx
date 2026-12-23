@@ -451,6 +451,7 @@ export function Flyout({
   onEnter,
   onLeave,
   onPick,
+  fresh = false,
 }: {
   group: NavGroup;
   top: number;
@@ -463,9 +464,20 @@ export function Flyout({
   onEnter: () => void;
   onLeave: () => void;
   onPick: (href: string) => (e: MouseEvent) => void;
+  /** Just opened, rather than swapped from another section: fades in. */
+  fresh?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [y, setY] = useState(top);
+  // The page pointed at for a moment; passing over the list loads nothing.
+  const [warm, setWarm] = useState<string | null>(null);
+  const warmTimer = useRef<number | undefined>(undefined);
+  const heat = (href: string) => {
+    window.clearTimeout(warmTimer.current);
+    warmTimer.current = window.setTimeout(() => setWarm(href), 50);
+  };
+  useEffect(() => () => window.clearTimeout(warmTimer.current), []);
+
   useLayoutEffect(() => {
     const h = ref.current?.offsetHeight ?? 0;
     setY(Math.max(8, Math.min(top - 8, window.innerHeight - h - 12)));
@@ -478,7 +490,7 @@ export function Flyout({
       aria-label={group.label}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className="fixed z-50 w-[24rem] overflow-hidden rounded-2xl border border-white/10 bg-[#0c1322] p-2 shadow-2xl light:border-slate-200 light:bg-white"
+      className={cn("menu-panel fixed z-50 w-[24rem] overflow-hidden rounded-2xl border border-white/10 p-2 shadow-2xl light:border-slate-200", fresh && "is-new")}
       style={{ top: y, left }}
     >
       {/* A thin line of the section's colour along the top. */}
@@ -501,6 +513,11 @@ export function Flyout({
             <Link
               href={item.href}
               role="menuitem"
+              // Pointing at a page loads it, so the click finds it ready.
+              prefetch={warm === item.href ? true : undefined}
+              onMouseEnter={() => heat(item.href)}
+              onMouseLeave={() => window.clearTimeout(warmTimer.current)}
+              onFocus={() => heat(item.href)}
               onClick={onPick(item.href)}
               aria-current={active ? "page" : undefined}
               className={cn(

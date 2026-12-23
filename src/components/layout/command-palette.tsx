@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Boxes, Clock, CornerDownLeft, FileText, Loader2, Plus, Receipt, Search, ShoppingCart, Truck, UserSquare2, Users, type Icon } from "@/components/ui/icons";
+import { ArrowRight, Boxes, Clock, CornerDownLeft, FileText, FolderKanban, LifeBuoy, Loader2, Plus, Receipt, Search, ShoppingCart, Truck, UserSquare2, Users, type Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { searchRecords, type SearchHit } from "@/lib/actions/search";
+import { ASK_COPILOT_EVENT } from "@/components/assistant/copilot-panel";
+import { CopilotMark } from "@/components/brand/copilot-mark";
+import type { SearchHit, SearchResult } from "@/lib/search";
+import { looksLikeQuestion, nearly } from "@/lib/search-query";
 import { navGroups, navPinned, navSettings, visibleNav, type NavIcon, type Role } from "./nav-config";
 import { isActive } from "./nav-links";
 import { rememberRecent, useRecent } from "./nav-prefs";
@@ -12,7 +15,7 @@ import { rememberRecent, useRecent } from "./nav-prefs";
 /** Opens the search from anywhere (the top bar button sends it). */
 export const OPEN_SEARCH_EVENT = "aibos:open-search";
 
-type Row = { key: string; group: string; title: string; detail?: string; href: string; icon: NavIcon; color?: string };
+type Row = { key: string; group: string; title: string; detail?: string; href: string; icon: NavIcon; color?: string; ask?: string };
 
 /** The section colour of the menu page an href belongs to. */
 function sectionColor(href: string): string | undefined {
@@ -25,6 +28,10 @@ const KIND_HREF: Record<SearchHit["kind"], string> = {
   Order: "/dashboard/sales",
   Invoice: "/dashboard/invoicing",
   Supplier: "/dashboard/procurement",
+  Quote: "/dashboard/quotes",
+  "Purchase order": "/dashboard/procurement",
+  Ticket: "/dashboard/support",
+  Project: "/dashboard/projects",
   Employee: "/dashboard/hr",
 };
 
@@ -51,6 +58,10 @@ const KIND_ICON: Record<SearchHit["kind"], NavIcon> = {
   Order: ShoppingCart,
   Invoice: Receipt,
   Supplier: Truck,
+  Quote: FileText,
+  "Purchase order": Truck,
+  Ticket: LifeBuoy,
+  Project: FolderKanban,
   Employee: UserSquare2,
 };
 
@@ -69,8 +80,9 @@ const ALSO_KNOWN_AS: Record<string, string> = {
 
 /**
  * Ctrl K (Cmd K on a Mac) search over every page this user can open and
- * the company's records: customers, products, orders, invoices, suppliers
- * and staff. Arrow keys move, Enter opens, Escape closes.
+ * the company's records. It understands "overdue invoices" and "orders this
+ * week" (lib/search-query.ts), forgives typos, and passes a question on to
+ * the Copilot. Arrow keys move, Enter opens, Escape closes.
  */
 export function CommandPalette({
   role,
@@ -131,30 +143,41 @@ function SearchDialog({
   const pathname = usePathname();
   const recent = useRecent();
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [found, setFound] = useState<SearchResult & { term: string }>({ hits: [], summary: null, closest: false, term: "" });
   const [selected, setSelected] = useState(0);
-  const [searching, startSearch] = useTransition();
   const listRef = useRef<HTMLUListElement>(null);
   const anchor = useSearchAnchor();
 
-  // Records, a moment after typing stops. Under two letters there is
-  // nothing to look up, so earlier results are simply not shown.
+  // Records, a moment after typing pauses. The results on screen stay until
+  // the new ones arrive, and a slower, older answer never replaces a newer.
   const term = query.trim();
+  const searching = term.length >= 2 && found.term !== term;
+  const seen = useRef(new Map<string, SearchResult>());
   useEffect(() => {
     if (term.length < 2) return;
-    const timer = window.setTimeout(() => {
-      startSearch(async () => {
-        let found: SearchHit[] = [];
-        try {
-          found = await searchRecords(term);
-        } catch {
-          found = [];
+    const known = seen.current.get(term);
+    const stop = new AbortController();
+    const timer = window.setTimeout(
+      async () => {
+        let result = known;
+        if (!result) {
+          try {
+            const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: stop.signal });
+            result = res.ok && !res.redirected ? ((await res.json()) as SearchResult) : { hits: [], summary: null, closest: false };
+            if (res.ok) seen.current.set(term, result);
+          } catch {
+            if (stop.signal.aborted) return;
+            result = { hits: [], summary: null, closest: false };
+          }
         }
-        setHits(found);
-        setSelected(0);
-      });
-    }, 200);
-    return () => window.clearTimeout(timer);
+        setFound({ ...result, term });
+      },
+      known ? 0 : 120
+    );
+    return () => {
+      window.clearTimeout(timer);
+      stop.abort();
+    };
   }, [term]);
 
   const pages = useMemo(() => {
@@ -171,6 +194,8 @@ function SearchDialog({
     return ACTIONS.filter((a) => open.has(a.module) && !lockedHrefs.includes(a.module));
   }, [pages, lockedHrefs]);
 
+  const canAsk = pages.some((p) => p.href === "/dashboard/assistant") && !lockedHrefs.includes("/dashboard/assistant");
+
   const rows: Row[] = useMemo(() => {
     const q = query.trim().toLowerCase();
     const words = q.split(/\s+/).filter(Boolean);
@@ -181,11 +206,14 @@ function SearchDialog({
       return words.every((w) => t.includes(` ${w}`));
     };
 
-    const pageRows = pages
-      .filter((p) => words.length === 0 || fits(`${p.label} ${p.description ?? ""} ${ALSO_KNOWN_AS[p.href] ?? ""}`))
+    const pageText = (p: (typeof pages)[number]) => `${p.label} ${p.description ?? ""} ${ALSO_KNOWN_AS[p.href] ?? ""}`;
+    let fitting = pages.filter((p) => words.length === 0 || fits(pageText(p)));
+    // "invocing" still finds Invoicing: names only, and only when nothing fits.
+    if (!fitting.length) fitting = pages.filter((p) => words.every((w) => nearly(w, p.label)));
+    const pageRows = fitting
       // Name matches before description matches.
       .sort((a, b) => Number(!a.label.toLowerCase().includes(q)) - Number(!b.label.toLowerCase().includes(q)))
-      .slice(0, words.length === 0 ? 8 : 6)
+      .slice(0, words.length === 0 ? 8 : 4)
       .map((p) => ({ key: p.href, group: "Pages", title: p.label, detail: p.description, href: p.href, icon: p.icon, color: sectionColor(p.href) }));
 
     const actionRows = actions
@@ -193,9 +221,9 @@ function SearchDialog({
       .slice(0, 6)
       .map((a) => ({ key: a.href, group: "Create", title: a.title, href: a.href, icon: a.icon, color: sectionColor(a.module) }));
 
-    const recordRows = (term.length < 2 ? [] : hits).map((h) => ({
+    const recordRows = (term.length < 2 ? [] : found.hits).map((h) => ({
       key: h.href,
-      group: `${h.kind}s`,
+      group: found.closest ? "Did you mean" : (found.summary ?? `${h.kind}s`),
       title: h.title,
       detail: h.detail,
       href: h.href,
@@ -212,16 +240,30 @@ function SearchDialog({
       const quick = actions.slice(0, 4).map((a) => ({ key: a.href, group: "Create", title: a.title, href: a.href, icon: a.icon, color: sectionColor(a.module) }));
       return [...recentRows, ...quick, ...pageRows];
     }
-    return [...actionRows, ...pageRows, ...recordRows];
-  }, [pages, actions, hits, term, query, recent, pathname]);
+    // Best first: "new ..." creates, a name typed in full opens its page,
+    // anything else is more likely a record. A question goes to the Copilot.
+    const askRow: Row[] =
+      canAsk && words.length > 1
+        ? [{ key: "ask", group: "Copilot", title: `Ask: ${query.trim()}`, detail: "Answers from your own data, in the side panel", href: "", icon: CopilotMark, ask: query.trim() }]
+        : [];
+    const question = looksLikeQuestion(query);
+    const creating = words[0] === "new" || words[0] === "create" || words[0] === "add";
+    const pageNamed = pageRows[0]?.title.toLowerCase().startsWith(q) ?? false;
+    const main = creating ? [...actionRows, ...pageRows, ...recordRows] : pageNamed ? [...pageRows, ...recordRows, ...actionRows] : [...recordRows, ...pageRows, ...actionRows];
+    return question ? [...askRow, ...main] : [...main, ...askRow];
+  }, [pages, actions, found, term, query, recent, pathname, canAsk]);
 
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${selected}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selected]);
 
-
   const go = (row: Row | undefined) => {
     if (!row) return;
+    if (row.ask) {
+      onClose();
+      window.dispatchEvent(new CustomEvent(ASK_COPILOT_EVENT, { detail: row.ask }));
+      return;
+    }
     if (row.group !== "Create" && row.group !== "Pages" && row.group !== "Recent") rememberRecent({ href: row.href, title: row.title, detail: row.detail });
     onClose();
     router.push(row.href);
@@ -251,7 +293,7 @@ function SearchDialog({
       <button type="button" aria-label="Close search" className="search-backdrop absolute inset-0 bg-black/40 light:bg-slate-900/15" onClick={onClose} />
       <div
         style={anchor}
-        className="search-drop bg-[#0c1322] light:bg-white absolute overflow-hidden rounded-2xl border border-white/10 shadow-2xl light:border-slate-200 light:bg-white"
+        className="search-drop bg-(--pop) absolute overflow-hidden rounded-2xl border border-white/10 shadow-2xl light:border-slate-200"
       >
         <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 light:border-slate-200">
           {searching ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-400" /> : <Search className="h-4 w-4 shrink-0 text-slate-400" />}
@@ -263,19 +305,19 @@ function SearchDialog({
             }}
             autoFocus
             onKeyDown={onKeyDown}
-            placeholder="Search, or type new to create something..."
+            placeholder="Search anything, or ask a question"
             aria-label="Search"
             aria-controls="search-results"
             aria-activedescendant={rows[selected] ? `search-row-${selected}` : undefined}
-            className="h-14 w-full bg-transparent text-[15px] text-slate-50 outline-none placeholder:text-slate-500 light:text-slate-900"
+            className="font-display h-14 w-full bg-transparent text-[17px] font-medium text-slate-50 outline-none placeholder:text-slate-500 light:text-slate-900"
           />
-          <kbd className="hidden shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-[11px] text-slate-400 sm:block light:border-slate-300">Esc</kbd>
+          <kbd className="hidden shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-xs font-medium text-slate-400 sm:block light:border-slate-300">Esc</kbd>
         </div>
 
         <ul ref={listRef} id="search-results" role="listbox" className="search-unfold max-h-[60vh] overflow-y-auto p-2">
           {rows.length === 0 ? (
             <li className="px-3 py-10 text-center text-sm text-slate-400 light:text-slate-500">
-              {searching ? "Searching..." : query.trim().length < 2 ? "Type to search." : `Nothing found for "${query.trim()}".`}
+              {searching ? "Searching..." : query.trim().length < 2 ? "Type to search." : `Nothing matches "${query.trim()}". Try a name, a number like INV0009, or "overdue invoices".`}
             </li>
           ) : (
             rows.map((row, i) => {
@@ -284,7 +326,7 @@ function SearchDialog({
               const on = i === selected;
               return (
                 <li key={`${row.group}-${row.key}`} role="presentation">
-                  {heading && <p className="px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{heading}</p>}
+                  {heading && <p className="px-3 pb-1 pt-2.5 text-xs font-semibold text-slate-400 light:text-slate-500">{heading}</p>}
                   <div
                     id={`search-row-${i}`}
                     data-index={i}
@@ -294,7 +336,7 @@ function SearchDialog({
                     onClick={() => go(row)}
                     className={cn(
                       "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2",
-                      on ? "bg-cyan-400/[0.13] light:bg-cyan-500/10" : "hover:bg-white/[0.04] light:hover:bg-slate-900/[0.03]"
+                      on ? "bg-(--pop-on)" : "hover:bg-white/[0.04] light:hover:bg-slate-900/[0.03]"
                     )}
                   >
                     {/* A plain icon in its section's colour, as in the menu. */}
@@ -302,7 +344,9 @@ function SearchDialog({
                       {row.group === "Create" ? <Plus className="h-5 w-5" /> : <row.icon className="h-[22px] w-[22px]" />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-slate-100 light:text-slate-900">{row.title}</span>
+                      <span className="block truncate text-sm font-medium text-slate-100 light:text-slate-900">
+                        <Marked text={row.title} words={row.ask ? [] : term.toLowerCase().split(/\s+/)} />
+                      </span>
                       {row.detail && <span className="block truncate text-xs text-slate-400 light:text-slate-500">{row.detail}</span>}
                     </span>
                     {on ? (
@@ -317,14 +361,26 @@ function SearchDialog({
           )}
         </ul>
 
-        <div className="flex items-center gap-4 border-t border-white/[0.08] px-4 py-2 text-[11px] text-slate-500 light:border-slate-200">
-          <span className="flex items-center gap-1">
-            <FileText className="h-3 w-3" /> Pages, records and actions you can open
-          </span>
-          <span className="ml-auto">↑ ↓ to move · Enter to open · Esc to close</span>
+        <div className="flex items-center gap-4 border-t border-white/[0.08] px-4 py-2 text-xs text-slate-500 light:border-slate-200">
+          <span>Try: overdue invoices, orders this week, low stock</span>
+          <span className="ml-auto">Enter to open</span>
         </div>
       </div>
     </div>
+  );
+}
+
+/** The title with the typed letters standing out. */
+function Marked({ text, words }: { text: string; words: string[] }) {
+  const w = words.filter((x) => x && text.toLowerCase().includes(x)).sort((a, b) => b.length - a.length)[0];
+  if (!w) return text;
+  const at = text.toLowerCase().indexOf(w);
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="font-bold text-cyan-300 light:text-cyan-700">{text.slice(at, at + w.length)}</span>
+      {text.slice(at + w.length)}
+    </>
   );
 }
 
@@ -373,7 +429,7 @@ export function SearchButton() {
     >
       <Search className="h-4 w-4" />
       <span className="hidden md:inline">Search</span>
-      <kbd className="hidden rounded border border-white/10 px-1.5 py-px text-[11px] text-slate-400 md:inline light:border-slate-300">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+      <kbd className="hidden rounded border border-white/10 px-1.5 py-px text-xs font-medium text-slate-400 md:inline light:border-slate-300">{mac ? "⌘ K" : "Ctrl K"}</kbd>
     </button>
   );
 }

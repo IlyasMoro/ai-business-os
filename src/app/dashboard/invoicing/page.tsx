@@ -115,7 +115,7 @@ export default async function InvoicingPage({
             <input aria-label="Search by number or customer"
               type="search"
               name="q"
-              placeholder="Search by number or customer..."
+              placeholder="Number or customer..."
               defaultValue={q}
               className={fieldStyles("pl-9")}
             />
@@ -217,7 +217,7 @@ export default async function InvoicingPage({
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/invoicing/${invoice.id}`}
-                        className="font-mono text-sm font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
+                        className="tabular-nums text-sm font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
                       >
                         {invoice.invoiceNumber}
                       </Link>

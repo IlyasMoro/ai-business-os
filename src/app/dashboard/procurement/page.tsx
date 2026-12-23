@@ -95,6 +95,13 @@ export default async function ProcurementPage({
       .reduce((s, po) => s + po.totalAmount, 0);
   });
 
+  // This month so far against the same days of last month: a part month
+  // against a whole one always looks like a drop.
+  const lastMonth = subMonths(new Date(), 1);
+  const sameDaysLastMonth = purchaseOrdersForTrend
+    .filter((o) => o.createdAt >= startOfMonth(lastMonth) && o.createdAt <= lastMonth)
+    .reduce((s, o) => s + o.totalAmount, 0);
+
   const trendPoints = monthlyValueTrend.map((value, i) => {
     const month = subMonths(new Date(), 5 - i);
     return { label: format(month, "MMM"), longLabel: format(month, "MMMM yyyy"), value };
@@ -115,7 +122,7 @@ export default async function ProcurementPage({
             <input aria-label="Search by number or supplier"
               type="search"
               name="q"
-              placeholder="Search by number or supplier..."
+              placeholder="Number or supplier..."
               defaultValue={q}
               className={fieldStyles("pl-9")}
             />
@@ -145,8 +152,8 @@ export default async function ProcurementPage({
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard
-          label="Purchases (6 months)"
-          value={monthlyValueTrend.reduce((a, v) => a + v, 0)}
+          label="Purchases this month"
+          value={monthlyValueTrend[5]}
           prefix={CURRENCY_PREFIX}
           icon={Wallet}
           color={VIZ.blue}
@@ -170,7 +177,7 @@ export default async function ProcurementPage({
             <AnimatedCounter value={totalValue} prefix={CURRENCY_PREFIX} decimals={0} />
           </p>
           <div className="mt-2">
-            <ChangeBadge values={monthlyValueTrend} period="last month" />
+            <ChangeBadge values={[sameDaysLastMonth, monthlyValueTrend[5]]} period="same days last month" />
           </div>
           {monthlyValueTrend.some((v) => v > 0) ? (
             <div className="mt-4 flex-1">
@@ -222,7 +229,7 @@ export default async function ProcurementPage({
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/procurement/${po.id}`}
-                        className="font-mono font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
+                        className="tabular-nums font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
                       >
                         {po.poNumber}
                       </Link>

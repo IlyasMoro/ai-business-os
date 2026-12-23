@@ -89,22 +89,22 @@ export default async function EdiSettingsPage({
             <div className="mt-3 grid gap-4 sm:grid-cols-3">
               <div>
                 <Label htmlFor="elementSeparator">Element</Label>
-                <Input id="elementSeparator" name="elementSeparator" defaultValue={s?.elementSeparator ?? "*"} maxLength={1} required className="font-mono" />
+                <Input id="elementSeparator" name="elementSeparator" defaultValue={s?.elementSeparator ?? "*"} maxLength={1} required className="tabular-nums" />
               </div>
               <div>
                 <Label htmlFor="subElementSeparator">Sub element</Label>
-                <Input id="subElementSeparator" name="subElementSeparator" defaultValue={s?.subElementSeparator ?? ">"} maxLength={1} required className="font-mono" />
+                <Input id="subElementSeparator" name="subElementSeparator" defaultValue={s?.subElementSeparator ?? ">"} maxLength={1} required className="tabular-nums" />
               </div>
               <div>
                 <Label htmlFor="segmentTerminator">Segment end</Label>
-                <Input id="segmentTerminator" name="segmentTerminator" defaultValue={s?.segmentTerminator ?? "~"} maxLength={1} required className="font-mono" />
+                <Input id="segmentTerminator" name="segmentTerminator" defaultValue={s?.segmentTerminator ?? "~"} maxLength={1} required className="tabular-nums" />
               </div>
             </div>
           </div>
 
           {s && (
             <p className="text-xs text-slate-500">
-              Next interchange control number: <span className="font-mono">{String(s.nextControlNumber).padStart(9, "0")}</span>
+              Next interchange control number: <span className="tabular-nums">{String(s.nextControlNumber).padStart(9, "0")}</span>
             </p>
           )}
 

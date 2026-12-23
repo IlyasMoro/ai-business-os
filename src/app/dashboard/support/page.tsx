@@ -94,7 +94,7 @@ export default async function SupportPage({
             <input aria-label="Search by subject or customer"
               type="search"
               name="q"
-              placeholder="Search by subject or customer..."
+              placeholder="Subject or customer..."
               defaultValue={q}
               className={fieldStyles("pl-9")}
             />
@@ -194,7 +194,7 @@ export default async function SupportPage({
                     </td>
                     <td className="px-5 py-3">
                       <span
-                        className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-xs"
+                        className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 tabular-nums text-xs"
                         style={{
                           borderColor: `${priorityColor[ticket.priority]}40`,
                           backgroundColor: `${priorityColor[ticket.priority]}1a`,

@@ -11,6 +11,8 @@ import { promptsFor } from "./copilot-prompts";
 
 /** Opens or closes the panel from anywhere: the top bar, the phone bar, Ctrl J. */
 export const TOGGLE_COPILOT_EVENT = "aibos:toggle-copilot";
+/** Opens the panel and asks straight away: window event with the question. */
+export const ASK_COPILOT_EVENT = "aibos:ask-copilot";
 const COPILOT_PAGE = "/dashboard/assistant";
 const noSubscribe = () => () => {};
 
@@ -34,6 +36,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
   const router = useRouter();
   const [wanted, setWanted] = useState(false);
   const [chat, setChat] = useState<Conversation | null>(null);
+  const [ask, setAsk] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
@@ -64,9 +67,23 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
         close();
       }
     };
+    const onAsk = (e: Event) => {
+      const question = (e as CustomEvent<string>).detail;
+      // On the Copilot's own page, put it in the box there.
+      const box = window.location.pathname === COPILOT_PAGE ? document.querySelector<HTMLTextAreaElement>('textarea[name="content"]') : null;
+      if (box) {
+        box.value = question;
+        box.focus();
+        return;
+      }
+      setAsk(question);
+      setWanted(true);
+    };
+    window.addEventListener(ASK_COPILOT_EVENT, onAsk);
     window.addEventListener(TOGGLE_COPILOT_EVENT, toggle);
     window.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener(ASK_COPILOT_EVENT, onAsk);
       window.removeEventListener(TOGGLE_COPILOT_EVENT, toggle);
       window.removeEventListener("keydown", onKey);
     };
@@ -124,7 +141,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
         </button>
       </header>
       {chat ? (
-        <CopilotChat messages={chat.messages} canDecide={chat.canDecide} companyName={companyName} panel={{ send, decide, prompts: promptsFor(pathname) }} />
+        <CopilotChat messages={chat.messages} canDecide={chat.canDecide} companyName={companyName} panel={{ send, decide, prompts: promptsFor(pathname), ask, onAsked: () => setAsk(null) }} />
       ) : (
         <p role="status" className="p-6 text-sm text-slate-400 light:text-slate-500">
           {loadError ?? "Opening your conversation..."}

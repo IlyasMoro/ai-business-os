@@ -66,7 +66,7 @@ export default async function CostCentersPage({
                   const v = variance(r.plan, r.actual, settings.tolerancePercent);
                   return (
                     <tr key={r.id} className="border-b border-white/[0.04] last:border-0">
-                      <td className="px-5 py-3 font-mono text-slate-300 light:text-slate-600">{r.code}</td>
+                      <td className="px-5 py-3 tabular-nums text-slate-300 light:text-slate-600">{r.code}</td>
                       <td className="px-5 py-3">
                         <Link href={`/dashboard/controlling/cost-centers/${r.id}?fy=${period.fiscalYear}`} className="font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
                           {r.name}
@@ -100,7 +100,7 @@ export default async function CostCentersPage({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Label htmlFor="code">Code</Label>
-            <Input id="code" name="code" placeholder="1000" maxLength={10} required className="font-mono" />
+            <Input id="code" name="code" placeholder="1000" maxLength={10} required className="tabular-nums" />
           </div>
           <div>
             <Label htmlFor="name">Name</Label>

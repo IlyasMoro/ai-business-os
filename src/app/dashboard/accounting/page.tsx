@@ -129,8 +129,7 @@ export default async function AccountingPage({
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <KpiCard label="Income" value={income} prefix={CURRENCY_PREFIX} icon={Wallet} color={VIZ.emerald} trend={incomeTrend} trendLabels={monthLabels} />
           <KpiCard label="Expenses" value={expense} prefix={CURRENCY_PREFIX} icon={TrendingDown} color={VIZ.red} trend={expenseTrend} trendLabels={monthLabels} />
           <KpiCard
@@ -144,6 +143,7 @@ export default async function AccountingPage({
             hint={net < 0 ? "Spending more than coming in" : undefined}
           />
         </div>
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="rounded-2xl border border-white/[0.09] light:border-white/80 p-6 lg:col-span-1 glass">
           <div className="flex justify-center">
             <DonutChart
@@ -157,14 +157,13 @@ export default async function AccountingPage({
             />
           </div>
         </div>
-      </div>
-
-      {topCategories.length > 0 && (
-        <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 p-6 glass">
+        {topCategories.length > 0 && (
+        <div className="rounded-2xl border border-white/[0.09] light:border-white/80 p-6 lg:col-span-2 glass">
           <h2 className="mb-4 text-sm font-semibold text-slate-50 light:text-slate-900">Top categories</h2>
           <HorizontalBarChart data={topCategories} color={VIZ.blue} />
         </div>
       )}
+      </div>
 
       <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 glass">
         {transactions.length === 0 ? (

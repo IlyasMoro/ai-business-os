@@ -86,7 +86,7 @@ export default async function WorkOrderDetailPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="font-mono text-2xl font-semibold text-slate-50 light:text-slate-900">{wo.woNumber}</h1>
+              <h1 className="tabular-nums text-2xl font-semibold text-slate-50 light:text-slate-900">{wo.woNumber}</h1>
               <StatusBadge status={wo.status} tone={statusTone[wo.status]} />
             </div>
             <p className="mt-1 text-slate-400 light:text-slate-500">

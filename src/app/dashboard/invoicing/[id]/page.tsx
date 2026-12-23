@@ -99,7 +99,7 @@ export default async function InvoiceDetailPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="font-mono text-2xl font-semibold text-slate-50 light:text-slate-900">{invoice.invoiceNumber}</h1>
+              <h1 className="tabular-nums text-2xl font-semibold text-slate-50 light:text-slate-900">{invoice.invoiceNumber}</h1>
               <StatusBadge status={invoice.status} tone={statusTone[invoice.status]} />
               <BranchTag name={invoice.branch?.name} />
             </div>
@@ -111,7 +111,7 @@ export default async function InvoiceDetailPage({
               {invoice.order && (
                 <>
                   {" · from order "}
-                  <Link href={`/dashboard/sales/${invoice.order.id}`} className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
+                  <Link href={`/dashboard/sales/${invoice.order.id}`} className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
                     {invoice.order.orderNumber}
                   </Link>
                 </>
@@ -302,7 +302,7 @@ export default async function InvoiceDetailPage({
                     <li key={cn.id} className="flex items-center justify-between gap-3 py-2">
                       <div className="min-w-0">
                         <p className="text-slate-50 light:text-slate-900">
-                          <span className="font-mono">{cn.creditNumber}</span> · <span className="tabular-nums">{formatCurrency(cn.amount)}</span>
+                          <span className="tabular-nums">{cn.creditNumber}</span> · <span className="tabular-nums">{formatCurrency(cn.amount)}</span>
                         </p>
                         <p className="truncate text-xs text-slate-500">
                           {formatDate(cn.createdAt)} · {cn.reason}

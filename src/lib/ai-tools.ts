@@ -259,7 +259,8 @@ async function pipelineReport(companyId: string, closing?: "this_month" | "next_
 /** Trailing 3-month average of recorded income — a rough trend estimate, not
  * a guarantee. Shared by the AI Copilot's forecast tool and the Reports page. */
 export async function forecastNextMonthRevenue(companyId: string, branchId: string | null = null) {
-  const months = [2, 1, 0].map((n) => ({
+  // Finished months only: the current one is still filling up.
+  const months = [3, 2, 1].map((n) => ({
     start: startOfMonth(subMonths(new Date(), n)),
     end: endOfMonth(subMonths(new Date(), n)),
   }));
@@ -272,10 +273,13 @@ export async function forecastNextMonthRevenue(companyId: string, branchId: stri
       return income._sum.amount ?? 0;
     })
   );
-  const average = totals.reduce((s, v) => s + v, 0) / totals.length;
+  // A company that started last month is not averaged with months before it existed.
+  const first = totals.findIndex((v) => v > 0);
+  const counted = first === -1 ? [] : totals.slice(first);
+  const average = counted.length ? counted.reduce((s, v) => s + v, 0) / counted.length : 0;
 
   return {
-    method: "average of recorded income over the last 3 months (a rough trend estimate, not a guarantee)",
+    method: "average of recorded income over the last 3 finished months (a rough trend estimate, not a guarantee)",
     lastThreeMonthsIncome: totals,
     estimatedNextMonthRevenue: Math.round(average),
   };

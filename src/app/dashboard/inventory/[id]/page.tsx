@@ -333,7 +333,7 @@ export default async function ProductDetailPage({
                             {m.source && (
                               <>
                                 {" · "}
-                                <Link href={m.source.href} className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
+                                <Link href={m.source.href} className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
                                   {m.source.label}
                                 </Link>
                               </>
@@ -368,7 +368,7 @@ export default async function ProductDetailPage({
                     Based on {unitsSoldRecently} units sold in the last {SALES_LOOKBACK_DAYS} days (
                     {dailyVelocity.toFixed(2)}/day) and an average {avgLeadTimeDays.toFixed(0)} day supplier lead
                     time, a reorder level of{" "}
-                    <span className="font-mono font-semibold text-amber-400 light:text-amber-800">{suggestedReorderLevel}</span> would
+                    <span className="tabular-nums font-semibold text-amber-400 light:text-amber-800">{suggestedReorderLevel}</span> would
                     keep you covered.
                   </p>
                   <form action={applyReorderSuggestion.bind(null, product.id, suggestedReorderLevel)}>
@@ -431,7 +431,7 @@ export default async function ProductDetailPage({
                         <li key={lot.id} className="flex items-center justify-between py-2 text-sm">
                           <Link
                             href={`/dashboard/inventory/trace?q=${encodeURIComponent(lot.lotNumber)}`}
-                            className="font-mono text-slate-50 hover:text-blue-400 light:text-slate-900"
+                            className="tabular-nums text-slate-50 hover:text-blue-400 light:text-slate-900"
                           >
                             {lot.lotNumber}
                           </Link>
@@ -549,7 +549,7 @@ export default async function ProductDetailPage({
                           href={`/dashboard/sales/${item.order.id}`}
                           className="text-slate-300 light:text-slate-600 hover:text-blue-400"
                         >
-                          <span className="font-mono">{item.order.orderNumber}</span> · {item.order.customer.name} · {formatDate(item.order.createdAt)}
+                          <span className="tabular-nums">{item.order.orderNumber}</span> · {item.order.customer.name} · {formatDate(item.order.createdAt)}
                         </Link>
                         <span className="tabular-nums text-slate-500">
                           {formatQty(item.quantity, product.unit)} × {formatCurrency(item.unitPrice)}

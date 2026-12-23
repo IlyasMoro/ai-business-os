@@ -122,7 +122,7 @@ export default async function PlanningPage({
           <p className="p-8 text-center text-sm text-slate-500">
             {showAll
               ? "No products have demand or stock yet."
-              : "Nothing to buy or make. Stock and open orders cover all demand."}
+              : "Nothing to buy or make: the company's stock and open orders cover all demand. If one branch is low, move stock to it with a transfer."}
           </p>
         ) : (
           <div className="overflow-x-auto">

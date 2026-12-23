@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { cn } from "@/lib/utils";
 import { FavouritesIcon, HomeIcon, SettingsIcon } from "./menu-icons";
@@ -33,6 +33,19 @@ const DOT: Record<NavBadge["tone"], string> = {
   blue: "bg-blue-500 text-white",
 };
 
+type Point = { x: number; y: number; t: number };
+
+/** Still moving, and on a line that ends in the open panel. */
+function aimedAt(el: Element | null | undefined, trail: Point[]): boolean {
+  const panel = el?.getBoundingClientRect();
+  const b = trail.at(-1);
+  // Only this movement, not where the mouse was before it rested.
+  const a = b && trail.find((p) => b.t - p.t < 260);
+  if (!panel || !a || !b || performance.now() - b.t > 200 || b.x - a.x < 2) return false;
+  const y = b.y + ((b.y - a.y) / (b.x - a.x)) * (panel.left - b.x);
+  return y > panel.top - 40 && y < panel.bottom + 40;
+}
+
 /** The desktop menu: a column of large icon tiles, one per section. Hover or
  * click a tile and its pages open beside it. `compact` hides the names. */
 export function TileNav({
@@ -51,6 +64,7 @@ export function TileNav({
   compact?: boolean;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [favourites, toggleFavourite] = useFavourites();
 
   // Light up the clicked page at once, until the new page has arrived.
@@ -87,7 +101,11 @@ export function TileNav({
   ];
 
   // ---- The panel beside the menu ----
-  const [fly, setFly] = useState<{ key: string; top: number; left: number } | null>(null);
+  const [fly, setFly] = useState<{ key: string; top: number; left: number; fresh: boolean } | null>(null);
+  // Where the mouse is heading, to tell "going to the panel" from "going to
+  // the next tile". Kept outside state: it changes with every movement.
+  const trail = useRef<Point[]>([]);
+  const headingToPanel = () => aimedAt(navRef.current?.querySelector(".menu-panel"), trail.current);
   const navRef = useRef<HTMLElement>(null);
   const openTimer = useRef<number | undefined>(undefined);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -120,23 +138,39 @@ export function TileNav({
 
   const place = (key: string, el: HTMLElement) => {
     const r = el.getBoundingClientRect();
-    setFly({ key, top: r.top, left: r.right + 10 });
+    setFly((was) => ({ key, top: r.top, left: r.right + 10, fresh: !was || (was.key === key && was.fresh) }));
   };
   const enter = (tile: Tile, el: HTMLElement) => {
     if (!canHover) return;
     window.clearTimeout(closeTimer.current);
     window.clearTimeout(openTimer.current);
-    if (!tile.group) {
-      openTimer.current = window.setTimeout(() => setFly(null), 60);
-      return;
-    }
-    openTimer.current = window.setTimeout(() => place(tile.key, el), fly ? 60 : 140);
+    if (fly?.key === tile.key) return;
+    // On the way across to the open panel, the tiles in between don't take
+    // over; anyone who stops on one still gets it.
+    const show = () => {
+      if (fly && headingToPanel()) {
+        openTimer.current = window.setTimeout(show, 60);
+        return;
+      }
+      if (tile.group) place(tile.key, el);
+      else setFly(null);
+    };
+    openTimer.current = window.setTimeout(show, fly ? 50 : 90);
   };
   const leave = () => {
     window.clearTimeout(openTimer.current);
-    closeTimer.current = window.setTimeout(() => setFly(null), 240);
+    window.clearTimeout(closeTimer.current);
+    // Crossing the gap to the panel slowly must not lose it.
+    const close = () => {
+      if (headingToPanel()) closeTimer.current = window.setTimeout(close, 120);
+      else setFly(null);
+    };
+    closeTimer.current = window.setTimeout(close, 300);
   };
-  const stay = () => window.clearTimeout(closeTimer.current);
+  const stay = () => {
+    window.clearTimeout(openTimer.current);
+    window.clearTimeout(closeTimer.current);
+  };
   const pick = (href: string) => (e: MouseEvent) => {
     if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !isActive(href, pathname)) setPendingHref(href);
     window.clearTimeout(openTimer.current);
@@ -144,7 +178,7 @@ export function TileNav({
   };
 
   return (
-    <nav ref={navRef} aria-label="Main menu" onScroll={() => setFly(null)} className="menu-rail flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden px-1.5 pb-2 pt-1 antialiased">
+    <nav ref={navRef} aria-label="Main menu" onScroll={() => setFly(null)} onMouseMove={(e) => (trail.current = [...trail.current.slice(-9), { x: e.clientX, y: e.clientY, t: e.timeStamp }])} className="menu-rail flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden px-1.5 pb-2 pt-1 antialiased">
       {tiles.map((tile) => {
         const here = tile.group
           ? tile.key !== "Favourites" && tile.group.items.some((i) => isActive(i.href, currentPath))
@@ -188,8 +222,19 @@ export function TileNav({
                 aria-expanded={open}
                 onClick={(e) => {
                   window.clearTimeout(openTimer.current);
-                  // With a mouse the panel is already open from hovering, so a click keeps it.
-                  if (open && !(canHover && e.detail > 0)) setFly(null);
+                  // With a mouse, pointing shows the panel, so a click goes
+                  // straight to the section's main page. By touch or
+                  // keyboard, the first press opens the panel instead.
+                  const main = tile.group!.items.find((i) => !lockedHrefs.includes(i.href));
+                  if (canHover && e.detail > 0 && main && tile.key !== "Favourites") {
+                    // The panel stays, so another page is one move away.
+                    if (!open) place(tile.key, e.currentTarget);
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(main.href, "_blank");
+                    else {
+                      if (!isActive(main.href, pathname)) setPendingHref(main.href);
+                      router.push(main.href);
+                    }
+                  } else if (open) setFly(null);
                   else place(tile.key, e.currentTarget);
                 }}
               >
@@ -214,6 +259,7 @@ export function TileNav({
                 onEnter={stay}
                 onLeave={leave}
                 onPick={pick}
+                fresh={fly.fresh}
               />
             )}
           </div>

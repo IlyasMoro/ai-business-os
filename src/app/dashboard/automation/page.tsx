@@ -25,7 +25,7 @@ export default async function AutomationPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="mx-auto max-w-5xl">
+      <div className="max-w-5xl">
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Automation rules</h1>
         <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
           Rules that run automatically against your data. Stock transfers and purchase orders they draft wait for an owner or admin to approve them.
@@ -68,13 +68,13 @@ export default async function AutomationPage({
               toggleKey="staleTicketEscalation"
               enabled={settings?.staleTicketEscalation ?? false}
               label="Stale ticket escalation"
-              description="Bump a support ticket to high priority if it's been open more than 48 hours."
+              description="Raises a support ticket to high priority once it has been open for more than 48 hours."
             />
             <AutomationToggle
               toggleKey="staleLeadCleanup"
               enabled={settings?.staleLeadCleanup ?? false}
               label="Stale lead cleanup"
-              description="Mark a CRM lead inactive if it's been open 30+ days with no orders."
+              description="Marks a lead inactive after 30 days without an order."
             />
             <AutomationToggle
               toggleKey="creditLimitWarnings"
@@ -105,8 +105,7 @@ export default async function AutomationPage({
         </div>
 
         <p className="mt-4 text-xs text-slate-500">
-          These rules and the scheduled report run automatically every 15 minutes via a GitHub Actions
-          schedule, independent of anyone visiting this page.
+          These rules and the scheduled report are checked every 15 minutes, whether or not anyone is signed in.
         </p>
 
         <form action={runAutomationsNow} className="mt-6">
@@ -121,18 +120,18 @@ export default async function AutomationPage({
               <Webhook className="h-5 w-5" />
             </span>
             <div>
-              <p className="font-semibold text-slate-50 light:text-slate-900">Webhook notifications</p>
+              <p className="font-semibold text-slate-50 light:text-slate-900">Send alerts to other systems</p>
               <p className="text-sm text-slate-400 light:text-slate-500">
-                Posts a JSON notification whenever an enabled automation rule above fires, and on every
-                new support ticket. Paste a Slack &quot;Incoming Webhook&quot; URL, a Zapier/Make catch
-                hook, or any endpoint that accepts a JSON POST.
+                Sends a message to another system whenever one of the rules above runs, and for every
+                new support ticket. Paste the webhook address from Slack, Zapier, Make or your own
+                software.
               </p>
             </div>
           </div>
 
           <form action={updateWebhookUrl} className="mt-5 space-y-4">
             <div>
-              <Label htmlFor="webhookUrl">Webhook URL</Label>
+              <Label htmlFor="webhookUrl">Webhook address</Label>
               <Input
                 id="webhookUrl"
                 name="webhookUrl"
@@ -166,15 +165,14 @@ export default async function AutomationPage({
             <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
               Download every business record your company owns (customers, orders, invoices,
               transactions, employees, payroll, projects, tickets, campaigns, calendar, and AI
-              activity) as a single JSON file. Login credentials and connected Google tokens are
-              never included. This is a copy you control yourself, separate from whatever backup
-              extra is or is not turned on for the underlying Railway Postgres database.
+              activity) in one file. Passwords and connected Google accounts are never included. Keep
+              a copy somewhere safe, for example once a month.
             </p>
             <a
               href="/api/export/backup"
               className={buttonStyles("secondary", "md", "mt-4")}
             >
-              Download full backup (JSON)
+              Download full backup
             </a>
           </div>
         )}

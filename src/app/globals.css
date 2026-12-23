@@ -219,19 +219,110 @@ body * {
   }
 }
 
-/* <select> dropdown popups: the closed box respects our dark classes, but
-   the open option-list popup is native browser/OS chrome — Chromium/
-   Firefox only pick up dark colors here if <option> itself is styled,
-   otherwise it falls back to a light gray popup. Every <select> in this
-   app lives in the dark dashboard forms, so this is safe unscoped. */
-select option {
-  background-color: #111111;
-  color: #f8fafc;
+/* ---------- Dropdowns ----------
+   One colour for everything that drops down: selects, the branch picker, the
+   bell, the user menu, the search and the menu panels. --pop is that colour.
+   Selects keep the browser's own behaviour; where it can be styled (Chrome,
+   Edge) the open list matches the app, elsewhere it takes these colours. */
+:root {
+  --pop: #0c1322;
+  --pop-line: rgb(255 255 255 / 0.1);
+  --pop-on: rgb(34 211 238 / 0.14);
 }
-
+html.light {
+  --pop: #ffffff;
+  --pop-line: #dbe3ee;
+  --pop-on: rgb(8 145 178 / 0.12);
+}
+select {
+  background-color: var(--pop);
+}
+select option {
+  background-color: var(--pop);
+  color: #e8eef8;
+}
 .light select option {
-  background-color: #ffffff;
   color: #0f172a;
+}
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+  select::picker-icon {
+    display: none;
+  }
+  select::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    max-height: 20rem;
+    border: 1px solid var(--pop-line);
+    border-radius: 12px;
+    background: var(--pop);
+    box-shadow: 0 24px 60px -14px rgb(0 0 0 / 0.7);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 130ms ease, transform 130ms ease, overlay 130ms allow-discrete, display 130ms allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    background: transparent;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: rgb(255 255 255 / 0.06);
+    outline: none;
+  }
+  .light select option:hover,
+  .light select option:focus-visible {
+    background: rgb(15 23 42 / 0.05);
+  }
+  select option:checked {
+    background: var(--pop-on);
+    font-weight: 600;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: #22d3ee;
+  }
+  select optgroup {
+    padding: 6px 10px 2px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  select::picker(select) {
+    transition: none;
+  }
+}
+/* Shortcut keys in the app's own type, not a typewriter one. */
+kbd {
+  font-family: inherit;
+}
+input {
+  text-overflow: ellipsis;
+}
+/* The tick and calendar marks browsers draw take the brand colour. */
+:root {
+  accent-color: #22d3ee;
 }
 
 .light *::-webkit-scrollbar-thumb {
@@ -349,8 +440,7 @@ html.light body::after {
 
 @layer components {
   .glass,
-  .glass-panel,
-  .glass-strong {
+  .glass-panel {
     -webkit-backdrop-filter: blur(20px) saturate(170%);
     backdrop-filter: blur(20px) saturate(170%);
   }
@@ -417,12 +507,11 @@ html.light body::after {
     backdrop-filter: blur(28px) saturate(170%);
   }
 
+  /* Solid: a popup is for reading, and nothing should show through. */
   .glass-strong {
-    background-color: rgb(12 15 26 / 0.96);
-    -webkit-backdrop-filter: blur(32px) saturate(170%);
-    backdrop-filter: blur(32px) saturate(170%);
+    background-color: var(--pop);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
       0 24px 60px -14px rgb(0 0 0 / 0.7);
   }
 
@@ -444,7 +533,6 @@ html.light body::after {
   }
 
   .light .glass-strong {
-    background-color: rgb(255 255 255 / 0.97);
     box-shadow: 0 24px 60px -14px rgb(30 41 59 / 0.3);
   }
 }
@@ -584,6 +672,12 @@ select:not([multiple]):not([size]) {
   padding-right: 2.25rem;
   cursor: pointer;
 }
+/* Must come after the rule above: this is what lets the open list be styled. */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]) {
+    appearance: base-select;
+  }
+}
 select:not([multiple]):not([size]):hover,
 select:not([multiple]):not([size]):focus {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -719,5 +813,23 @@ select option {
 @media (prefers-reduced-motion: reduce) {
   .menu-tile {
     transition: none;
+  }
+}
+
+/* ---------- The panel beside the menu ----------
+   It fades in once; moving along the menu then only slides and swaps it. */
+.menu-panel {
+  background: var(--pop);
+  transition: top 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel.is-new {
+    animation: menu-panel-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes menu-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
   }
 }

@@ -90,7 +90,7 @@ export default async function QuotePage({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-mono text-2xl font-semibold text-slate-50 light:text-slate-900">{quote.quoteNumber}</h1>
+              <h1 className="tabular-nums text-2xl font-semibold text-slate-50 light:text-slate-900">{quote.quoteNumber}</h1>
               <QuoteStatusBadge status={shown} />
               <BranchTag name={quote.branch?.name} />
             </div>

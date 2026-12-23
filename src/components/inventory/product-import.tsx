@@ -85,7 +85,7 @@ export function ProductImport({ branches }: { branches: { id: string; name: stri
                 <tbody>
                   {plan.sample.map((p) => (
                     <tr key={p.line} className="border-b border-white/[0.04] last:border-0 light:border-slate-100">
-                      <td className="px-3 py-2 font-mono text-slate-300 light:text-slate-700">{p.sku}</td>
+                      <td className="px-3 py-2 tabular-nums text-slate-300 light:text-slate-700">{p.sku}</td>
                       <td className="px-3 py-2 text-slate-100 light:text-slate-900">{p.name}</td>
                       <td className="px-3 py-2 text-right tabular-nums text-slate-400 light:text-slate-600">{money(p.cost)}</td>
                       <td className="px-3 py-2 text-right tabular-nums text-slate-400 light:text-slate-600">{money(p.unitPrice)}</td>

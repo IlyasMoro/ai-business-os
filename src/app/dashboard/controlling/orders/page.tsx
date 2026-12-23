@@ -68,7 +68,7 @@ export default async function InternalOrdersPage({ searchParams }: { searchParam
                   <tr key={o.id} className="border-b border-white/[0.04] last:border-0">
                     <td className="px-5 py-3">
                       <Link href={`/dashboard/controlling/orders/${o.id}`} className="font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
-                        <span className="font-mono">{o.orderNumber}</span> {o.name}
+                        <span className="tabular-nums">{o.orderNumber}</span> {o.name}
                       </Link>
                     </td>
                     <td className="px-5 py-3">

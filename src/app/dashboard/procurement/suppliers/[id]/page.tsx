@@ -120,7 +120,7 @@ export default async function SupplierPage({
                   {orders.map((o) => (
                     <li key={o.id} className="flex items-center justify-between gap-3 py-2">
                       <div>
-                        <Link href={`/dashboard/procurement/${o.id}`} className="font-mono font-semibold text-slate-50 hover:text-blue-400 light:text-slate-900">
+                        <Link href={`/dashboard/procurement/${o.id}`} className="tabular-nums font-semibold text-slate-50 hover:text-blue-400 light:text-slate-900">
                           {o.poNumber}
                         </Link>
                         <p className="text-xs text-slate-500">

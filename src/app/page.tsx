@@ -50,7 +50,7 @@ const TRUST = [
 const STATS = [
   [`From $${STARTING_PRICE}`, "Per month"],
   ["14 days", "Free trial"],
-  ["24/7", "Always on"],
+  ["8 departments", "One workspace"],
 ];
 
 // What people see in the browser tab and on Google: what AIBOS is, not just its name.

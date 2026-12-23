@@ -90,6 +90,13 @@ export default async function SalesPage({
       .reduce((s, o) => s + o.totalAmount, 0);
   });
 
+  // This month so far against the same days of last month: a part month
+  // against a whole one always looks like a drop.
+  const lastMonth = subMonths(new Date(), 1);
+  const sameDaysLastMonth = ordersForTrend
+    .filter((o) => o.createdAt >= startOfMonth(lastMonth) && o.createdAt <= lastMonth)
+    .reduce((s, o) => s + o.totalAmount, 0);
+
   const trendPoints = monthlyValueTrend.map((value, i) => {
     const month = subMonths(new Date(), 5 - i);
     return { label: format(month, "MMM"), longLabel: format(month, "MMMM yyyy"), value };
@@ -114,7 +121,7 @@ export default async function SalesPage({
             <input aria-label="Search by number or customer"
               type="search"
               name="q"
-              placeholder="Search by number or customer..."
+              placeholder="Number or customer..."
               defaultValue={q}
               className={fieldStyles("pl-9")}
             />
@@ -138,8 +145,8 @@ export default async function SalesPage({
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard
-          label="Order value (6 months)"
-          value={monthlyValueTrend.reduce((a, v) => a + v, 0)}
+          label="Order value this month"
+          value={monthlyValueTrend[5]}
           prefix={CURRENCY_PREFIX}
           icon={Wallet}
           color={VIZ.emerald}
@@ -163,7 +170,7 @@ export default async function SalesPage({
             <AnimatedCounter value={totalValue} prefix={CURRENCY_PREFIX} decimals={0} />
           </p>
           <div className="mt-2">
-            <ChangeBadge values={monthlyValueTrend} period="last month" />
+            <ChangeBadge values={[sameDaysLastMonth, monthlyValueTrend[5]]} period="same days last month" />
           </div>
           {monthlyValueTrend.some((v) => v > 0) ? (
             <div className="mt-4 flex-1">
@@ -215,7 +222,7 @@ export default async function SalesPage({
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/sales/${order.id}`}
-                        className="font-mono font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
+                        className="tabular-nums font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
                       >
                         {order.orderNumber}
                       </Link>

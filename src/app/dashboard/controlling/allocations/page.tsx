@@ -39,8 +39,6 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
     .filter((p) => periodKey(p) <= thisMonth)
     .reverse();
   const card = "rounded-2xl border border-white/[0.09] light:border-white/80 glass";
-  const selectCls =
-    "rounded-md border border-white/[0.09] light:border-white/80 glass px-3 py-2 text-sm text-slate-50 light:text-slate-900";
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
@@ -64,11 +62,11 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
               <div>
                 <p className="font-semibold text-slate-50 light:text-slate-900">{a.name}</p>
                 <p className="text-sm text-slate-400 light:text-slate-500">
-                  From <span className="font-mono">{a.sender.code}</span> {a.sender.name} to{" "}
+                  From <span className="tabular-nums">{a.sender.code}</span> {a.sender.name} to{" "}
                   {a.receivers.map((r, i) => (
                     <span key={r.id}>
                       {i > 0 && ", "}
-                      <span className="font-mono">{r.costCenter.code}</span> {r.costCenter.name} {r.percent}%
+                      <span className="tabular-nums">{r.costCenter.code}</span> {r.costCenter.name} {r.percent}%
                     </span>
                   ))}
                 </p>
@@ -76,13 +74,13 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
               <DeleteButton action={deleteAllocation.bind(null, a.id)} confirmMessage={`Delete ${a.name} and reverse all its runs?`} label="" />
             </div>
             <form action={runAllocation.bind(null, a.id)} className="mt-4 flex flex-wrap items-center gap-2">
-              <select name="period" defaultValue={thisMonth} className={selectCls} aria-label="Month to allocate">
+              <Select name="period" defaultValue={thisMonth} className="w-auto" aria-label="Month to allocate">
                 {months.map((p) => (
                   <option key={periodKey(p)} value={periodKey(p)}>
                     {monthLabel(p)}
                   </option>
                 ))}
-              </select>
+              </Select>
               <SubmitButton pendingText="Running...">Run allocation</SubmitButton>
             </form>
             {a.runs.length > 0 && (
@@ -90,7 +88,7 @@ export default async function AllocationsPage({ searchParams }: { searchParams: 
                 {a.runs.map((r) => (
                   <li key={r.id} className="flex items-center justify-between py-2">
                     <span className="text-slate-300 light:text-slate-600">
-                      {monthLabel(r)}: <span className="font-mono">{money(r.amount)}</span> allocated
+                      {monthLabel(r)}: <span className="tabular-nums">{money(r.amount)}</span> allocated
                     </span>
                     <form action={reverseAllocationRun.bind(null, r.id)}>
                       <SubmitButton variant="ghost" pendingText="Reversing...">

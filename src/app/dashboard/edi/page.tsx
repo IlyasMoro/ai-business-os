@@ -132,12 +132,12 @@ export default async function EdiPage({
                     </td>
                     <td className="px-5 py-3">
                       <Link href={`/dashboard/edi/${doc.id}`} className="font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
-                        <span className="font-mono">{doc.docType === "unknown" ? "?" : doc.docType}</span>{" "}
+                        <span className="tabular-nums">{doc.docType === "unknown" ? "?" : doc.docType}</span>{" "}
                         {DOC_TYPE_LABEL[doc.docType] ?? doc.docType}
                       </Link>
                     </td>
                     <td className="px-5 py-3 text-slate-400 light:text-slate-500">{doc.partner?.name ?? "Unknown"}</td>
-                    <td className="px-5 py-3 font-mono text-slate-400 light:text-slate-500">{doc.reference ?? ""}</td>
+                    <td className="px-5 py-3 tabular-nums text-slate-400 light:text-slate-500">{doc.reference ?? ""}</td>
                     <td className="px-5 py-3">
                       <StatusBadge status={doc.status} tone={statusTone[doc.status]} />
                     </td>

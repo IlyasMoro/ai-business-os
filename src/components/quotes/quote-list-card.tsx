@@ -32,7 +32,7 @@ export function QuoteListCard({
             {quotes.map((q) => (
               <li key={q.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="min-w-0">
-                  <Link href={`/dashboard/quotes/${q.id}`} className="whitespace-nowrap font-mono font-semibold text-slate-50 hover:text-blue-400 light:text-slate-900">
+                  <Link href={`/dashboard/quotes/${q.id}`} className="whitespace-nowrap tabular-nums font-semibold text-slate-50 hover:text-blue-400 light:text-slate-900">
                     {q.quoteNumber}
                   </Link>
                   <span className="ml-2 text-xs text-slate-500">{shortDate(q.createdAt)}</span>

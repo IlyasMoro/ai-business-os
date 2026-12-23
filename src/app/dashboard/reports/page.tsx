@@ -161,7 +161,7 @@ export default async function ReportsPage() {
           trend={monthly.map((m) => m.income - m.expense)}
           trendLabels={monthly.map((m) => m.longLabel)}
         />
-        <KpiCard label="AI revenue forecast" value={forecast.estimatedNextMonthRevenue} prefix={CURRENCY_PREFIX} icon={CopilotMark} color={VIZ.cyan} hint="Estimate for next month, from recent income" />
+        <KpiCard label="Expected income next month" value={forecast.estimatedNextMonthRevenue} prefix={CURRENCY_PREFIX} icon={CopilotMark} color={VIZ.cyan} hint="Average of the last three full months" />
       </div>
 
       {profit && (
@@ -499,7 +499,7 @@ export default async function ReportsPage() {
                   className="flex items-center justify-between gap-4 rounded-lg px-2 py-2.5 transition-colors hover:bg-white/[0.04] light:hover:bg-slate-900/[0.04]"
                 >
                   <div className="min-w-0">
-                    <p className="font-mono text-sm text-slate-200 light:text-slate-800">{invoice.invoiceNumber}</p>
+                    <p className="tabular-nums text-sm text-slate-200 light:text-slate-800">{invoice.invoiceNumber}</p>
                     <p className="truncate text-xs text-slate-500">{invoice.customer.name}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-4">

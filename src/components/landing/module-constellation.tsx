@@ -58,7 +58,7 @@ const DEPARTMENTS: Node[] = [
   },
   {
     name: "Finance",
-    tagline: "Every transaction and cost, reconciled as it happens.",
+    tagline: "Income, spending and costs in one clear picture.",
     modules: ["Accounting", "Controlling"],
     points: ["Income and expenses by category", "Paid invoices recorded as income", "Costs tracked in Controlling"],
     icon: Wallet,
@@ -84,7 +84,7 @@ const DEPARTMENTS: Node[] = [
     name: "Insights",
     tagline: "The whole business in one report, with an AI summary.",
     modules: ["Reports"],
-    points: ["Six month trends for the whole business", "Profit and margin for every branch", "AI forecast for next month"],
+    points: ["Six month trends for the whole business", "Profit and margin for every branch", "Income expected next month"],
     icon: BarChart3,
     color: "#22d3ee",
   },

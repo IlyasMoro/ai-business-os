@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Select } from "@/components/ui-dark/input";
 import { updateReportFrequency } from "@/lib/actions/automation";
 
 const OPTIONS = [
@@ -21,18 +22,18 @@ export function ReportFrequencySelect({ value }: { value: string }) {
           Emails every Owner and Admin a PDF report (revenue, expenses, order and invoice status) on this cadence.
         </p>
       </div>
-      <select aria-label="Report frequency"
+      <Select aria-label="Report frequency"
         name="reportFrequency"
         defaultValue={value}
         onChange={() => formRef.current?.requestSubmit()}
-        className="shrink-0 rounded-md border border-white/[0.09] light:border-white/80 px-3 py-2 text-sm text-slate-50 light:text-slate-900 outline-none transition-colors focus:border-cyan-400 glass"
+        className="w-auto shrink-0"
       >
         {OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}
           </option>
         ))}
-      </select>
+      </Select>
     </form>
   );
 }

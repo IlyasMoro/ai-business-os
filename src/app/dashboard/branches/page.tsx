@@ -55,7 +55,7 @@ export default async function BranchesPage({
               return (
                 <details key={b.id} className="group rounded-2xl border border-white/[0.09] glass light:border-white/80">
                   <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                    <span className="font-mono text-xs text-slate-400">{b.code}</span>
+                    <span className="tabular-nums text-xs text-slate-400">{b.code}</span>
                     <span className="font-semibold text-slate-50 light:text-slate-900">{b.name}</span>
                     {b.isMain && <Badge tone="blue">Main</Badge>}
                     {!b.active && <Badge tone="slate">Inactive</Badge>}
@@ -68,7 +68,7 @@ export default async function BranchesPage({
                     <form action={updateBranch.bind(null, b.id)} className="grid gap-4 sm:grid-cols-6">
                       <div className="sm:col-span-1">
                         <Label htmlFor={`code-${b.id}`}>Code</Label>
-                        <Input id={`code-${b.id}`} name="code" defaultValue={b.code} maxLength={12} required className="font-mono uppercase" />
+                        <Input id={`code-${b.id}`} name="code" defaultValue={b.code} maxLength={12} required className="tabular-nums uppercase" />
                       </div>
                       <div className="sm:col-span-2">
                         <Label htmlFor={`name-${b.id}`}>Name</Label>
@@ -113,7 +113,7 @@ export default async function BranchesPage({
             <div className="grid gap-4">
               <div>
                 <Label htmlFor="code">Code</Label>
-                <Input id="code" name="code" placeholder="CPT" maxLength={12} required className="font-mono uppercase" />
+                <Input id="code" name="code" placeholder="CPT" maxLength={12} required className="tabular-nums uppercase" />
               </div>
               <div>
                 <Label htmlFor="name">Name</Label>

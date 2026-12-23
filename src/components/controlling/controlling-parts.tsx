@@ -1,5 +1,6 @@
 import { formatCurrency } from "@/lib/utils";
 import Link from "next/link";
+import { AutoSelect } from "@/components/ui-dark/auto-select";
 import { StatusBadge } from "@/components/ui-dark/badge";
 import { VIZ } from "@/components/dash-viz/colors";
 import { fiscalYearLabel, fiscalYearMonths, monthLabel, periodKey, type VarianceStatus } from "@/lib/controlling-math";
@@ -77,28 +78,23 @@ export function PeriodPicker({
   startMonth: number;
   years: number[];
 }) {
-  const cls =
-    "rounded-md border border-white/[0.09] light:border-white/80 glass px-3 py-2 text-sm text-slate-50 light:text-slate-900";
   return (
     <form method="GET" action={action} className="flex flex-wrap items-center gap-2">
-      <select name="fy" defaultValue={fiscalYear} className={cls} aria-label="Fiscal year">
+      <AutoSelect name="fy" defaultValue={fiscalYear} className="w-auto" aria-label="Fiscal year">
         {years.map((y) => (
           <option key={y} value={y}>
             {fiscalYearLabel(y, startMonth)}
           </option>
         ))}
-      </select>
-      <select name="m" defaultValue={month ?? ""} className={cls} aria-label="Month">
+      </AutoSelect>
+      <AutoSelect name="m" defaultValue={month ?? ""} className="w-auto" aria-label="Month">
         <option value="">Whole year</option>
         {fiscalYearMonths(fiscalYear, startMonth).map((p) => (
           <option key={periodKey(p)} value={periodKey(p)}>
             {monthLabel(p)}
           </option>
         ))}
-      </select>
-      <button type="submit" className={`${cls} hover:bg-white/5`}>
-        Show
-      </button>
+      </AutoSelect>
     </form>
   );
 }

@@ -260,15 +260,15 @@ async function DashboardWidgets({
     .filter((t) => t.date >= previousMonthStart && t.date <= samePointLastMonth)
     .reduce((s, t) => s + t.amount, 0);
 
-  const revenueChange: KpiChange = { pct: pctChange(revenueThisMonth, revenueLastMonth), label: "vs last month" };
+  const revenueChange: KpiChange = { pct: pctChange(revenueThisMonth, revenueLastMonth), label: "vs same days last month" };
   const expensesChange: KpiChange = {
     pct: pctChange(expensesThisMonth, expensesLastMonth),
-    label: "vs last month",
+    label: "vs same days last month",
     goodIsUp: false,
   };
   const profitChange: KpiChange = {
     pct: pctChange(revenueThisMonth - expensesThisMonth, revenueLastMonth - expensesLastMonth),
-    label: "vs last month",
+    label: "vs same days last month",
   };
 
   // ---- Growth: active projects, total customers, active campaigns —
@@ -281,7 +281,7 @@ async function DashboardWidgets({
   const projectsCumulative = runningTotals(projectsPerMonth, snapshot.activeProjectCount - projectsForTrend.length);
   const newProjectsThisMonth = projectsForTrend.filter((p) => p.createdAt >= currentMonthStart).length;
   const newProjectsLastMonth = projectsForTrend.filter(
-    (p) => p.createdAt >= previousMonthStart && p.createdAt <= previousMonthEnd
+    (p) => p.createdAt >= previousMonthStart && p.createdAt <= samePointLastMonth
   ).length;
 
   const customersPerMonth = months.map(
@@ -290,7 +290,7 @@ async function DashboardWidgets({
   const customersCumulative = runningTotals(customersPerMonth, snapshot.customerCount - customersForTrend.length);
   const newCustomersThisMonth = customersForTrend.filter((c) => c.createdAt >= currentMonthStart).length;
   const newCustomersLastMonth = customersForTrend.filter(
-    (c) => c.createdAt >= previousMonthStart && c.createdAt <= previousMonthEnd
+    (c) => c.createdAt >= previousMonthStart && c.createdAt <= samePointLastMonth
   ).length;
 
   const campaignsPerMonth = months.map(
@@ -299,22 +299,22 @@ async function DashboardWidgets({
   const campaignsCumulative = runningTotals(campaignsPerMonth, activeCampaignCount - campaignsForTrend.length);
   const newCampaignsThisMonth = campaignsForTrend.filter((c) => c.createdAt >= currentMonthStart).length;
   const newCampaignsLastMonth = campaignsForTrend.filter(
-    (c) => c.createdAt >= previousMonthStart && c.createdAt <= previousMonthEnd
+    (c) => c.createdAt >= previousMonthStart && c.createdAt <= samePointLastMonth
   ).length;
 
   const projectsChange: KpiChange = {
     pct: pctChange(newProjectsThisMonth, newProjectsLastMonth),
-    label: "new projects vs last month",
+    label: "new projects vs same days last month",
     neutral: true,
   };
   const customersChange: KpiChange = {
     pct: pctChange(newCustomersThisMonth, newCustomersLastMonth),
-    label: "new customers vs last month",
+    label: "new customers vs same days last month",
     neutral: true,
   };
   const campaignsChange: KpiChange = {
     pct: pctChange(newCampaignsThisMonth, newCampaignsLastMonth),
-    label: "new campaigns vs last month",
+    label: "new campaigns vs same days last month",
     neutral: true,
   };
 
@@ -578,7 +578,7 @@ async function DashboardWidgets({
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-slate-50 light:text-slate-900">Recent activity</h2>
             {/* Rendered fresh on every visit, so this is the latest activity. */}
-            <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-emerald-400 light:text-emerald-600">
+            <span className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-widest text-emerald-400 light:text-emerald-600">
               <span aria-hidden className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />

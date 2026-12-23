@@ -202,7 +202,7 @@ export default async function InventoryPage({
               <tbody>
                 {products.map((product) => (
                   <tr key={product.id} className="border-b border-white/[0.04] last:border-0">
-                    <td className="px-5 py-3 font-mono text-xs text-slate-400 light:text-slate-500">{product.sku}</td>
+                    <td className="px-5 py-3 tabular-nums text-xs text-slate-400 light:text-slate-500">{product.sku}</td>
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/inventory/${product.id}`}

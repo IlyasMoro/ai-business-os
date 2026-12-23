@@ -57,7 +57,7 @@ export default async function ReceivePurchaseOrderPage({
               <div key={item.id} className={card}>
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-semibold text-slate-50 light:text-slate-900">
-                    {p.name} <span className="font-mono text-xs text-slate-500">{p.sku}</span>
+                    {p.name} <span className="tabular-nums text-xs text-slate-500">{p.sku}</span>
                   </p>
                   <div className="flex items-center gap-2">
                     <span className="text-sm tabular-nums text-slate-300">× {formatQty(item.quantity, item.product.unit)}</span>
@@ -71,12 +71,12 @@ export default async function ReceivePurchaseOrderPage({
                     {p.trackingMode === "LOT" ? (
                       <div>
                         <Label htmlFor={`lot_${item.id}`}>Lot number</Label>
-                        <Input id={`lot_${item.id}`} name={`lot_${item.id}`} required maxLength={60} className="font-mono" />
+                        <Input id={`lot_${item.id}`} name={`lot_${item.id}`} required maxLength={60} className="tabular-nums" />
                       </div>
                     ) : (
                       <div className="sm:col-span-2">
                         <Label htmlFor={`serials_${item.id}`}>Serial numbers, one per unit ({item.quantity})</Label>
-                        <Textarea id={`serials_${item.id}`} name={`serials_${item.id}`} rows={Math.min(8, item.quantity + 1)} required className="font-mono text-xs" />
+                        <Textarea id={`serials_${item.id}`} name={`serials_${item.id}`} rows={Math.min(8, item.quantity + 1)} required className="tabular-nums text-xs" />
                       </div>
                     )}
                     {p.tracksExpiry && (

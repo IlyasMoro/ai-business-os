@@ -65,7 +65,7 @@ export default async function PurchaseOrderDetailPage({
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">
-                <span className="font-mono">{purchaseOrder.poNumber}</span>
+                <span className="tabular-nums">{purchaseOrder.poNumber}</span>
                 <span className="text-slate-500"> · </span>
                 {purchaseOrder.supplier.name}
               </h1>

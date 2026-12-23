@@ -80,7 +80,7 @@ export default async function TransfersPage() {
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/transfers/${t.id}`}
-                        className="font-mono font-medium text-slate-50 hover:text-blue-400 light:text-slate-900"
+                        className="tabular-nums font-medium text-slate-50 hover:text-blue-400 light:text-slate-900"
                       >
                         {t.transferNumber}
                       </Link>

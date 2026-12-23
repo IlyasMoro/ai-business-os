@@ -120,14 +120,14 @@ export default async function PayrollPage({
           color={VIZ.amber}
           hint="Draft or processed runs not yet paid"
         />
-        <KpiCard label="Paid in total" value={totalPaid} prefix={CURRENCY_PREFIX} icon={CheckCircle2} color={VIZ.blue} hint={`${statusMap.get("PAID") ?? 0} runs paid`} />
+        <KpiCard label="Paid in total" value={totalPaid} prefix={CURRENCY_PREFIX} icon={CheckCircle2} color={VIZ.blue} hint={`${statusMap.get("PAID") ?? 0} run${statusMap.get("PAID") === 1 ? "" : "s"} paid`} />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="flex flex-col rounded-2xl border border-white/[0.09] light:border-white/80 p-5 lg:col-span-1 glass">
-          <p className="text-sm text-slate-400 light:text-slate-500">Total paid</p>
+          <p className="text-sm text-slate-400 light:text-slate-500">Average per run</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-50 light:text-slate-900">
-            <AnimatedCounter value={totalPaid} prefix={CURRENCY_PREFIX} decimals={0} />
+            <AnimatedCounter value={payrollTrend.length ? payrollTrend.reduce((a, v) => a + v, 0) / payrollTrend.length : 0} prefix={CURRENCY_PREFIX} decimals={0} />
           </p>
           <div className="mt-2">
             <ChangeBadge values={payrollTrend} period="previous run" />
@@ -137,7 +137,7 @@ export default async function PayrollPage({
               <TrendChart data={trendPoints} color={VIZ.blue} currency title="Payroll total per run, last 6 runs" />
             </div>
           ) : (
-            <p className="mt-4 text-sm text-slate-500">No activity in the last 6 months yet.</p>
+            <p className="mt-2 text-sm text-slate-500">{payrollTrend.length === 0 ? "No payroll runs yet." : "The chart starts with your second run."}</p>
           )}
         </div>
         <div className="rounded-2xl border border-white/[0.09] light:border-white/80 p-6 lg:col-span-2 glass">

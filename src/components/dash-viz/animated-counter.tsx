@@ -9,7 +9,7 @@ function ease(t: number) {
 
 export function AnimatedCounter({
   value,
-  duration = 1200,
+  duration = 450,
   prefix = "",
   suffix = "",
   decimals = 0,
@@ -20,32 +20,26 @@ export function AnimatedCounter({
   suffix?: string;
   decimals?: number;
 }) {
-  const [display, setDisplay] = useState(0);
-  const prefersReducedMotion = useRef(false);
+  // The true figure from the first paint: money never counts up from zero.
+  // It only glides when it changes, for example after switching branch.
+  const [display, setDisplay] = useState(value);
+  const shown = useRef(value);
 
   useEffect(() => {
-    prefersReducedMotion.current =
-      typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion.current) {
-      setDisplay(value);
-      return;
-    }
-
-    let frame: number;
+    const from = shown.current;
+    if (from === value) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
-
-    function tick(now: number) {
-      const elapsed = now - start;
-      const t = Math.min(1, elapsed / duration);
-      setDisplay(value * ease(t));
+    let frame = requestAnimationFrame(function tick(now: number) {
+      const t = still ? 1 : Math.max(0, Math.min(1, (now - start) / duration));
+      shown.current = t === 1 ? value : from + (value - from) * ease(t);
+      setDisplay(shown.current);
       if (t < 1) frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
+    });
     return () => cancelAnimationFrame(frame);
   }, [value, duration]);
 
-  const formatted = display.toLocaleString("en-US", {
+  const formatted = (display || 0).toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });

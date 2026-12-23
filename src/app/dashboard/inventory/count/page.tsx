@@ -95,7 +95,7 @@ export default async function StockCountPage({
                     <tr key={p.id} className="border-b border-white/[0.04] last:border-0">
                       <td className="px-5 py-2">
                         <p className="text-slate-50 light:text-slate-900">{p.name}</p>
-                        <p className="font-mono text-xs text-slate-500">{p.sku}</p>
+                        <p className="tabular-nums text-xs text-slate-500">{p.sku}</p>
                       </td>
                       <td className="px-5 py-2 text-right tabular-nums text-slate-300 light:text-slate-600">{formatQty(p.branchStock[0]?.quantity ?? 0, p.unit)}</td>
                       <td className="px-5 py-2">

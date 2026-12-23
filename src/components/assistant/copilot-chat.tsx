@@ -52,6 +52,9 @@ export type PanelMode = {
   send: (content: string) => Promise<ChatMessageFormState>;
   decide: (actionId: string, choice: "approve" | "reject") => Promise<void>;
   prompts: string[];
+  /** A question typed in the search, to send as soon as the chat is ready. */
+  ask: string | null;
+  onAsked: () => void;
 };
 
 export function CopilotChat({
@@ -125,6 +128,20 @@ export function CopilotChat({
     }
     startTransition(() => sendAction(formData));
   }
+
+  const ask = panel?.ask ?? null;
+  const onAsked = panel?.onAsked;
+  const submitRef = useRef(submit);
+  useEffect(() => {
+    submitRef.current = submit;
+  });
+  useEffect(() => {
+    if (!ask) return;
+    onAsked?.();
+    submitRef.current(ask);
+    // Once per question; the callbacks are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ask]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

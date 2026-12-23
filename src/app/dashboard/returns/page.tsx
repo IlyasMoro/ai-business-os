@@ -97,7 +97,7 @@ export default async function ReturnsPage({
             <input aria-label="Search return number or customer"
               type="search"
               name="q"
-              placeholder="Search return number or customer..."
+              placeholder="Number or customer..."
               defaultValue={q}
               className={fieldStyles("pl-9")}
             />
@@ -141,7 +141,7 @@ export default async function ReturnsPage({
       </div>
 
       <div className="mt-2 grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
-        <div className="space-y-4 lg:col-span-1">
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-1 lg:grid-cols-1 lg:grid-rows-2">
           <KpiCard label="Refunded to customers" value={refunded} prefix={CURRENCY_PREFIX} icon={Banknote} color={VIZ.red} />
           <KpiCard
             label="Open returns"
@@ -191,7 +191,7 @@ export default async function ReturnsPage({
                     <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/returns/${rma.id}`}
-                        className="font-mono font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
+                        className="tabular-nums font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400"
                       >
                         {rma.rmaNumber}
                       </Link>

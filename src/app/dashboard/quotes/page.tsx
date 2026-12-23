@@ -124,7 +124,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
                 {visible.map((q) => (
                   <tr key={q.id} className="border-b border-white/[0.04] last:border-0 light:border-slate-100">
                     <td className="px-5 py-3">
-                      <Link href={`/dashboard/quotes/${q.id}`} className="whitespace-nowrap font-mono font-semibold text-slate-50 hover:text-blue-400 light:text-slate-900">
+                      <Link href={`/dashboard/quotes/${q.id}`} className="whitespace-nowrap tabular-nums font-semibold text-slate-50 hover:text-blue-400 light:text-slate-900">
                         {q.quoteNumber}
                       </Link>
                     </td>

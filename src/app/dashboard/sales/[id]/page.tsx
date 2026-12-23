@@ -109,7 +109,7 @@ export default async function OrderDetailPage({
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">
-                <span className="font-mono">{order.orderNumber}</span>
+                <span className="tabular-nums">{order.orderNumber}</span>
                 <span className="text-slate-500"> · </span>
                 <Link href={`/dashboard/crm/${order.customer.id}`} className="hover:text-blue-400">
                   {order.customer.name}
@@ -124,14 +124,14 @@ export default async function OrderDetailPage({
               {order.quote && (
                 <>
                   {" · from quote "}
-                  <Link href={`/dashboard/quotes/${order.quote.id}`} className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
+                  <Link href={`/dashboard/quotes/${order.quote.id}`} className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900">
                     {order.quote.quoteNumber}
                   </Link>
                 </>
               )}
               {order.customerPoNumber && (
                 <>
-                  {" · "}Customer PO <span className="font-mono">{order.customerPoNumber}</span>
+                  {" · "}Customer PO <span className="tabular-nums">{order.customerPoNumber}</span>
                 </>
               )}
               {" · "}
@@ -216,7 +216,7 @@ export default async function OrderDetailPage({
                                 {i > 0 && ", "}
                                 <Link
                                   href={`/dashboard/inventory/trace?q=${encodeURIComponent(m.lot.lotNumber)}`}
-                                  className="font-mono text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900"
+                                  className="tabular-nums text-cyan-300 hover:text-cyan-200 light:text-cyan-800 light:hover:text-cyan-900"
                                 >
                                   {m.lot.lotNumber}
                                 </Link>
@@ -271,7 +271,7 @@ export default async function OrderDetailPage({
                 <ul className="divide-y divide-white/[0.06] light:divide-slate-200">
                   {order.returns.map((rma) => (
                     <li key={rma.id} className="flex items-center justify-between py-2 text-sm">
-                      <Link href={`/dashboard/returns/${rma.id}`} className="font-mono font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
+                      <Link href={`/dashboard/returns/${rma.id}`} className="tabular-nums font-semibold text-slate-50 light:text-slate-900 hover:text-blue-400">
                         {rma.rmaNumber}
                       </Link>
                       <span className="flex items-center gap-3">

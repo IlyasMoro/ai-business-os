@@ -52,7 +52,7 @@ export default async function InternalOrderPage({
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">
-                <span className="font-mono">{io.orderNumber}</span> {io.name}
+                <span className="tabular-nums">{io.orderNumber}</span> {io.name}
               </h1>
               <StatusBadge status={io.status} tone={tone[io.status]} />
               {io.budget > 0 && <VarianceBadge status={v.status} />}
