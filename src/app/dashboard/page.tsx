@@ -59,6 +59,7 @@ const AGENDA_ICON = {
   payroll: Banknote,
   reminder: BellRing,
   deal: Handshake,
+  leave: UserSquare2,
 } as const;
 
 function WidgetsSkeleton() {
@@ -393,7 +394,7 @@ async function DashboardWidgets({
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 8);
 
-  const upcomingItems = agendaItems.filter((item) => item.date <= sevenDaysFromNow).slice(0, 6);
+  const upcomingItems = agendaItems.filter((item) => item.date <= sevenDaysFromNow && (item.kind !== "leave" || item.until! >= now)).slice(0, 6);
 
   // Only the modules this member can open; a switched off module drops out.
   const secondaryStats = [
@@ -580,7 +581,7 @@ async function DashboardWidgets({
             <ul className="mt-4 space-y-3">
               {upcomingItems.map((item) => {
                 const Icon = AGENDA_ICON[item.kind];
-                const overdue = item.date < now;
+                const overdue = item.kind !== "leave" && item.date < now;
                 const content = (
                   <div className="flex items-center gap-3">
                     <Icon className={`h-4 w-4 shrink-0 ${overdue ? "text-red-400" : "text-slate-500"}`} />

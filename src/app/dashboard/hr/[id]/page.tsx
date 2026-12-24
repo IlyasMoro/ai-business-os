@@ -9,6 +9,10 @@ import { StatusBadge } from "@/components/ui-dark/badge";
 import { LinkButton } from "@/components/ui-dark/button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { DocumentsSection } from "@/components/documents/documents-section";
+import { getLeaveRules } from "@/lib/leave-data";
+import { LEAVE_LABEL, leaveBalances } from "@/lib/leave";
+import { LeaveForm } from "@/components/hr/leave-form";
+import { LeaveList, daysText } from "@/components/hr/leave-list";
 import { deleteEmployee } from "@/lib/actions/hr";
 import { Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
@@ -31,7 +35,7 @@ export default async function EmployeeDetailPage({
   const { error } = await searchParams;
   const session = await requireRole(["OWNER", "ADMIN"]);
 
-  const [employee, documents, tasks, payrollItems] = await Promise.all([
+  const [employee, documents, tasks, payrollItems, leave, rules] = await Promise.all([
     db.employee.findUnique({ where: { id, companyId: session.companyId, ...(await lockedWhere()) } }),
     db.document.findMany({
       where: { companyId: session.companyId, entityType: "EMPLOYEE", entityId: id },
@@ -50,9 +54,12 @@ export default async function EmployeeDetailPage({
       orderBy: { payrollRun: { periodEnd: "desc" } },
       take: 10,
     }),
+    db.leaveRequest.findMany({ where: { employeeId: id, companyId: session.companyId }, orderBy: { startDate: "desc" } }),
+    getLeaveRules(session.companyId),
   ]);
 
   if (!employee) notFound();
+  const balances = leaveBalances(employee.hireDate, leave, rules, new Date());
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
@@ -94,13 +101,44 @@ export default async function EmployeeDetailPage({
               <p className="text-slate-50 light:text-slate-900">{employee.department ?? "Not set"}</p>
             </div>
             <div>
-              <p className="text-slate-500">Salary</p>
+              <p className="text-slate-500">Salary a month</p>
               <p className="tabular-nums text-slate-50 light:text-slate-900">{formatCurrency(employee.salary)}</p>
             </div>
             <div>
               <p className="text-slate-500">Hire date</p>
               <p className="text-slate-50 light:text-slate-900">{formatDate(employee.hireDate)}</p>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Leave</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-3">
+              {balances.map((b) => (
+                <div key={b.type}>
+                  <p className="text-xs text-slate-500">{LEAVE_LABEL[b.type]}</p>
+                  <p className={`mt-0.5 text-lg font-semibold tabular-nums ${b.left < 0 ? "text-red-400 light:text-red-700" : "text-slate-50 light:text-slate-900"}`}>
+                    {daysText(b.left)} left
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    of {b.allowed}, until {formatDate(b.until)}
+                  </p>
+                </div>
+              ))}
+            </div>
+            {employee.status === "ACTIVE" && (
+              <div className="mt-5 border-t border-white/[0.06] pt-5 light:border-slate-200">
+                <LeaveForm employees={[{ id: employee.id, name: employee.name }]} daysPerWeek={rules.daysPerWeek} />
+              </div>
+            )}
+            {leave.length > 0 && (
+              <div className="mt-4 border-t border-white/[0.06] pt-1 light:border-slate-200">
+                <LeaveList rows={leave} />
+              </div>
+            )}
           </CardContent>
         </Card>
 

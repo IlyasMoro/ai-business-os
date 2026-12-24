@@ -9,7 +9,7 @@ import { EventForm } from "@/components/calendar/event-form";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { deleteCalendarEvent } from "@/lib/actions/calendar";
-import { ChevronDown, ChevronLeft, ChevronRight, CalendarClock, FileText, CheckSquare, FolderKanban, Banknote, BellRing, Handshake } from "@/components/ui/icons";
+import { ChevronDown, ChevronLeft, ChevronRight, CalendarClock, UserSquare2, FileText, CheckSquare, FolderKanban, Banknote, BellRing, Handshake } from "@/components/ui/icons";
 
 export const metadata = { title: "Calendar" };
 
@@ -21,6 +21,7 @@ const KIND_ICON = {
   payroll: Banknote,
   reminder: BellRing,
   deal: Handshake,
+  leave: UserSquare2,
 } as const;
 
 const KIND_LABEL = {
@@ -31,6 +32,7 @@ const KIND_LABEL = {
   payroll: "Payroll to pay",
   reminder: "Reminder",
   deal: "Deal expected to close",
+  leave: "Leave",
 } as const;
 
 const KIND_COLOR = {
@@ -41,6 +43,7 @@ const KIND_COLOR = {
   payroll: "bg-emerald-400",
   reminder: "bg-rose-400",
   deal: "bg-slate-300 light:bg-slate-500",
+  leave: "bg-teal-400",
 } as const;
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -74,9 +77,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     byDay.set(key, [...(byDay.get(key) ?? []), item]);
   }
   const weeks = monthWeeks(month);
+  // On the grid, leave shows on every day of it; in the list, once.
+  const onGrid = (d: Date) => {
+    const key = dayKey(d);
+    return [...items.filter((i) => i.until && dayKey(i.date) < key && dayKey(i.until) >= key), ...(byDay.get(key) ?? [])];
+  };
   const monthDays = [...byDay.entries()].filter(([key]) => key.startsWith(monthKey(month)));
-  // An own event that has passed isn't late; an invoice or a task is.
-  const late = monthKey(month) === monthKey(today) ? items.filter((i) => i.kind !== "event" && dayKey(i.date) < dayKey(today)) : [];
+  // An own event or leave that has passed isn't late; an invoice or a task is.
+  const late = monthKey(month) === monthKey(today) ? items.filter((i) => i.kind !== "event" && i.kind !== "leave" && dayKey(i.date) < dayKey(today)) : [];
   const kinds = [...new Set(monthDays.flatMap(([, list]) => list.map((i) => i.kind)))];
 
   return (
@@ -141,7 +149,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           {weeks.map((week) => (
             <div key={dayKey(week[0])} className="grid grid-cols-7 border-b border-white/[0.06] last:border-0 light:border-slate-200">
               {week.map((d) => {
-                const list = byDay.get(dayKey(d)) ?? [];
+                const list = onGrid(d);
                 const outside = d.getMonth() !== month.getMonth();
                 const isToday = dayKey(d) === dayKey(today);
                 return (

@@ -10,7 +10,7 @@ import { ErrorBanner } from "@/components/ui/error-banner";
 import { VIZ } from "@/components/dash-viz/colors";
 import { StatusBadge } from "@/components/ui-dark/badge";
 import { parsePage, PAGE_SIZE } from "@/lib/pagination";
-import { Plus, Search, ChevronLeft, ChevronRight, Download, UserSquare2, UserCheck, Building2 } from "@/components/ui/icons";
+import { CalendarClock, Plus, Search, ChevronLeft, ChevronRight, Download, UserSquare2, UserCheck, Building2 } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { fieldStyles } from "@/components/ui-dark/input";
@@ -112,6 +112,10 @@ export default async function HrPage({
             <Download className="h-4 w-4" />
             Export CSV
           </a>
+          <Link href="/dashboard/hr/leave" className={buttonStyles("secondary")}>
+            <CalendarClock className="h-4 w-4" />
+            Leave
+          </Link>
           <Link
             href="/dashboard/hr/new"
             className={buttonStyles("primary")}

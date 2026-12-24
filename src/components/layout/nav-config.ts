@@ -125,7 +125,7 @@ export const navGroups: NavGroup[] = [
     color: "#c98500",
     icon: PeopleIcon,
     items: [
-      { href: "/dashboard/hr", label: "HR", icon: HrIcon, roles: ["OWNER", "ADMIN"], description: "Employees, roles and departments" },
+      { href: "/dashboard/hr", label: "HR", icon: HrIcon, roles: ["OWNER", "ADMIN"], description: "Employees, leave and sick days" },
       { href: "/dashboard/payroll", label: "Payroll", icon: PayrollIcon, roles: ["OWNER", "ADMIN"], description: "Pay runs and payslips" },
     ],
   },

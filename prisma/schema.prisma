@@ -63,6 +63,8 @@ model Company {
   transactions        Transaction[]
   employees           Employee[]
   payrollRuns         PayrollRun[]
+  leaveRequests       LeaveRequest[]
+  leaveSettings       LeaveSettings?
   projects            Project[]
   tickets             Ticket[]
   chatMessages        AiChatMessage[]
@@ -1143,6 +1145,7 @@ model Employee {
   branch   Branch? @relation("EmployeeBranch", fields: [branchId], references: [id], onDelete: SetNull)
 
   payrollItems PayrollItem[]
+  leave        LeaveRequest[]
   tasks        Task[]
   tickets      Ticket[]
 
@@ -1154,6 +1157,60 @@ enum PayrollRunStatus {
   DRAFT
   PROCESSED
   PAID
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  FAMILY
+  PARENTAL
+  UNPAID
+  OTHER
+}
+
+enum LeaveStatus {
+  REQUESTED
+  APPROVED
+  DECLINED
+}
+
+// Time off for one employee. Only approved leave counts against a balance;
+// the balances themselves are worked out (lib/leave.ts), never stored.
+model LeaveRequest {
+  id        String      @id @default(cuid())
+  type      LeaveType
+  status    LeaveStatus @default(REQUESTED)
+  // First and last day away, both included.
+  startDate DateTime
+  endDate   DateTime
+  // Working days it takes. Suggested from the dates, and can be changed for
+  // people who work shifts or half days.
+  days      Float
+  note      String?
+  createdAt DateTime    @default(now())
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, startDate])
+  @@index([employeeId])
+}
+
+// A company's leave days. No row means the legal minimum for a five day week.
+model LeaveSettings {
+  id          String @id @default(cuid())
+  // 5 (Monday to Friday) or 6 (Monday to Saturday).
+  daysPerWeek Int    @default(5)
+  annualDays  Float  @default(15)
+  // Per 36 months.
+  sickDays    Float  @default(30)
+  familyDays  Float  @default(3)
+
+  companyId  String  @unique
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }
 
 model PayrollRun {

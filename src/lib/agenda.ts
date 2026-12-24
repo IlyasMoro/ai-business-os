@@ -7,18 +7,20 @@ export type AgendaItem = {
   date: Date;
   title: string;
   subtitle?: string;
-  kind: "event" | "invoice" | "task" | "project" | "payroll" | "reminder" | "deal";
+  kind: "event" | "invoice" | "task" | "project" | "payroll" | "reminder" | "deal" | "leave";
+  /** Last day, for something that lasts more than one. */
+  until?: Date;
   href?: string;
   deletable?: boolean;
 };
 
 /** Every dated item across the business: calendar events, invoice due
  * dates, task due dates, project due dates, draft payroll periods, open CRM
- * reminders and the expected close dates of open deals.
+ * reminders, the expected close dates of open deals and approved leave.
  * Shared by the Calendar page (shows everything) and the dashboard
  * Overview page (filters to what's coming up soon). */
 export async function getAgendaItems(companyId: string): Promise<AgendaItem[]> {
-  const [events, invoices, tasks, projects, payrollRuns, reminders, deals] = await Promise.all([
+  const [events, invoices, tasks, projects, payrollRuns, reminders, deals, leave] = await Promise.all([
     db.calendarEvent.findMany({
       where: { companyId },
       orderBy: { startAt: "asc" },
@@ -48,6 +50,10 @@ export async function getAgendaItems(companyId: string): Promise<AgendaItem[]> {
     db.deal.findMany({
       where: { companyId, stage: { in: ["NEW", "QUALIFIED", "PROPOSAL", "NEGOTIATION"] }, expectedClose: { not: null } },
       include: { customer: { select: { name: true } } },
+    }),
+    db.leaveRequest.findMany({
+      where: { companyId, status: "APPROVED" },
+      include: { employee: { select: { name: true } } },
     }),
   ]);
 
@@ -105,6 +111,15 @@ export async function getAgendaItems(companyId: string): Promise<AgendaItem[]> {
       subtitle: `${d.customer.name} · ${formatCurrency(d.value, { cents: false })}`,
       kind: "deal" as const,
       href: `/dashboard/crm/deals/${d.id}`,
+    })),
+    // Only that someone is away. Why (sick, family) is between them and HR.
+    ...leave.map((l) => ({
+      id: l.id,
+      date: l.startDate,
+      until: l.endDate,
+      title: `${l.employee.name} is away`,
+      subtitle: l.endDate > l.startDate ? `Until ${formatDate(l.endDate)}` : undefined,
+      kind: "leave" as const,
     })),
   ];
 

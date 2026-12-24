@@ -13,6 +13,8 @@ import { ErrorBanner } from "@/components/ui/error-banner";
 import { deletePayrollRun, removePayrollItem, duplicatePayrollRun } from "@/lib/actions/payroll";
 import { toDateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import { Download, Lock } from "@/components/ui/icons";
+import { getLeaveRules } from "@/lib/leave-data";
+import { unpaidLeaveInPeriod } from "@/lib/leave";
 import { nextPeriod } from "@/lib/payroll-math";
 import { BackButton } from "@/components/ui-dark/back-button";
 
@@ -48,6 +50,20 @@ export default async function PayrollRunDetailPage({
     where: { companyId: session.companyId, status: "ACTIVE" },
     select: { id: true, name: true, salary: true },
     orderBy: { name: "asc" },
+  });
+
+  // Approved unpaid leave in this period, to take off the pay.
+  const period = { start: payrollRun.periodStart, end: payrollRun.periodEnd };
+  const [unpaid, rules] = await Promise.all([
+    db.leaveRequest.findMany({
+      where: { companyId: session.companyId, type: "UNPAID", status: "APPROVED", startDate: { lte: period.end }, endDate: { gte: period.start } },
+      select: { employeeId: true, startDate: true, endDate: true, days: true },
+    }),
+    getLeaveRules(session.companyId),
+  ]);
+  const staff = employees.map((e) => {
+    const own = unpaid.filter((u) => u.employeeId === e.id);
+    return { ...e, unpaid: own.length > 0 ? unpaidLeaveInPeriod(own, period, rules.daysPerWeek) : null };
   });
 
   const paid = payrollRun.status === "PAID";
@@ -139,7 +155,7 @@ export default async function PayrollRunDetailPage({
               </p>
             ) : (
               <>
-            <PayrollItemForm payrollRunId={payrollRun.id} periodEnd={toDateInputValue(payrollRun.periodEnd)} days={Math.round((payrollRun.periodEnd.getTime() - payrollRun.periodStart.getTime()) / 86_400_000) + 1} employees={employees} />
+            <PayrollItemForm payrollRunId={payrollRun.id} periodEnd={toDateInputValue(payrollRun.periodEnd)} days={Math.round((payrollRun.periodEnd.getTime() - payrollRun.periodStart.getTime()) / 86_400_000) + 1} employees={staff} />
                 <p className="mt-3 text-xs text-slate-400 light:text-slate-500">
                   Choosing Paid locks the run and adds the wages to Accounting, so don&apos;t type them in there as well.
                 </p>

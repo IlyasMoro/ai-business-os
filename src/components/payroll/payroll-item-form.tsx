@@ -24,7 +24,7 @@ export function PayrollItemForm({
   periodEnd: string;
   /** How many days the run covers: the estimate is for a full month. */
   days: number;
-  employees: { id: string; name: string; salary: number }[];
+  employees: { id: string; name: string; salary: number; unpaid: { days: number; share: number } | null }[];
 }) {
   const [form, setForm] = useState(EMPTY);
   const set = (change: Partial<typeof EMPTY>) => setForm((f) => ({ ...f, ...change }));
@@ -33,6 +33,10 @@ export function PayrollItemForm({
     if (!result?.errors && !result?.message) setForm(EMPTY);
     return result;
   }, undefined);
+
+  const employee = employees.find((p) => p.id === form.employeeId);
+  const unpaid = employee?.unpaid && employee.unpaid.days > 0 && employee.salary > 0 ? employee.unpaid : null;
+  const lost = unpaid ? Math.round(employee!.salary * unpaid.share * 100) / 100 : 0;
 
   const year = taxYearFor(periodEnd);
   const gross = Number(form.gross) || 0;
@@ -91,6 +95,16 @@ export function PayrollItemForm({
         {state?.message && <p className="col-span-full text-sm text-red-400 light:text-red-700">{state.message}</p>}
       </div>
 
+      {unpaid && employee && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] p-4 text-sm text-amber-200 light:text-amber-800">
+          <p className="tabular-nums">
+            {employee.name} has {unpaid.days} unpaid leave {unpaid.days === 1 ? "day" : "days"} in this period: {formatCurrency(lost)} off a salary of {formatCurrency(employee.salary)}.
+          </p>
+          <Button type="button" variant="secondary" onClick={() => set({ gross: (employee.salary - lost).toFixed(2) })}>
+            Pay {formatCurrency(employee.salary - lost)}
+          </Button>
+        </div>
+      )}
       {gross > 0 && !year && (
         <p className="mt-3 text-sm text-slate-400 light:text-slate-500">There are no tax tables for this period in AIBOS, so enter the deductions yourself.</p>
       )}

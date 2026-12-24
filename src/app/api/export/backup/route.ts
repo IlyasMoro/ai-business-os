@@ -68,6 +68,8 @@ export async function GET() {
     ediPartners,
     ediDocuments,
     companyRoles,
+    leaveRequests,
+    leaveSettings,
   ] = await Promise.all([
     db.company.findUnique({ where: { id: companyId } }),
     db.user.findMany({
@@ -171,6 +173,8 @@ export async function GET() {
     db.ediPartner.findMany({ where: { companyId } }),
     db.ediDocument.findMany({ where: { companyId }, orderBy: { createdAt: "asc" } }),
     db.companyRole.findMany({ where: { companyId } }),
+    db.leaveRequest.findMany({ where: { companyId }, orderBy: { startDate: "asc" } }),
+    db.leaveSettings.findUnique({ where: { companyId } }),
   ]);
 
   const backup = {
@@ -232,6 +236,8 @@ export async function GET() {
     ediPartners,
     ediDocuments,
     companyRoles,
+    leaveRequests,
+    leaveSettings,
   };
 
   const json = JSON.stringify(backup, null, 2);

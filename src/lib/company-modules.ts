@@ -29,7 +29,7 @@ export const SWITCHABLE_MODULES: SwitchableModule[] = [
   { key: "mrp", label: "Planning", description: "What to buy or make, and work orders", section: "Operations", store: "mrp" },
   { key: "accounting", label: "Accounting", description: "Income, expenses and the books", section: "Finance", store: "company" },
   { key: "controlling", label: "Controlling", description: "Cost centres, budgets and profitability", section: "Finance", store: "controlling" },
-  { key: "hr", label: "HR", description: "Employees, roles and departments", section: "People", store: "company" },
+  { key: "hr", label: "HR", description: "Employees, leave and sick days", section: "People", store: "company" },
   { key: "payroll", label: "Payroll", description: "Pay runs and payslips", section: "People", store: "company" },
   { key: "projects", label: "Projects", description: "Projects, tasks and progress", section: "Work Management", store: "company" },
   { key: "automation", label: "Automation", description: "Rules that run tasks for you", section: "Work Management", store: "company" },

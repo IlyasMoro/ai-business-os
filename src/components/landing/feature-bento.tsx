@@ -67,9 +67,9 @@ export const FEATURES: Feature[] = [
     name: "HR and Payroll",
     shot: { src: payroll, alt: "A payroll run with gross pay, deductions and net pay for each employee" },
     label: "People",
-    description: "Keep every employee's details and pay in one place. You enter the deductions, such as PAYE and UIF, and AIBOS works out the net pay.",
+    description: "Keep every employee's details and pay in one place. AIBOS works out PAYE, UIF and net pay, and keeps count of everyone's leave.",
     icon: Users,
-    points: ["One pay run for the whole team", "PAYE and UIF worked out for you to check", "A PDF payslip for every employee"],
+    points: ["Annual, sick and family leave, with the days left", "PAYE and UIF worked out for you to check", "A PDF payslip for every employee"],
   },
   {
     name: "Projects",
