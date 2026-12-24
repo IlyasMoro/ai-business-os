@@ -19,6 +19,11 @@ import { ActivityTimeline, type TimelineItem } from "@/components/dash-viz/activ
 import { VIZ } from "@/components/dash-viz/colors";
 import { SpotlightCard } from "@/components/dash-viz/spotlight-card";
 import { AnimatedCounter } from "@/components/dash-viz/animated-counter";
+import { lastSevenDays, SetupSteps, WeekReceived, type SetupStep } from "@/components/dashboard/greeting-side";
+import { dashboardHeadline } from "@/lib/dashboard-headline";
+import { markOverdueInvoices } from "@/lib/invoice-number";
+import { balanceDue } from "@/lib/invoice-rules";
+import { formatQty } from "@/lib/quantity";
 import { subMonths, startOfMonth, endOfMonth, format, formatDistanceToNow } from "date-fns";
 import { BarChart3, Users, ShoppingCart, Boxes, Receipt, LifeBuoy, FolderKanban, Wallet, TrendingDown, Megaphone, Truck, UserSquare2, CalendarClock, FileText, CheckSquare, Banknote, BellRing, Handshake } from "@/components/ui/icons";
 
@@ -130,7 +135,8 @@ async function DashboardWidgets({
 }) {
   const now = new Date();
   const todayStart = startOfToday(now);
-  const inBranch = await branchWhere();
+  // Invoices whose due date has passed count as overdue from here on.
+  const [inBranch] = await Promise.all([branchWhere(), markOverdueInvoices(companyId)]);
   const sixMonthsAgo = startOfMonth(subMonths(now, 5));
   const months = monthBuckets(6);
   const monthLabels = months.map((m) => format(m, "MMM yyyy"));
@@ -162,6 +168,9 @@ async function DashboardWidgets({
     agendaItems,
     todayOrderCount,
     pendingApprovalCount,
+    overdueInvoices,
+    oldestTicket,
+    productCount,
   ] = await Promise.all([
     db.customer.count({ where: { companyId } }),
     db.order.count({ where: { companyId, ...inBranch, status: { in: ["PENDING", "CONFIRMED"] } } }),
@@ -222,6 +231,17 @@ async function DashboardWidgets({
     getAgendaItems(companyId),
     db.order.count({ where: { companyId, ...inBranch, createdAt: { gte: todayStart } } }),
     db.aiAction.count({ where: { companyId, status: "PENDING" } }),
+    can("invoicing")
+      ? db.invoice.findMany({
+          where: { companyId, ...inBranch, status: "OVERDUE" },
+          orderBy: { dueDate: "asc" },
+          select: { dueDate: true, totalAmount: true, amountPaid: true, amountCredited: true, customer: { select: { name: true } } },
+        })
+      : null,
+    can("support")
+      ? db.ticket.findFirst({ where: { companyId, status: { in: ["OPEN", "IN_PROGRESS"] } }, orderBy: { createdAt: "asc" }, select: { subject: true } })
+      : null,
+    db.product.count({ where: { companyId } }),
   ]);
 
   const lowStockCount = new Set(products.map((r) => r.productId)).size;
@@ -388,18 +408,33 @@ async function DashboardWidgets({
 
   const todaySales = incomeTx.filter((t) => t.date >= todayStart).reduce((s, t) => s + t.amount, 0);
   const attention: AttentionItem[] = ([
-    can("invoicing") && { label: overdueCount === 1 ? "overdue invoice" : "overdue invoices", count: overdueCount, href: "/dashboard/invoicing", icon: Receipt, tone: "red" as const },
-    can("inventory") && { label: "low on stock", count: lowStockCount, href: "/dashboard/inventory", icon: Boxes, tone: "red" as const },
-    { label: pendingApprovalCount === 1 ? "AI action to approve" : "AI actions to approve", count: pendingApprovalCount, href: "/dashboard/assistant", icon: CopilotMark, tone: "amber" as const },
-    can("support") && { label: openTicketCount === 1 ? "open ticket" : "open tickets", count: openTicketCount, href: "/dashboard/support", icon: LifeBuoy, tone: "amber" as const },
+    can("invoicing") && { topic: "invoices", label: overdueCount === 1 ? "overdue invoice" : "overdue invoices", count: overdueCount, href: "/dashboard/invoicing", icon: Receipt, tone: "red" as const },
+    can("inventory") && { topic: "stock", label: "low on stock", count: lowStockCount, href: "/dashboard/inventory", icon: Boxes, tone: "red" as const },
+    { topic: "approvals", label: pendingApprovalCount === 1 ? "AI action to approve" : "AI actions to approve", count: pendingApprovalCount, href: "/dashboard/assistant", icon: CopilotMark, tone: "amber" as const },
+    can("support") && { topic: "tickets", label: openTicketCount === 1 ? "open ticket" : "open tickets", count: openTicketCount, href: "/dashboard/support", icon: LifeBuoy, tone: "amber" as const },
   ] as (AttentionItem | false)[]).filter((item): item is AttentionItem => Boolean(item));
+  // Until the basics are in, the card shows what to enter next.
+  const setup: SetupStep[] = [
+    ...(can("crm") ? [{ label: "Add a customer", href: "/dashboard/crm/new", done: customerCount > 0 }] : []),
+    ...(can("inventory") ? [{ label: "Add a product", href: "/dashboard/inventory/new", done: productCount > 0 }] : []),
+    ...(can("invoicing") ? [{ label: "Create an invoice", href: "/dashboard/invoicing/new", done: invoiceStatusGroups.length > 0 }] : []),
+  ];
+  const headline = dashboardHeadline({
+    overdue: overdueInvoices?.map((i) => ({ customer: i.customer.name, dueDate: i.dueDate, balance: balanceDue(i) })) ?? null,
+    lowStock: can("inventory") ? { products: lowStockCount, example: products[0] ? `${products[0].productName}: ${formatQty(products[0].quantity)} left at ${products[0].branchName}.` : "" } : null,
+    approvals: pendingApprovalCount,
+    tickets: can("support") ? { count: openTicketCount, oldest: oldestTicket?.subject ?? null } : null,
+    receivedToday: todaySales,
+    ordersToday: can("sales") ? todayOrderCount : null,
+    isNew: customerCount === 0 && productCount === 0 && can("crm"),
+  });
 
   return (
     <>
       <GreetingStrip
         firstName={firstName}
-        todaySales={todaySales}
-        todayOrders={can("sales") ? todayOrderCount : null}
+        headline={headline}
+        side={setup.some((step) => !step.done) ? <SetupSteps steps={setup} /> : <WeekReceived days={lastSevenDays(todayStart, incomeTx)} ordersToday={can("sales") ? todayOrderCount : null} />}
         attention={attention}
       />
 

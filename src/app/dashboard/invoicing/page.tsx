@@ -28,8 +28,9 @@ const statusColor: Record<(typeof statusOrder)[number], string> = {
   OVERDUE: VIZ.red,
 };
 
-function invoicingHref(page: number, q?: string) {
+function invoicingHref(page: number, q?: string, overdueOnly = false) {
   const params = new URLSearchParams();
+  if (overdueOnly) params.set("show", "overdue");
   if (q) params.set("q", q);
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
@@ -39,9 +40,11 @@ function invoicingHref(page: number, q?: string) {
 export default async function InvoicingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; q?: string }>;
+  searchParams: Promise<{ page?: string; q?: string; show?: string }>;
 }) {
-  const { page: pageParam, q } = await searchParams;
+  const { page: pageParam, q, show } = await searchParams;
+  // From the dashboard: only the late ones, oldest first.
+  const overdueOnly = show === "overdue";
   const page = parsePage(pageParam);
   const session = await verifySession();
   await markOverdueInvoices(session.companyId);
@@ -50,6 +53,7 @@ export default async function InvoicingPage({
   const where: Prisma.InvoiceWhereInput = {
     companyId: session.companyId,
     ...inBranch,
+    ...(overdueOnly ? { status: "OVERDUE" as const } : {}),
     ...(q
       ? {
           OR: [
@@ -64,7 +68,7 @@ export default async function InvoicingPage({
     db.invoice.findMany({
       where,
       include: { customer: { select: { name: true } } },
-      orderBy: { createdAt: "desc" },
+      orderBy: overdueOnly ? { dueDate: "asc" } : { createdAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
@@ -106,7 +110,7 @@ export default async function InvoicingPage({
         <div>
           <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Invoices</h1>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
-            {totalCount} invoice{totalCount === 1 ? "" : "s"}
+            {totalCount} {overdueOnly ? "overdue " : ""}invoice{totalCount === 1 ? "" : "s"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
@@ -191,12 +195,20 @@ export default async function InvoicingPage({
         </div>
       )}
 
-      <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 glass">
+      <div id="list" className="mt-6 scroll-mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 glass">
+        {overdueOnly && (
+          <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-3.5 light:border-slate-200">
+            <h2 className="text-sm font-semibold text-slate-50 light:text-slate-900">Overdue invoices, oldest first</h2>
+            <Link href="/dashboard/invoicing" scroll={false} className="text-sm font-medium text-cyan-300 hover:text-cyan-200 light:text-cyan-700 light:hover:text-cyan-800">
+              Show all
+            </Link>
+          </div>
+        )}
         {invoices.length === 0 ? (
           <EmptyState
             icon={Receipt}
-            title={q ? "No invoices match your search" : "No invoices yet"}
-            description={q ? "Try a different search term, or clear it to see everything." : "Create an invoice to bill a customer and track payment."}
+            title={q ? "No invoices match your search" : overdueOnly ? "Nothing is overdue" : "No invoices yet"}
+            description={q ? "Try a different search term, or clear it to see everything." : overdueOnly ? "Every invoice is paid or still inside its due date." : "Create an invoice to bill a customer and track payment."}
             action={q ? { href: "/dashboard/invoicing", label: "Clear search", variant: "secondary" } : { href: "/dashboard/invoicing/new", label: "New invoice" }}
           />
         ) : (
@@ -247,7 +259,7 @@ export default async function InvoicingPage({
             <div className="flex items-center gap-2">
               {page > 1 ? (
                 <Link
-                  href={invoicingHref(page - 1, q)}
+                  href={invoicingHref(page - 1, q, overdueOnly)}
                   className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-sm text-slate-300 light:text-slate-600 transition-colors hover:bg-white/5"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -261,7 +273,7 @@ export default async function InvoicingPage({
               )}
               {page < totalPages ? (
                 <Link
-                  href={invoicingHref(page + 1, q)}
+                  href={invoicingHref(page + 1, q, overdueOnly)}
                   className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-sm text-slate-300 light:text-slate-600 transition-colors hover:bg-white/5"
                 >
                   Next

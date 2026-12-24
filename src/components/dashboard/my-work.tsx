@@ -6,6 +6,9 @@ import { lowStockAt } from "@/lib/stock";
 import { branchWhere } from "@/lib/branches";
 import { formatDayMonth } from "@/lib/utils";
 import type { ModuleKey } from "@/lib/role-access";
+import { longDay, type Headline } from "@/lib/dashboard-headline";
+import { QuickActions } from "@/components/dashboard/greeting-side";
+import { GreetingStrip } from "@/components/dashboard/greeting-strip";
 import { KpiCard } from "@/components/dash-viz/kpi-card";
 import { VIZ } from "@/components/dash-viz/colors";
 
@@ -94,17 +97,25 @@ export async function MyWorkDashboard({
     })),
   ].sort((a, b) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity));
 
-  const hour = Number(now.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Africa/Johannesburg" }));
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const actions = [
+    ...(can("sales") ? [{ label: "New order", href: "/dashboard/sales/new", icon: ShoppingCart }] : []),
+    ...(can("quotes") ? [{ label: "New quote", href: "/dashboard/quotes/new", icon: FileText }] : []),
+    ...(can("support") ? [{ label: "New ticket", href: "/dashboard/support/new", icon: LifeBuoy }] : []),
+    ...(can("transfers") ? [{ label: "Move stock", href: "/dashboard/transfers/new", icon: ArrowRightLeft }] : []),
+  ];
+  // Their own next job leads; money never shows here.
+  const [next] = work;
+  const headline: Headline = next
+    ? {
+        title: `First up: ${next.title}`,
+        detail: `${next.detail}${next.due ? ` · ${next.due < startOfDay(now) ? "late since" : "due"} ${longDay(next.due)}` : ""}`,
+        href: next.href,
+      }
+    : { title: "Nothing is waiting on you", detail: "New follow ups, tasks and tickets given to you show here." };
 
   return (
     <>
-      <div className="mt-2">
-        <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">
-          {greeting}, {firstName}
-        </h1>
-        <p className="mt-1 text-sm text-slate-400 light:text-slate-500">Your work and your branch today.</p>
-      </div>
+      <GreetingStrip firstName={firstName} headline={headline} side={actions.length > 0 && <QuickActions actions={actions} />} />
 
       {tileCount > 0 && <div className={`mt-6 grid grid-cols-1 gap-4 ${tileGrid}`}>
         {ordersToday !== null && <KpiCard label="Orders today" value={ordersToday} icon={ShoppingCart} color={VIZ.blue} href="/dashboard/sales" hint="Taken at your branch" />}
