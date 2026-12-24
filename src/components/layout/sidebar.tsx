@@ -44,9 +44,10 @@ export function Sidebar({
         collapsed ? "w-[4.5rem]" : "w-[6.75rem]"
       )}
     >
-      <div className="flex h-16 shrink-0 items-center justify-center px-2">
-        <Link href="/dashboard" aria-label="AIBOS dashboard" className="flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-          <FlowLogo mark={collapsed} className="h-11" />
+      {/* Open, the logo starts on a whole pixel (2 + 3), so it stays crisp. */}
+      <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "pl-0.5")}>
+        <Link href="/dashboard" aria-label="AIBOS dashboard" className="flex items-center rounded-xl px-[3px] py-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/70">
+          <FlowLogo mark={collapsed} className={collapsed ? "h-11" : "h-[38px]"} />
         </Link>
       </div>
       <TileNav

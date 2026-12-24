@@ -95,11 +95,14 @@
 /* ── Nav bar: one floating white pill, links in plain sentence case ── */
 .navBar {
   display: flex;
+  /* A whole, even height keeps the logo inside it on whole pixels. */
+  box-sizing: border-box;
+  height: 58px;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   border-radius: 999px;
-  padding: 7px 7px 7px 8px;
+  padding: 0 7px 0 8px;
   background: #fff;
   box-shadow: 0 0 0 1px rgba(11, 15, 23, 0.06), 0 14px 34px -14px rgba(11, 15, 23, 0.4);
 }
@@ -1083,3 +1086,8 @@
 }
 
 
+@media (min-width: 640px) {
+  .navBar {
+    height: 60px;
+  }
+}
