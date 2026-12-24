@@ -119,7 +119,7 @@ export function UserMenu({
         onClick={show}
         aria-haspopup="dialog"
         aria-label={urgent ? `Menu, ${status.text}` : "Menu"}
-        className="relative flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:px-3 light:text-slate-600 light:hover:bg-slate-900/5 light:hover:text-slate-900"
+        className="relative flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:px-3 light:text-slate-600 light:hover:bg-slate-900/5 light:hover:text-slate-900"
       >
         <Menu aria-hidden className="h-5 w-5" />
         <span className="hidden lg:inline">Menu</span>

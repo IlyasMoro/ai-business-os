@@ -44,7 +44,7 @@ export function BranchSwitcher({
     return (
       <span
         title="Your access is limited to this branch"
-        className="hidden items-center gap-2 rounded-lg border border-white/[0.09] px-3 py-1.5 text-sm font-medium text-slate-200 sm:inline-flex light:border-slate-300 light:text-slate-700"
+        className="hidden items-center gap-2 rounded-full border border-white/[0.09] px-3.5 py-1.5 text-sm font-medium text-slate-200 sm:inline-flex light:border-slate-300 light:text-slate-700"
       >
         <Lock className="h-3.5 w-3.5 text-slate-400" />
         {current.name}
@@ -71,7 +71,7 @@ export function BranchSwitcher({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
-          "glass-chip font-display inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-white/[0.1] px-2.5 py-2 text-sm font-semibold sm:gap-2 sm:px-3 text-slate-100 hover:border-white/[0.16] light:border-slate-200 light:text-slate-800 light:hover:border-slate-300",
+          "glass-chip font-display inline-flex min-w-0 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 py-2 text-sm font-semibold sm:gap-2 sm:px-3.5 text-slate-100 hover:border-white/[0.16] light:border-slate-200 light:text-slate-800 light:hover:border-slate-300",
           pending && "opacity-60"
         )}
       >

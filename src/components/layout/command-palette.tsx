@@ -295,7 +295,7 @@ function SearchDialog({
       <button type="button" aria-label="Close search" className="search-backdrop absolute inset-0 bg-black/40 light:bg-slate-900/15" onClick={onClose} />
       <div
         style={anchor}
-        className="search-drop bg-(--pop) absolute overflow-hidden rounded-2xl border border-white/10 shadow-2xl light:border-slate-200"
+        className="search-drop bg-(--pop) absolute overflow-hidden rounded-[1.75rem] border border-white/10 shadow-2xl light:border-slate-200"
       >
         <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 light:border-slate-200">
           {searching ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-slate-400" /> : <Search className="h-4 w-4 shrink-0 text-slate-400" />}
@@ -432,12 +432,12 @@ export function SearchButton() {
       id={SEARCH_BUTTON_ID}
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
-      className="font-display flex h-10 w-10 items-center justify-center gap-2.5 rounded-xl border border-white/[0.09] bg-white/[0.04] text-sm font-medium text-slate-400 transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 md:w-full md:justify-start md:px-3.5 light:border-slate-300 light:bg-white/70 light:text-slate-600 light:hover:border-slate-400 light:hover:bg-white light:hover:text-slate-900"
+      className="font-display flex h-10 w-10 items-center justify-center gap-2.5 rounded-full border border-white/[0.09] bg-white/[0.04] text-sm font-medium text-slate-400 transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 md:w-full md:justify-start md:pl-4 md:pr-2.5 light:border-slate-300 light:bg-white/70 light:text-slate-600 light:hover:border-slate-400 light:hover:bg-white light:hover:text-slate-900"
       aria-label={`Search (${mac ? "Command" : "Ctrl"} K)`}
     >
       <Search className="h-[18px] w-[18px] shrink-0" />
       <span className="hidden min-w-0 flex-1 truncate text-left md:block">Search customers, invoices, products</span>
-      <kbd className="hidden shrink-0 rounded-md border border-white/10 px-1.5 py-px text-xs font-medium text-slate-400 lg:inline light:border-slate-300 light:text-slate-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+      <kbd className="hidden shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-400 lg:inline light:border-slate-300 light:text-slate-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>
     </button>
   );
 }

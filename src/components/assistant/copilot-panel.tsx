@@ -166,7 +166,7 @@ export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
       onClick={() => window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT))}
       aria-label={`Ask AIBOS (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
       title={`Ask AIBOS (${mac ? "⌘ J" : "Ctrl J"})`}
-      className="relative hidden h-10 items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
+      className="relative hidden h-10 items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3.5 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
     >
       <CopilotMark className="h-5 w-5" />
       <span className="hidden whitespace-nowrap md:inline">Ask AIBOS</span>
