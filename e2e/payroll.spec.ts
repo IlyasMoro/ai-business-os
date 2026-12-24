@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { randomSuffix } from "./fixtures";
+import { randomSuffix, waitForHydration } from "./fixtures";
 
 test("create a payroll run", async ({ page }) => {
   await page.goto("/dashboard/payroll/new");
@@ -23,8 +23,12 @@ test("download a payslip and copy a run's items into a new period", async ({ pag
   await page.getByRole("button", { name: "Create payroll run" }).click();
   await page.waitForURL(/\/dashboard\/payroll\/(?!new$)[^/]+$/, { timeout: 45000 });
 
+  await waitForHydration(page, 'select[name="employeeId"]');
   await page.selectOption('select[name="employeeId"]', { label: employeeName });
-  await page.fill('input[name="grossPay"]', "5000");
+  // The employee's salary is filled in, and PAYE and UIF come from it.
+  await expect(page.locator('input[name="grossPay"]')).toHaveValue("60000");
+  await page.getByRole("button", { name: "Use this amount" }).click();
+  await expect(page.locator('input[name="deductions"]')).not.toHaveValue("0");
   await page.getByRole("button", { name: "Add item" }).click();
   await expect(page.getByText(employeeName).first()).toBeVisible({ timeout: 45000 });
 

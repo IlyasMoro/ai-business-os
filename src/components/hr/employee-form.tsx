@@ -63,7 +63,7 @@ export function EmployeeForm({
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="salary">Salary</Label>
+          <Label htmlFor="salary">Salary a month (R)</Label>
           <Input
             id="salary"
             name="salary"

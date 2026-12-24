@@ -36,6 +36,9 @@ async function expense(page: Page, amount: string, costObject: string | null, ca
 
 async function applyPreset(page: Page, label: string) {
   await page.goto("/dashboard/controlling/settings");
+  // The mouse may still rest on the menu, whose open section covers the page.
+  await page.mouse.move(900, 400);
+  await expect(page.locator('aside [aria-expanded="true"]')).toHaveCount(0);
   await page.locator("form", { hasText: label }).getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("Saved.")).toBeVisible({ timeout: 45000 });
 }

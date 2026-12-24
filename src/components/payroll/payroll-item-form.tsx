@@ -1,67 +1,136 @@
 "use client";
 
-import { useActionState, useRef, useEffect } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { Button } from "@/components/ui-dark/button";
-import { Input, Select, FieldError } from "@/components/ui-dark/input";
+import { Input, Label, Select, FieldError } from "@/components/ui-dark/input";
 import { addPayrollItem } from "@/lib/actions/payroll";
 import type { PayrollItemFormState } from "@/lib/validation/payroll";
+import { estimateDeductions, taxYearFor, type AgeGroup } from "@/lib/payroll-tax";
+import { formatCurrency } from "@/lib/utils";
 
+const EMPTY = { employeeId: "", gross: "", deductions: "0", age: "under65" as AgeGroup, medical: "0", other: "0" };
+
+/** Adds one person to a pay run. Picking the employee fills in their monthly
+ * salary; PAYE and UIF are worked out under the form and only used when
+ * asked, so nobody's deductions change without a person deciding. */
 export function PayrollItemForm({
   payrollRunId,
+  periodEnd,
+  days,
   employees,
 }: {
   payrollRunId: string;
+  /** The run's last day, "2026-12-31": decides the tax year. */
+  periodEnd: string;
+  /** How many days the run covers: the estimate is for a full month. */
+  days: number;
   employees: { id: string; name: string; salary: number }[];
 }) {
-  const action = addPayrollItem.bind(null, payrollRunId) as (
-    state: PayrollItemFormState,
-    formData: FormData
-  ) => Promise<PayrollItemFormState>;
-  const [state, formAction, pending] = useActionState(action, undefined);
-  const formRef = useRef<HTMLFormElement>(null);
+  const [form, setForm] = useState(EMPTY);
+  const set = (change: Partial<typeof EMPTY>) => setForm((f) => ({ ...f, ...change }));
+  const [state, formAction, pending] = useActionState(async (previous: PayrollItemFormState, data: FormData): Promise<PayrollItemFormState> => {
+    const result = await addPayrollItem(payrollRunId, previous, data);
+    if (!result?.errors && !result?.message) setForm(EMPTY);
+    return result;
+  }, undefined);
 
-  useEffect(() => {
-    if (!state?.errors && !state?.message && !pending) {
-      formRef.current?.reset();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  const year = taxYearFor(periodEnd);
+  const gross = Number(form.gross) || 0;
+  const estimate = year && gross > 0 ? estimateDeductions(year, gross, form.age, Number(form.medical) || 0) : null;
+  const total = estimate ? Math.round((estimate.paye + estimate.uif + (Number(form.other) || 0)) * 100) / 100 : 0;
 
   return (
-    <form ref={formRef} action={formAction} className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-      <div className="col-span-2">
-        <Select aria-label="Employee" name="employeeId" defaultValue="" required>
-          <option value="" disabled>
-            Select an employee
-          </option>
-          {employees.map((employee) => (
-            <option key={employee.id} value={employee.id}>
-              {employee.name}
+    <form
+      action={formAction}
+      onSubmit={(e) => {
+        // Sent by hand: React would empty the boxes after sending, also when
+        // something was wrong and has to be corrected.
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className="mt-4"
+    >
+      <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-5">
+        <div className="col-span-2">
+          <Label htmlFor="item-employee">Employee</Label>
+          <Select
+            id="item-employee"
+            name="employeeId"
+            value={form.employeeId}
+            onChange={(e) => {
+              const salary = employees.find((p) => p.id === e.target.value)?.salary ?? 0;
+              set({ employeeId: e.target.value, ...(salary > 0 ? { gross: String(salary) } : {}) });
+            }}
+            required
+          >
+            <option value="" disabled>
+              Select an employee
             </option>
-          ))}
-        </Select>
-        <FieldError messages={state?.errors?.employeeId} />
+            {employees.map((employee) => (
+              <option key={employee.id} value={employee.id}>
+                {employee.name}
+              </option>
+            ))}
+          </Select>
+          <FieldError messages={state?.errors?.employeeId} />
+        </div>
+        <div>
+          <Label htmlFor="item-gross">Gross pay (R)</Label>
+          <Input id="item-gross" name="grossPay" type="number" min="0" step="0.01" value={form.gross} onChange={(e) => set({ gross: e.target.value })} required />
+          <FieldError messages={state?.errors?.grossPay} />
+        </div>
+        <div>
+          <Label htmlFor="item-deductions">Deductions (R)</Label>
+          <Input id="item-deductions" name="deductions" type="number" min="0" step="0.01" value={form.deductions} onChange={(e) => set({ deductions: e.target.value })} required />
+          <FieldError messages={state?.errors?.deductions} />
+        </div>
+        <Button type="submit" variant="secondary" disabled={pending}>
+          {pending ? "Adding..." : "Add item"}
+        </Button>
+        {state?.message && <p className="col-span-full text-sm text-red-400 light:text-red-700">{state.message}</p>}
       </div>
-      <div>
-        <Input aria-label="Gross pay (R)" name="grossPay" type="number" min="0" step="0.01" placeholder="Gross pay" required />
-        <FieldError messages={state?.errors?.grossPay} />
-      </div>
-      <div>
-        <Input aria-label="Deductions (R)"
-          name="deductions"
-          type="number"
-          min="0"
-          step="0.01"
-          placeholder="Deductions"
-          defaultValue={0}
-          required
-        />
-        <FieldError messages={state?.errors?.deductions} />
-      </div>
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "Adding..." : "Add item"}
-      </Button>
-      {state?.message && <p className="col-span-full text-sm text-red-400 light:text-red-700">{state.message}</p>}
+
+      {gross > 0 && !year && (
+        <p className="mt-3 text-sm text-slate-400 light:text-slate-500">There are no tax tables for this period in AIBOS, so enter the deductions yourself.</p>
+      )}
+      {estimate && year && (
+        <div className="mt-3 rounded-xl border border-white/[0.09] bg-white/[0.03] p-4 light:border-slate-200 light:bg-slate-50">
+          <p className="text-sm font-semibold text-slate-100 light:text-slate-800">PAYE and UIF estimate, tax year {year.label}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div>
+              <Label htmlFor="tax-age">Age</Label>
+              <Select id="tax-age" value={form.age} onChange={(e) => set({ age: e.target.value as AgeGroup })}>
+                <option value="under65">Under 65</option>
+                <option value="65to74">65 to 74</option>
+                <option value="75plus">75 or older</option>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="tax-medical">People on medical aid</Label>
+              <Input id="tax-medical" type="number" min="0" max="20" step="1" value={form.medical} onChange={(e) => set({ medical: e.target.value })} />
+            </div>
+            <div>
+              <Label htmlFor="tax-other">Other deductions (R)</Label>
+              <Input id="tax-other" type="number" min="0" step="0.01" value={form.other} onChange={(e) => set({ other: e.target.value })} />
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm tabular-nums text-slate-300 light:text-slate-600">
+              PAYE {formatCurrency(estimate.paye)} + UIF {formatCurrency(estimate.uif)}
+              {Number(form.other) > 0 && ` + other ${formatCurrency(Number(form.other))}`} ={" "}
+              <b className="text-slate-50 light:text-slate-900">{formatCurrency(total)}</b>
+              <span className="text-slate-400 light:text-slate-500">, net pay {formatCurrency(gross - total)}</span>
+            </p>
+            <Button type="button" variant="secondary" onClick={() => set({ deductions: String(total) })}>
+              Use this amount
+            </Button>
+          </div>
+          <p className="mt-3 text-xs text-slate-400 light:text-slate-500">
+            {days < 27 ? `This run covers ${days} days, but the estimate is for a full month's pay.` : "For a normal full month."} Bonuses, travel allowance and pension contributions change the tax, so check those with your accountant.
+          </p>
+        </div>
+      )}
     </form>
   );
 }

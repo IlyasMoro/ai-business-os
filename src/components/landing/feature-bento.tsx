@@ -69,7 +69,7 @@ export const FEATURES: Feature[] = [
     label: "People",
     description: "Keep every employee's details and pay in one place. You enter the deductions, such as PAYE and UIF, and AIBOS works out the net pay.",
     icon: Users,
-    points: ["One pay run for the whole team", "A PDF payslip for every employee", "Only owners, admins and chosen managers see pay"],
+    points: ["One pay run for the whole team", "PAYE and UIF worked out for you to check", "A PDF payslip for every employee"],
   },
   {
     name: "Projects",

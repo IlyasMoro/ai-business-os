@@ -76,6 +76,11 @@ export async function waitForHydration(page: Page, selector: string): Promise<vo
 /** Opens a section of the menu, so its pages show beside it. */
 export async function openSection(page: Page, key: string): Promise<void> {
   const tile = page.locator(`aside [data-tile="${key}"]`);
-  await tile.hover();
-  await expect(tile).toHaveAttribute("aria-expanded", "true");
+  // On a slow machine the mouse can arrive before React listens, and a
+  // mouse that is already there sends nothing new: leave and come again.
+  await expect(async () => {
+    await page.mouse.move(900, 400);
+    await tile.hover();
+    await expect(tile).toHaveAttribute("aria-expanded", "true", { timeout: 2000 });
+  }).toPass({ timeout: 40000 });
 }

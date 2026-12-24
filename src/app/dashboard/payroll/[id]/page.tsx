@@ -13,6 +13,7 @@ import { ErrorBanner } from "@/components/ui/error-banner";
 import { deletePayrollRun, removePayrollItem, duplicatePayrollRun } from "@/lib/actions/payroll";
 import { toDateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import { Download } from "@/components/ui/icons";
+import { nextPeriod } from "@/lib/payroll-math";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Payroll run" };
@@ -49,9 +50,7 @@ export default async function PayrollRunDetailPage({
     orderBy: { name: "asc" },
   });
 
-  const periodDurationMs = payrollRun.periodEnd.getTime() - payrollRun.periodStart.getTime();
-  const nextPeriodStart = new Date(payrollRun.periodEnd.getTime() + 24 * 60 * 60 * 1000);
-  const nextPeriodEnd = new Date(nextPeriodStart.getTime() + periodDurationMs);
+  const { start: nextPeriodStart, end: nextPeriodEnd } = nextPeriod(payrollRun.periodStart, payrollRun.periodEnd);
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
@@ -110,7 +109,7 @@ export default async function PayrollRunDetailPage({
                 ))}
               </ul>
             )}
-            <PayrollItemForm payrollRunId={payrollRun.id} employees={employees} />
+            <PayrollItemForm payrollRunId={payrollRun.id} periodEnd={toDateInputValue(payrollRun.periodEnd)} days={Math.round((payrollRun.periodEnd.getTime() - payrollRun.periodStart.getTime()) / 86_400_000) + 1} employees={employees} />
             <p className="mt-4 text-right text-sm font-semibold tabular-nums text-amber-400 light:text-amber-800">
               Total: {formatCurrency(payrollRun.totalAmount)}
             </p>

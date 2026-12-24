@@ -1,5 +1,6 @@
 import { formatCurrencyPlain, formatDate } from "@/lib/utils";
 import "server-only";
+import { drawable, wrapText } from "@/lib/pdf-text";
 import { PDFDocument, StandardFonts, rgb, type RGB } from "pdf-lib";
 
 // Same palette as the on-screen charts (src/components/dash-viz/colors.ts),
@@ -63,7 +64,7 @@ export async function generateBusinessReportPdf(data: BusinessReportData): Promi
   let y = 792;
 
   function text(content: string, x: number, size: number, useFont = font, color = COLOR.black) {
-    page.drawText(content, { x, y, size, font: useFont, color });
+    page.drawText(drawable(useFont, content), { x, y, size, font: useFont, color });
   }
 
   // ---- Header ----
@@ -76,8 +77,9 @@ export async function generateBusinessReportPdf(data: BusinessReportData): Promi
     y -= height + 14;
   }
 
-  text(data.companyName, margin, 20, bold);
-  text("Business Report", 400, 20, bold);
+  text("Business Report", 545 - bold.widthOfTextAtSize("Business Report", 20), 20, bold);
+  const nameSize = bold.widthOfTextAtSize(drawable(bold, data.companyName), 20) > 320 ? 13 : 20;
+  text(wrapText(bold, data.companyName, nameSize, 320)[0], margin, nameSize, bold);
   y -= 22;
   text(`Generated ${formatDate(data.generatedAt)} (trailing 6 months)`, margin, 10, font, COLOR.gray);
   y -= 30;

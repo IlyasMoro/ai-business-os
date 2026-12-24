@@ -1,5 +1,6 @@
 import { formatCurrencyPlain, formatDate } from "@/lib/utils";
 import "server-only";
+import { drawable, wrapText } from "@/lib/pdf-text";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 type PayslipData = {
@@ -27,7 +28,11 @@ export async function generatePayslipPdf(data: PayslipData): Promise<Uint8Array>
   const gray = rgb(0.45, 0.45, 0.45);
 
   function text(content: string, x: number, size: number, useFont = font, color = black) {
-    page.drawText(content, { x, y, size, font: useFont, color });
+    page.drawText(drawable(useFont, content), { x, y, size, font: useFont, color });
+  }
+  /** Ends at the right margin, however long the amount is. */
+  function textRight(content: string, size: number, useFont = font) {
+    text(content, 545 - useFont.widthOfTextAtSize(drawable(useFont, content), size), size, useFont);
   }
 
   if (data.logoData && data.logoMimeType) {
@@ -39,8 +44,12 @@ export async function generatePayslipPdf(data: PayslipData): Promise<Uint8Array>
     y -= height + 12;
   }
 
-  text(data.companyName, margin, 18, bold);
-  text("Payslip", 480, 18, bold);
+  textRight("Payslip", 18, bold);
+  const nameSize = bold.widthOfTextAtSize(drawable(bold, data.companyName), 18) > 400 ? 13 : 18;
+  wrapText(bold, data.companyName, nameSize, 400).slice(0, 2).forEach((line, i) => {
+    if (i > 0) y -= nameSize + 3;
+    text(line, margin, nameSize, bold);
+  });
   y -= 26;
   text(
     `Pay period: ${formatDate(data.periodStart)} to ${formatDate(data.periodEnd)}`,
@@ -61,15 +70,15 @@ export async function generatePayslipPdf(data: PayslipData): Promise<Uint8Array>
   y -= 30;
 
   text("Gross pay", margin, 10, font, gray);
-  text(`${formatCurrencyPlain(data.grossPay)}`, 480, 10);
+  textRight(`${formatCurrencyPlain(data.grossPay)}`, 10);
   y -= 18;
   text("Deductions", margin, 10, font, gray);
-  text(`-${formatCurrencyPlain(data.deductions)}`, 480, 10);
+  textRight(`-${formatCurrencyPlain(data.deductions)}`, 10);
   y -= 10;
   page.drawLine({ start: { x: margin, y }, end: { x: 545, y }, thickness: 0.5, color: gray });
   y -= 20;
   text("Net pay", margin, 12, bold);
-  text(`${formatCurrencyPlain(data.netPay)}`, 480, 12, bold);
+  textRight(`${formatCurrencyPlain(data.netPay)}`, 12, bold);
 
   return doc.save();
 }
