@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
-import { createCustomer, randomSuffix, selectAndSave } from "./fixtures";
+import { createCustomer, openSection, randomSuffix, selectAndSave } from "./fixtures";
 
 // Every test here shares one company and changes its planning settings,
 // so they have to run one after another.
@@ -94,7 +94,7 @@ test("bills of materials, with loops blocked", async ({ page }) => {
   await expect(page.getByText("Saved.")).toBeVisible({ timeout: 45000 });
 
   await page.goto(urls.bike);
-  await expect(page.getByText("Component cost per unit: $10.00")).toBeVisible();
+  await expect(page.getByText("Component cost per unit: R 10.00")).toBeVisible();
   await shot(page, "mrp-02-bike-bom");
 });
 
@@ -179,11 +179,13 @@ test("buy suggestions become purchase orders; make suggestions become work order
 test("services only template hides planning", async ({ page }) => {
   await applyPreset(page, "Services only");
   await page.goto("/dashboard");
-  await expect(page.locator('aside nav a[href="/dashboard/mrp"]')).toHaveCount(0);
+  await openSection(page, "Operations");
+  await expect(page.locator('a[href="/dashboard/mrp"]')).toHaveCount(0);
   await page.goto(urls.bike);
   await expect(page.getByText("Bill of materials")).toHaveCount(0);
 
   await applyPreset(page, "Make to stock");
   await page.goto("/dashboard");
-  await expect(page.locator('aside nav a[href="/dashboard/mrp"]').first()).toBeAttached();
+  await openSection(page, "Operations");
+  await expect(page.locator('a[href="/dashboard/mrp"]').first()).toBeVisible();
 });

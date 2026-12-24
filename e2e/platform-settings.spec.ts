@@ -23,18 +23,20 @@ test.describe("platform settings access control", () => {
     const { companyName } = await registerCompany(page);
     createdCompanies.push(companyName);
 
-    await expect(page.locator('aside nav a[href="/dashboard/platform-settings"]')).toHaveCount(0);
+    // The menu is there, without the Platform section.
+    await expect(page.locator('aside [data-tile="Operations"]')).toBeVisible();
+    await expect(page.locator("aside [data-tile]", { hasText: "Platform" })).toHaveCount(0);
 
     await page.goto("/dashboard/platform-settings");
-    await expect(page.getByText("Page not found")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
   });
 
   test("platform admin can see and save platform settings", async ({ page }) => {
     const { companyName } = await registerCompany(page, { email: adminEmail });
     createdCompanies.push(companyName);
 
-    // Attached, not visible: it sits in the Administration group, collapsed by default.
-    await expect(page.locator('aside nav a[href="/dashboard/platform-settings"]')).toBeAttached();
+    await page.locator("aside [data-tile]", { hasText: "Platform" }).hover();
+    await expect(page.locator('a[href="/dashboard/platform-settings"]')).toBeVisible();
 
     await page.goto("/dashboard/platform-settings");
     await page.fill("#resendApiKey", "re_e2e_fake_key_" + randomSuffix());

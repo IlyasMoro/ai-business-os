@@ -26,5 +26,5 @@ test("create a transaction linked to a project and see it in the list", async ({
   await page.getByRole("link", { name: projectName }).click();
   await page.waitForURL(/\/dashboard\/projects\/[^/]+$/, { timeout: 45000 });
   await expect(page.getByText("Profitability")).toBeVisible({ timeout: 45000 });
-  await expect(page.getByText("$1500.00").first()).toBeVisible();
+  await expect(page.getByText("R 1,500.00").first()).toBeVisible();
 });

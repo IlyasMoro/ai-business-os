@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
-import { randomSuffix, waitForHydration } from "./fixtures";
+import { openSection, randomSuffix, waitForHydration } from "./fixtures";
 
 test.describe.configure({ mode: "serial", timeout: 240_000 });
 
@@ -51,7 +51,7 @@ test("cost centers and a monthly budget", async ({ page }) => {
   await page.fill('input[name="fillAll"]', "1000");
   await page.getByRole("button", { name: "Save budget" }).click();
   await expect(page.getByText("Saved.")).toBeVisible({ timeout: 45000 });
-  await expect(page.getByText(/plan \$12,000\.00/)).toBeVisible();
+  await expect(page.getByText(/plan R\s12,000\.00/)).toBeVisible();
 });
 
 test("availability control warns by default", async ({ page }) => {
@@ -60,14 +60,14 @@ test("availability control warns by default", async ({ page }) => {
 
   await expense(page, "500", `${cc.sales} Sales`);
   await page.waitForURL(/warning=budget/, { timeout: 45000 });
-  await expect(page.getByText(`Saved, but this expense puts cost center ${cc.sales} $100.00 over its budget.`)).toBeVisible();
+  await expect(page.getByText(`Saved, but this expense puts cost center ${cc.sales} R 100.00 over its budget.`)).toBeVisible();
   await shot(page, "co-01-warning");
 
   // Over budget for this month, though well within the yearly plan.
   const month = today.slice(0, 7);
   await page.goto(`/dashboard/controlling?fy=${today.slice(0, 4)}&m=${month}`);
   await expect(page.getByRole("row", { name: new RegExp(`${cc.sales} Sales`) }).getByText("Over budget")).toBeVisible();
-  await expect(page.getByText("by $100.00")).toBeVisible();
+  await expect(page.getByText("by R 100.00")).toBeVisible();
   await shot(page, "co-02-overview");
 });
 
@@ -75,7 +75,7 @@ test("strict budgets block overspending and require a cost object", async ({ pag
   await applyPreset(page, "Strict budgets");
 
   await expense(page, "50", `${cc.sales} Sales`);
-  await expect(page.getByText(/Blocked by budget control: this would put cost center .* \$150\.00 over budget/)).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText(/Blocked by budget control: this would put cost center .* R\s150\.00 over budget/)).toBeVisible({ timeout: 45000 });
   await shot(page, "co-03-blocked");
 
   await expense(page, "50", null);
@@ -90,17 +90,17 @@ test("internal order: budget control, then settlement to a cost center", async (
   await page.getByRole("button", { name: "Create internal order" }).click();
   await page.waitForURL(/\/orders\/[^/?]+$/, { timeout: 45000 });
   const orderUrl = page.url();
-  const orderNumber = (await page.locator("h1 .font-mono").textContent())!.trim();
+  const orderNumber = (await page.locator("h1 .tabular-nums").textContent())!.trim();
   expect(orderNumber).toMatch(/^IO\d{4}$/);
 
   await expense(page, "1500", `${orderNumber} Trade fair`, "Booth rental");
   await page.waitForURL(/\/dashboard\/accounting\/(?!new)[^/?]+$/, { timeout: 45000 });
   await expense(page, "600", `${orderNumber} Trade fair`, "Catering");
-  await expect(page.getByText(/Blocked by budget control: this would put internal order .* \$100\.00 over budget \(\$500\.00 still available\)/)).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText(/Blocked by budget control: this would put internal order .* R\s100\.00 over budget \(R\s500\.00 still available\)/)).toBeVisible({ timeout: 45000 });
 
   await page.goto(orderUrl);
-  await expect(page.getByText("$500.00")).toBeVisible();
-  await page.getByRole("button", { name: "Settle $1,500.00" }).click();
+  await expect(page.getByText("R 500.00")).toBeVisible();
+  await page.getByRole("button", { name: "Settle R 1,500.00" }).click();
   await expect(page.getByText("Saved.")).toBeVisible({ timeout: 45000 });
   await expect(page.getByText("Settled").first()).toBeVisible();
   await shot(page, "co-04-order-settled");
@@ -124,13 +124,13 @@ test("allocation moves IT cost to the departments, and can be reversed", async (
   await expect(page.getByText("Saved.")).toBeVisible({ timeout: 45000 });
 
   await page.getByRole("button", { name: "Run allocation" }).click();
-  await expect(page.getByText("$300.00 allocated")).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText("R 300.00 allocated")).toBeVisible({ timeout: 45000 });
   await shot(page, "co-05-allocation");
 
   await page.goto(urls.it);
-  await expect(page.getByText(/actual \$0\.00/)).toBeVisible();
+  await expect(page.getByText(/actual R\s0\.00/)).toBeVisible();
   await page.goto(urls.sales);
-  await expect(page.getByText("$120.00").first()).toBeVisible();
+  await expect(page.getByText("R 120.00").first()).toBeVisible();
 
   // Running the same month twice is refused.
   await page.goto("/dashboard/controlling/allocations");
@@ -138,9 +138,9 @@ test("allocation moves IT cost to the departments, and can be reversed", async (
   await expect(page.getByText("already run for that month")).toBeVisible({ timeout: 45000 });
 
   await page.getByRole("button", { name: "Reverse" }).click();
-  await expect(page.getByText("$300.00 allocated")).toHaveCount(0, { timeout: 45000 });
+  await expect(page.getByText("R 300.00 allocated")).toHaveCount(0, { timeout: 45000 });
   await page.goto(urls.it);
-  await expect(page.getByText(/actual \$300\.00/)).toBeVisible();
+  await expect(page.getByText(/actual R\s300\.00/)).toBeVisible();
 });
 
 test("profitability and turning Controlling off", async ({ page }) => {
@@ -153,11 +153,13 @@ test("profitability and turning Controlling off", async ({ page }) => {
 
   await applyPreset(page, "Turn off");
   await page.goto("/dashboard");
-  await expect(page.locator('aside nav a[href="/dashboard/controlling"]')).toHaveCount(0);
+  await openSection(page, "Finance");
+  await expect(page.locator('a[href="/dashboard/controlling"]')).toHaveCount(0);
   await page.goto("/dashboard/accounting/new");
   await expect(page.locator('select[name="costObject"]')).toHaveCount(0);
 
   await applyPreset(page, "Flexible");
   await page.goto("/dashboard");
-  await expect(page.locator('aside nav a[href="/dashboard/controlling"]').first()).toBeAttached();
+  await openSection(page, "Finance");
+  await expect(page.locator('a[href="/dashboard/controlling"]').first()).toBeVisible();
 });

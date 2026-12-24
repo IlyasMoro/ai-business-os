@@ -198,7 +198,8 @@ test("a transfer moves stock and its lots from one branch to another", async ({ 
   await expect(page.getByRole("row", { name: new RegExp(branchName) }).getByRole("cell").nth(1)).toHaveText("4");
   await expect(page.getByText("Stock quantity").locator("xpath=following-sibling::p[1]")).toHaveText("10");
   // The lot kept its number: OPENING now sits at both branches.
-  const lotRows = page.locator("li", { hasText: "OPENING" });
+  // Matched by case, or the "Opening stock" line of the history counts too.
+  const lotRows = page.locator("li", { hasText: /OPENING/ });
   await expect(lotRows.filter({ hasText: branchName })).toContainText("4");
   await expect(lotRows.filter({ hasText: "Main branch" })).toContainText("6");
 
@@ -259,7 +260,7 @@ test("money is booked per branch and Reports compares branch profit", async ({ p
   await expect(page.getByText(expenseCategory).first()).toBeVisible();
   await page.goto("/dashboard/reports");
   await expect(page.getByText(`over the last 6 months at ${branchName}`)).toBeVisible();
-  await expect(page.getByText("Net (6 months)").locator("xpath=following-sibling::p[1]")).toContainText("$300");
+  await expect(page.getByText("Net (6 months)").locator("xpath=following-sibling::p[1]")).toContainText("R 300");
   const pdf = await page.request.get("/api/reports/pdf");
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");

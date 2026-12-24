@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 export function randomSuffix(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -27,8 +27,10 @@ export async function registerCompany(
 export async function loginAs(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/login");
   await page.fill('input[name="email"]', email);
+  // Two steps: the email, then the password.
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.fill('input[name="password"]', password);
-  await page.locator('form:has(input[name="email"]) button[type="submit"]').click();
+  await page.locator('form:has(input[name="password"]) button[type="submit"]').click();
   await page.waitForURL("**/dashboard**", { timeout: 30000 });
 }
 
@@ -69,4 +71,11 @@ export async function waitForHydration(page: Page, selector: string): Promise<vo
     selector,
     { timeout: 45000 }
   );
+}
+
+/** Opens a section of the menu, so its pages show beside it. */
+export async function openSection(page: Page, key: string): Promise<void> {
+  const tile = page.locator(`aside [data-tile="${key}"]`);
+  await tile.hover();
+  await expect(tile).toHaveAttribute("aria-expanded", "true");
 }

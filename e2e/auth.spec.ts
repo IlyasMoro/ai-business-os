@@ -16,7 +16,9 @@ test.describe("auth", () => {
   test("register creates an account and reaches the dashboard", async ({ page }) => {
     const { companyName } = await registerCompany(page);
     createdCompanies.push(companyName);
-    await expect(page.getByText(companyName, { exact: true })).toBeVisible();
+    // The company stands under the name in the account menu.
+    await page.getByRole("button", { name: /^Menu/ }).click();
+    await expect(page.getByText(`Owner · ${companyName}`)).toBeVisible();
   });
 
   test("login works with a case-insensitive email", async ({ page }) => {

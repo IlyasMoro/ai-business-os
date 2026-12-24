@@ -83,7 +83,7 @@ test("an inbound 850 becomes a sales order with a 997 back", async ({ page }) =>
   await importText(page, inbound850(`PO${s}`, [{ sku, quantity: 4, unitPrice: 18.5 }]));
   await expect(page.getByText("Processed").first()).toBeVisible();
   await expect(page.getByText("997 acknowledgment sent back")).toBeVisible();
-  await expect(page.getByText("$74.00")).toBeVisible();
+  await expect(page.getByText("R 74.00")).toBeVisible();
   await shot(page, "edi-03-inbound-850-processed");
 
   await page.getByRole("link", { name: "997 acknowledgment sent back" }).click();
@@ -92,9 +92,9 @@ test("an inbound 850 becomes a sales order with a 997 back", async ({ page }) =>
 
   // The order carries the customer's PO number and their agreed price.
   await page.goBack();
-  await page.getByRole("link", { name: "open order" }).click();
+  await page.getByRole("link", { name: /^SO\d+$/ }).click();
   await expect(page.getByText(`Customer PO PO${s}`)).toBeVisible();
-  await expect(page.getByText("4 × $18.50")).toBeVisible();
+  await expect(page.getByText("4 × R 18.50")).toBeVisible();
 });
 
 test("bad files are rejected with the reason, and never imported twice", async ({ page }) => {
@@ -115,7 +115,7 @@ test("bad files are rejected with the reason, and never imported twice", async (
 test("outbound 856, 810 and 850 are generated from real records", async ({ page }) => {
   // Fulfil the EDI order, then send the ship notice.
   await page.goto("/dashboard/sales");
-  await page.getByRole("link", { name: customerName }).first().click();
+  await page.getByRole("row", { name: new RegExp(customerName) }).first().getByRole("link").first().click();
   await page.waitForURL(/\/dashboard\/sales\/[^/]+$/);
   await setStatus(page, "CONFIRMED");
   await setStatus(page, "FULFILLED");

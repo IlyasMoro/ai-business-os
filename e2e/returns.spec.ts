@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
-import { createCustomer, randomSuffix, selectAndSave } from "./fixtures";
+import { createCustomer, openSection, randomSuffix, selectAndSave } from "./fixtures";
 
 // Every test here shares one company and changes its return policy, so
 // they have to run one after another.
@@ -112,13 +112,13 @@ test("full RMA lifecycle: request, approve, receive, refund", async ({ page }) =
   await page.fill('input[name="quantity"]', "2");
   await page.selectOption('select[name="condition"]', "RESELLABLE");
   await page.getByRole("button", { name: "Add item" }).click();
-  await expect(page.getByText("2 × $20.00")).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText("2 × R 20.00")).toBeVisible({ timeout: 45000 });
 
   await itemSelect.selectOption({ index: 1 });
   await page.fill('input[name="quantity"]', "1");
   await page.selectOption('select[name="condition"]', "DAMAGED");
   await page.getByRole("button", { name: "Add item" }).click();
-  await expect(page.getByText("1 × $20.00")).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText("1 × R 20.00")).toBeVisible({ timeout: 45000 });
 
   // Only 2 of the 5 sold units are left to return.
   await itemSelect.selectOption({ index: 1 });
@@ -127,9 +127,9 @@ test("full RMA lifecycle: request, approve, receive, refund", async ({ page }) =
   await expect(page.getByText("more than can still be returned")).toBeVisible({ timeout: 45000 });
 
   // 3 × $20 = $60, less the 15% fee = $51.
-  await expect(page.getByText("Subtotal: $60.00")).toBeVisible();
-  await expect(page.getByText("Restocking fee (15%): $9.00")).toBeVisible();
-  await expect(page.getByText("Refund: $51.00")).toBeVisible();
+  await expect(page.getByText("Subtotal: R 60.00")).toBeVisible();
+  await expect(page.getByText("Restocking fee (15%): R 9.00")).toBeVisible();
+  await expect(page.getByText("Refund: R 51.00")).toBeVisible();
   await shot(page, "05-return-items-and-refund");
 
   await page.getByRole("button", { name: "Approve" }).click();
@@ -154,7 +154,7 @@ test("full RMA lifecycle: request, approve, receive, refund", async ({ page }) =
   await shot(page, "07-accounting-refund-expense");
 
   await page.goto("/dashboard/returns");
-  await expect(page.getByText("$51").first()).toBeVisible();
+  await expect(page.getByText("R 51").first()).toBeVisible();
   await shot(page, "08-returns-list");
 });
 
@@ -174,7 +174,8 @@ test("retail template skips approval", async ({ page }) => {
 test("services only template hides returns entirely", async ({ page }) => {
   await applyPreset(page, "Services only");
   await page.goto("/dashboard");
-  await expect(page.locator('aside nav a[href="/dashboard/returns"]')).toHaveCount(0);
+  await openSection(page, "Customers and Sales");
+  await expect(page.locator('a[href="/dashboard/returns"]')).toHaveCount(0);
   await shot(page, "09-services-only-no-returns-nav");
 
   await page.goto("/dashboard/returns/new");
@@ -182,5 +183,6 @@ test("services only template hides returns entirely", async ({ page }) => {
 
   await applyPreset(page, "Retail store");
   await page.goto("/dashboard");
-  await expect(page.locator('aside nav a[href="/dashboard/returns"]').first()).toBeAttached();
+  await openSection(page, "Customers and Sales");
+  await expect(page.locator('a[href="/dashboard/returns"]').first()).toBeVisible();
 });
