@@ -118,8 +118,10 @@ describe("plans", () => {
     // More branches than Growth allows: Enterprise (the "scale" plan).
     expect(recommendedPlan(40, 4).id).toBe("scale");
     expect(recommendedPlan(40, 8).id).toBe("scale");
-    // One branch fits Growth, with extra users, at any team size.
-    expect(recommendedPlan(140, 1).id).toBe("growth");
+    // One branch fits Growth, but from 33 users Enterprise costs less.
+    expect(recommendedPlan(32, 1).id).toBe("growth"); // $637 against $640
+    expect(recommendedPlan(33, 1).id).toBe("scale"); // $656 against $640
+    expect(recommendedPlan(140, 1).id).toBe("scale"); // $2,689 against $2,240
   });
 
   it("never lets a smaller plan plus extra users undercut the next plan up", () => {

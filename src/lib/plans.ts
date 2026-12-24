@@ -7,7 +7,7 @@
    the single $49 Stripe price (lib/actions/billing.ts), so every company is
    on SCALE until checkout records a real plan. */
 
-import { ENTERPRISE, ENTERPRISE_FROM } from "@/lib/enterprise";
+import { ENTERPRISE, ENTERPRISE_FROM, enterpriseQuote, normalizeEnterprise } from "@/lib/enterprise";
 
 export type PlanId = "solo" | "starter" | "growth" | "business" | "scale";
 
@@ -39,9 +39,9 @@ export type Plan = {
   edi?: boolean;
   /** Support level shown in the comparison table. */
   support: string;
-  /** One line on what this plan adds over the one before, if anything
-   * beyond more users, branches and AI requests (Billing plan list). */
-  adds?: string;
+  /** What this plan adds beyond more users, branches and AI requests, in
+   * plain words for people who don't know the module names (Billing cards). */
+  adds?: string[];
   /** Heading above the feature list, e.g. "Everything in Starter, plus". */
   includesLabel: string;
   features: string[];
@@ -83,7 +83,7 @@ export const PLANS: Plan[] = [
     branches: 1,
     aiRequests: 500,
     support: "Email",
-    adds: "Gmail integration",
+    adds: ["Sales, stock and invoices", "Accounting, HR and payroll"],
     // The first card on the pricing page, so it lists everything.
     includesLabel: "What's included",
     features: [
@@ -111,7 +111,7 @@ export const PLANS: Plan[] = [
     branches: 3,
     aiRequests: 1500,
     support: "Faster email",
-    adds: "Transfers, MRP, Controlling, Automations",
+    adds: ["Everything in Starter", "Stock moves, production plans and budgets", "Automatic reminders and reorders"],
     includesLabel: "Everything in Starter, plus",
     features: [
       "Up to 30 users",
@@ -152,7 +152,7 @@ export const PLANS: Plan[] = [
     branches: null,
     aiRequests: 5000,
     support: "Priority",
-    adds: "EDI, priority support",
+    adds: ["Orders with big retailers by EDI", "Priority support"],
     includesLabel: "Everything in Growth, plus",
     features: [
       "Up to 100 users",
@@ -191,18 +191,29 @@ export const CUSTOM_PLAN = {
  * The public contact form, with the Enterprise topic picked. */
 export const ENTERPRISE_CONTACT_HREF = "/contact?topic=enterprise";
 
+/** What a plan costs a month for a team of `users`, extra users included. */
+export function monthlyCostFor(plan: Plan, users: number): number {
+  return plan.monthly + Math.max(0, users - plan.users) * EXTRA_USER_PRICE;
+}
+
+/** What Enterprise costs a month for the same team, without add ons. */
+export function enterpriseMonthlyFor(users: number, branches: number): number {
+  return enterpriseQuote(normalizeEnterprise({ users, branches: Math.max(branches, ENTERPRISE.includedBranches) })).total;
+}
+
 /** The cheapest plan a month for a team of `users` (counting open
  * invites) and `branches` active branches, counting extra users above a
  * plan's included ones, among the plans on sale. Branches are a hard
- * limit; Enterprise when none fits. */
+ * limit; Enterprise when none fits, or when it costs less, which it does
+ * from 33 users: it includes all of Growth at a lower price per user. */
 export function recommendedPlan(users: number, branches: number): Plan {
-  const monthlyCost = (p: Plan) => p.monthly + Math.max(0, users - p.users) * EXTRA_USER_PRICE;
   const fitting = LISTED_PLANS.filter(
     (p) => (p.branches === null || p.branches >= branches) && (p.extraUsers || users <= p.users)
   );
   // Bigger than any plan on sale (more branches than Growth): Enterprise.
   if (fitting.length === 0) return planById(CUSTOM_PLAN.id);
-  return fitting.reduce((best, p) => (monthlyCost(p) < monthlyCost(best) ? p : best), fitting[fitting.length - 1]);
+  const best = fitting.reduce((b, p) => (monthlyCostFor(p, users) < monthlyCostFor(b, users) ? p : b), fitting[fitting.length - 1]);
+  return enterpriseMonthlyFor(users, branches) < monthlyCostFor(best, users) ? planById(CUSTOM_PLAN.id) : best;
 }
 
 /** Modules that need more than Solo, and the lowest plan that has them. */

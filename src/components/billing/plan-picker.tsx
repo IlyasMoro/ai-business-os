@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { EnterpriseBuilder } from "@/components/billing/enterprise-builder";
-import { aboutRand, CUSTOM_PLAN, ENTERPRISE_CONTACT_HREF, EXTRA_USER_PRICE, EXTRA_USER_YEARLY_PRICE, PLANS, planById, type BillingInterval, type PlanId } from "@/lib/plans";
+import { aboutRand, CUSTOM_PLAN, enterpriseMonthlyFor, monthlyCostFor, ENTERPRISE_CONTACT_HREF, EXTRA_USER_PRICE, EXTRA_USER_YEARLY_PRICE, PLANS, planById, type BillingInterval, type PlanId } from "@/lib/plans";
 import { ENTERPRISE, DEFAULT_ENTERPRISE, enterpriseQuote, type EnterpriseConfig } from "@/lib/enterprise";
 import { cn } from "@/lib/utils";
 import { Check } from "@/components/ui/icons";
@@ -14,10 +14,10 @@ type Choice = PlanId | "enterprise";
 // Short, so they fit in two lines and the cards stay compact; the pricing page keeps the long taglines.
 const SHORT_TAGLINE: Partial<Record<Choice, string>> = {
   solo: "One person, the essentials.",
-  starter: "One location, everything in one place.",
-  growth: "For a business with a few branches.",
+  starter: "For one location.",
+  growth: "For a business with up to 3 branches.",
   business: "For larger teams across branches.",
-  enterprise: "Many branches. Build your own plan.",
+  enterprise: "For bigger teams. Build your own plan.",
 };
 
 /**
@@ -57,11 +57,17 @@ export function PlanPicker({
   };
 }) {
   const offered = PLANS.filter((p) => p.listed || p.id === current?.planId).filter((p) => p.id !== CUSTOM_PLAN.id);
-  const needsSales = !offered.some((p) => p.id === recommended);
+  // Enterprise is what fits: too many branches for the others, or cheaper.
+  const enterpriseFits = !offered.some((p) => p.id === recommended);
+  const { minUsers: users, minBranches: branches } = enterprise;
+  // The plan they'd otherwise take, when Enterprise is the cheaper of the two.
+  const dearer = enterpriseFits ? offered.filter((p) => p.extraUsers && (p.branches === null || p.branches >= branches)).sort((a, b) => monthlyCostFor(a, users) - monthlyCostFor(b, users))[0] : undefined;
   const [interval, setBillingInterval] = useState<BillingInterval>(current?.interval ?? enterprise.initialInterval ?? "monthly");
   const [selected, setSelected] = useState<Choice>(() => {
-    if (enterprise.built || needsSales) return "enterprise";
-    if (current && current.planId !== recommended) return current.planId;
+    if (enterprise.built) return "enterprise";
+    // Don't move a paying company off its plan unless the plan no longer fits.
+    if (current && current.planId !== recommended && !(enterpriseFits && !dearer)) return current.planId;
+    if (enterpriseFits) return "enterprise";
     return recommended;
   });
 
@@ -96,9 +102,9 @@ export function PlanPicker({
           `${plan.users} users included`,
           plan.branches === null ? "Unlimited branches" : plan.branches === 1 ? "1 branch" : `Up to ${plan.branches} branches`,
           `${plan.aiRequests.toLocaleString("en-US")} AI requests a month`,
-          ...(plan.adds ? [plan.adds] : []),
+          ...(plan.adds ?? []),
         ],
-        badge: isCurrent(plan.id) ? "Current plan" : plan.id === recommended ? "Fits your team" : plan.popular ? "Recommended" : null,
+        badge: isCurrent(plan.id) ? "Current plan" : plan.id === recommended ? "Fits your team" : null,
       };
     }),
     {
@@ -110,11 +116,12 @@ export function PlanPicker({
       rand: aboutRand(entFrom),
       lines: [
         `${ENTERPRISE.minUsers}+ users, $${ENTERPRISE.perUser} each`,
-        `${ENTERPRISE.includedBranches} branches, more at $${ENTERPRISE.perBranch}`,
+        `${ENTERPRISE.includedBranches} branches, then $${ENTERPRISE.perBranch} each`,
         `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} AI requests a month`,
-        `EDI add on, $${ENTERPRISE.ediPrice} a month`,
+        "Everything in Growth",
+        `Orders with big retailers by EDI, $${ENTERPRISE.ediPrice} extra`,
       ],
-      badge: enterprise.built ? "Your plan" : needsSales ? "Fits your team" : null,
+      badge: enterprise.built ? "Your plan" : enterpriseFits ? "Fits your team" : null,
     },
   ];
 
@@ -169,9 +176,7 @@ export function PlanPicker({
                 <span
                   className={cn(
                     "absolute -top-2.5 left-4 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                    card.badge === "Recommended"
-                      ? "border border-blue-500/60 bg-slate-950 text-blue-300 light:bg-white light:text-blue-700"
-                      : "bg-cyan-400 text-[#0a1428]"
+                    "bg-cyan-400 text-[#0a1428]"
                   )}
                 >
                   {card.badge}
@@ -210,6 +215,13 @@ export function PlanPicker({
         })}
       </fieldset>
 
+      {dearer && (
+        <p className="mt-4 rounded-lg border border-cyan-400/30 bg-cyan-400/[0.07] px-4 py-3 text-sm text-slate-200 light:border-cyan-200 light:bg-cyan-50 light:text-slate-700">
+          Enterprise costs less for your {users} users: ${enterpriseMonthlyFor(users, branches).toLocaleString("en-US")} a month instead of $
+          {monthlyCostFor(dearer, users).toLocaleString("en-US")} on {dearer.name}, with everything in Growth.
+        </p>
+      )}
+
       {selected === "enterprise" ? (
         <form action={enterprise.action} className="mt-4 rounded-xl border border-white/[0.09] bg-white/[0.02] p-4 sm:p-5 light:border-slate-200 light:bg-white">
           <h3 className="text-base font-semibold text-slate-50 light:text-slate-900">
@@ -238,8 +250,7 @@ export function PlanPicker({
           <input type="hidden" name="interval" value={interval} />
           <input type="hidden" name="plan" value={selected} />
           <p className="text-sm text-slate-400 light:text-slate-500">
-            Extra users ${interval === "monthly" ? `${EXTRA_USER_PRICE} a month` : `${EXTRA_USER_YEARLY_PRICE} a year`} each on Starter
-            and up ·{" "}
+            Extra users: ${interval === "monthly" ? `${EXTRA_USER_PRICE} a month` : `${EXTRA_USER_YEARLY_PRICE} a year`} each ·{" "}
             <Link href="/pricing#compare" className="text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
               Compare every feature
             </Link>
