@@ -51,7 +51,7 @@ export const FEATURES: Feature[] = [
     name: "Invoicing",
     shot: { src: invoicing, alt: "The invoices page with outstanding, overdue and paid invoices" },
     label: "Invoices",
-    description: "Turn an order into an invoice with tax and totals worked out. Download it as a PDF, or email it from your own Gmail address once you connect it.",
+    description: "Turn an order into an invoice with tax and totals worked out. Download it as a clean PDF with your own logo.",
     icon: Receipt,
     points: ["Tax and totals worked out for you", "Overdue invoices flagged on their own", "Who owes you most, at a glance"],
   },

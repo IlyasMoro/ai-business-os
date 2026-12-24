@@ -9,6 +9,12 @@ async function getResendCredentials() {
   return { apiKey, from };
 }
 
+/** Whether AIBOS can send email itself: a key and a sender address are set. */
+export async function emailServiceReady(): Promise<boolean> {
+  const { apiKey, from } = await getResendCredentials();
+  return Boolean(apiKey && from);
+}
+
 export type EmailAttachment = { filename: string; content: Buffer };
 
 export async function sendEmail({

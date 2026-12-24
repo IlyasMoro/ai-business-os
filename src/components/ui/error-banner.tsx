@@ -94,6 +94,7 @@ const MESSAGES: Record<string, string> = {
   "mail-not-connected": "Connect a Google account on the Integrations page first.",
   "mail-no-permission": "Your Google account was connected without permission to read mail. Reconnect it below to allow email logging.",
   "mail-plan": "Email logging comes with the Integrations on the Starter plan and up.",
+  "gmail-not-ready": "Gmail can't be connected on this site yet.",
   "mail-error": "Gmail couldn't be read just now. Try again in a few minutes, or reconnect your Google account.",
   "merge-changed": "Those customers changed while you were looking. Here is the latest list.",
   "sequence-empty": "Add at least one email before turning the sequence on.",

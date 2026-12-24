@@ -47,6 +47,8 @@ export type Plan = {
   features: string[];
 };
 
+/* "Coming soon" on the Gmail lines: take it off once GOOGLE_CLIENT_ID and
+   GOOGLE_CLIENT_SECRET are on the live server and Google approved the app. */
 export const PLANS: Plan[] = [
   {
     id: "solo",
@@ -93,7 +95,7 @@ export const PLANS: Plan[] = [
       "Sales, Invoicing, Returns, Support and Marketing",
       "Inventory, Procurement, Projects and Accounting",
       "HR, Payroll and Team",
-      "Send emails from your own Gmail address",
+      "Send emails from your own Gmail address, coming soon",
       "AI assistant with 500 requests a month",
       "Email support",
     ],
@@ -376,7 +378,7 @@ export const PLAN_MATRIX: PlanRowGroup[] = [
       { label: "Employees limited to their own customers", values: ALL },
       { label: "Sales report with forecast and win rate", values: ALL },
       { label: "Import customers from a CSV file", values: ALL },
-      { label: "Log customer emails from Gmail", values: withFeature("integrations") },
+      { label: "Log customer emails from Gmail, coming soon", values: withFeature("integrations") },
       { label: "Email sequences that stop when they reply", values: withFeature("automation") },
       { label: "Rules: when a deal is won, do the next step for you", values: withFeature("automation") },
     ],
@@ -390,7 +392,7 @@ export const PLAN_MATRIX: PlanRowGroup[] = [
       },
       { label: "AI asks before it acts", values: ALL },
       { label: "Extra AI requests, never expire", values: perPlan(() => `$${AI_TOPUP_PRICE} per ${AI_TOPUP_REQUESTS}`) },
-      { label: "Send emails from your own Gmail address", values: withFeature("integrations") },
+      { label: "Send emails from your own Gmail address, coming soon", values: withFeature("integrations") },
       { label: "Email for invoices, quotes, reminders and notifications", values: ALL },
     ],
   },

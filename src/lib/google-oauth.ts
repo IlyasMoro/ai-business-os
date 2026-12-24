@@ -14,6 +14,11 @@ function getRedirectUri() {
   return `${base}/api/integrations/google/callback`;
 }
 
+/** Whether Gmail can be connected on this server. The Connect buttons hide without it. */
+export function googleReady(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
 export function getGoogleAuthUrl(state: string, { readMail = false }: { readMail?: boolean } = {}) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) throw new Error("GOOGLE_CLIENT_ID environment variable is not set");

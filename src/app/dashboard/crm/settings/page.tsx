@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ExternalLink, Mail } from "@/components/ui/icons";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { hasFeature } from "@/lib/plan-limits";
+import { googleReady } from "@/lib/google-oauth";
 import { canReadMail } from "@/lib/google-token";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui-dark/card";
@@ -331,6 +332,8 @@ export default async function CrmSettingsPage({
           >
             {!integrationsAllowed ? (
               <p className="text-sm text-slate-400 light:text-slate-500">Email logging uses the Google integration, which comes with the Starter plan and up.</p>
+            ) : !integration && !googleReady() ? (
+              <p className="text-sm text-slate-400 light:text-slate-500">Not available yet: Gmail can&apos;t be connected on this site for now.</p>
             ) : !integration ? (
               <div className="space-y-3">
                 <p className="text-sm text-slate-400 light:text-slate-500">Connect the Gmail account your team uses with customers.</p>

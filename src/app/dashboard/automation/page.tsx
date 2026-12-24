@@ -113,7 +113,7 @@ export default async function AutomationPage({
           </SubmitButton>
         </form>
 
-        <div className="mt-8 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
+        <div id="alerts" className="mt-8 scroll-mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-8 shrink-0 items-center justify-center text-slate-300 [&>svg]:h-7 [&>svg]:w-7 light:text-slate-600">
               <Webhook className="h-5 w-5" />

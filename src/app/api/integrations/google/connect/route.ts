@@ -44,6 +44,6 @@ export async function GET(request: Request) {
     return NextResponse.redirect(getGoogleAuthUrl(state, { readMail }));
   } catch (err) {
     console.error("[google-oauth] connect failed:", err);
-    return NextResponse.redirect(new URL("/dashboard/integrations?error=invalid", base));
+    return NextResponse.redirect(new URL("/dashboard/integrations?error=gmail-not-ready", base));
   }
 }
