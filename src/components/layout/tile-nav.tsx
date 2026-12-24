@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CopilotMark } from "@/components/brand/copilot-mark";
@@ -17,7 +17,7 @@ const noSubscribe = () => () => {};
 /** Short tile names; the full section name heads the panel. */
 const TILE_LABEL: Record<string, string> = { "Customers and Sales": "Sales", "Work Management": "Work" };
 
-type Tile = { key: string; label: string; icon: NavIcon; color: string; href?: string; group?: NavGroup };
+type Tile = { key: string; label: string; icon: NavIcon; href?: string; group?: NavGroup };
 
 /** All the work waiting in a section, in the most urgent tone among it. */
 function sumBadges(items: NavItem[], badges: NavBadges): NavBadge | null {
@@ -90,10 +90,10 @@ export function TileNav({
   const everyPage = [...pinned, ...groups.flatMap((g) => g.items), ...settings];
   const favouriteItems = favourites.flatMap((href) => everyPage.find((i) => i.href === href) ?? []);
 
-  const groupTile = (g: NavGroup): Tile => ({ key: g.label, label: TILE_LABEL[g.label] ?? g.label, icon: g.icon, color: g.color, group: g });
+  const groupTile = (g: NavGroup): Tile => ({ key: g.label, label: TILE_LABEL[g.label] ?? g.label, icon: g.icon, group: g });
   const tiles: Tile[] = [
     groupTile({ label: "Home", icon: HomeIcon, color: "#22d3ee", items: pinned.filter((i) => i.href !== COPILOT) }),
-    ...(copilot ? [{ key: "copilot", label: copilot.label, icon: CopilotMark, color: "#38bdf8", href: copilot.href }] : []),
+    ...(copilot ? [{ key: "copilot", label: copilot.label, icon: CopilotMark, href: copilot.href }] : []),
     ...(favouriteItems.length ? [groupTile({ label: "Favourites", icon: FavouritesIcon, color: "#fbbf24", items: favouriteItems })] : []),
     ...merged.map(groupTile),
     ...(platform ? [groupTile(platform)] : []),
@@ -186,7 +186,6 @@ export function TileNav({
         // A favourite is already counted on its own section's tile.
         const badge = tile.key === "Favourites" ? null : tile.group ? sumBadges(tile.group.items, badges) : badges[tile.href!];
         const Icon = tile.icon;
-        const style = { "--c": tile.color } as CSSProperties;
         const className = cn(
           "menu-tile group/tile relative flex w-full flex-col items-center justify-center rounded-lg text-center",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400",
@@ -215,7 +214,6 @@ export function TileNav({
               <button
                 type="button"
                 data-tile={tile.key}
-                style={style}
                 className={className}
                 aria-label={label}
                 aria-expanded={open}
@@ -241,7 +239,7 @@ export function TileNav({
                 {body}
               </button>
             ) : (
-              <Link href={tile.href!} style={style} className={className} aria-label={label} aria-current={here ? "page" : undefined} onClick={pick(tile.href!)}>
+              <Link href={tile.href!} className={className} aria-label={label} aria-current={here ? "page" : undefined} onClick={pick(tile.href!)}>
                 {body}
               </Link>
             )}

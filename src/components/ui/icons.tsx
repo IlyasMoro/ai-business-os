@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 /* Every icon in the app outside the menu, from the Phosphor set (MIT
-   licence, phosphoricons.com), the same family as the menu icons
+   licence, phosphoricons.com). The menu has its own set, drawn for AIBOS
    (components/layout/menu-icons.tsx). One look everywhere: take icons from
    here, never from another library. Size them with className; a strokeWidth
    over 2 gives the bold cut, for ticks and arrows in tight spots, and

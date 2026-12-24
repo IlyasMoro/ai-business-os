@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import Link from "next/link";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { usePathname } from "next/navigation";
@@ -84,10 +84,10 @@ function FavouriteStar({ on, label, onToggle, className }: { on: boolean; label:
   );
 }
 
-/** A page's icon in the panel: a plain line icon in the section's colour. */
-function PageIcon({ icon: Icon, color }: { icon: NavItem["icon"]; color: string }) {
+/** A page's icon in the panel beside the menu. */
+function PageIcon({ icon: Icon }: { icon: NavItem["icon"] }) {
   return (
-    <span className="flex h-8 w-7 shrink-0 items-center justify-center transition-transform duration-200 group-hover/fly:scale-110 motion-reduce:transition-none" style={{ color }}>
+    <span className="flex h-8 w-7 shrink-0 items-center justify-center text-slate-200 transition-transform duration-200 group-hover/fly:scale-110 motion-reduce:transition-none light:text-slate-700">
       <Icon className="h-[25px] w-[25px]" />
     </span>
   );
@@ -138,8 +138,8 @@ export function NavLinks({
   // Settings live under Menu in the top bar, not here.
   const { pinned, groups } = visibleNav({ role, isPlatformAdmin, hiddenHrefs });
   const activeGroup = groups.find((g) => g.items.some((i) => isActive(i.href, currentPath)))?.label;
-  const allVisible = [...pinned.map((i) => ({ item: i, color: "#3987e5" })), ...groups.flatMap((g) => g.items.map((i) => ({ item: i, color: g.color })))];
-  const favouriteItems = favourites.map((href) => allVisible.find((v) => v.item.href === href)).filter((v): v is (typeof allVisible)[number] => Boolean(v));
+  const allVisible = [...pinned, ...groups.flatMap((g) => g.items)];
+  const favouriteItems = favourites.flatMap((href) => allVisible.find((i) => i.href === href) ?? []);
 
   // One group open at a time. Until the visitor picks one, the group of the
   // current page is open; moving to another page resets to its group.
@@ -216,7 +216,7 @@ export function NavLinks({
   };
 
   /** A top level page (pinned or favourite): icon and name, or just the icon. */
-  const topLink = (item: NavItem, opts: { color?: string; favourite?: boolean } = {}) => {
+  const topLink = (item: NavItem, opts: { favourite?: boolean } = {}) => {
     const active = isActive(item.href, currentPath);
     const badge = badges[item.href];
     const link = (
@@ -252,8 +252,8 @@ export function NavLinks({
               "h-[21px] w-[21px] shrink-0 transition-[color,filter,transform] duration-200",
               // Quiet at rest, brighter when open or hovered.
               active
-                ? "text-cyan-200 light:text-cyan-700"
-                : "text-cyan-300/80 group-hover/link:scale-105 group-hover/link:text-cyan-200 light:text-cyan-700/80",
+                ? "text-white light:text-slate-950"
+                : "text-slate-300 group-hover/link:scale-105 group-hover/link:text-white light:text-slate-600 light:group-hover/link:text-slate-950",
             )}
           />
         )}
@@ -287,7 +287,7 @@ export function NavLinks({
               <Star className="h-3 w-3 text-amber-400" fill="currentColor" /> Favourites
             </p>
           )}
-          {favouriteItems.map((v) => topLink(v.item, { color: v.color, favourite: true }))}
+          {favouriteItems.map((item) => topLink(item, { favourite: true }))}
         </>
       )}
 
@@ -321,7 +321,6 @@ export function NavLinks({
               aria-controls={collapsed ? undefined : panelId}
               aria-label={collapsed ? group.label : undefined}
               title={collapsed ? group.label : undefined}
-              style={{ "--c": group.color } as CSSProperties}
               className={cn(
                 // Quieter than the pinned pages above: these open, they don't navigate.
                 "group/heading relative flex w-full items-center rounded-md text-[13.5px] font-medium leading-5 transition-colors duration-150",
@@ -335,10 +334,9 @@ export function NavLinks({
               <group.icon
                 className={cn(
                   "h-[21px] w-[21px] shrink-0 transition-[color,filter,transform] duration-200",
-                  // Each section in its own colour: soft at rest, full when lit.
                   lit
-                    ? "text-(--c)"
-                    : "text-[color-mix(in_oklab,var(--c)_72%,transparent)] group-hover/heading:scale-105 group-hover/heading:text-(--c)",
+                    ? "text-white light:text-slate-950"
+                    : "text-slate-300 group-hover/heading:scale-105 group-hover/heading:text-white light:text-slate-600 light:group-hover/heading:text-slate-950",
                 )}
               />
               {collapsed ? null : (
@@ -493,13 +491,11 @@ export function Flyout({
       className={cn("menu-panel fixed z-50 w-[24rem] overflow-hidden rounded-2xl border border-white/10 p-2 shadow-2xl light:border-slate-200", fresh && "is-new")}
       style={{ top: y, left }}
     >
-      {/* A thin line of the section's colour along the top. */}
+      {/* A thin line of the logo's blues along the top. */}
       <span
         aria-hidden
         className="absolute inset-x-0 top-0 h-px"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${group.color}, transparent)`,
-        }}
+        style={{ background: "linear-gradient(90deg, transparent, #3b82f6, #22d3ee, transparent)" }}
       />
       <p className="flex items-center gap-2 px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 light:text-slate-500">
         {group.label}
@@ -526,7 +522,7 @@ export function Flyout({
                 active ? "bg-white/[0.06] light:bg-slate-900/[0.04]" : "hover:bg-white/[0.05] light:hover:bg-slate-900/[0.03]",
               )}
             >
-              <PageIcon icon={item.icon} color={group.color} />
+              <PageIcon icon={item.icon} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-sm font-medium text-slate-100 light:text-slate-900">
                   <span className="truncate">{item.label}</span>
