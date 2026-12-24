@@ -88,8 +88,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "Owners and admins, and any manager you give that access, such as your accountant. Employees see only the modules they work in, never payroll, accounting or HR.",
       },
       {
-        q: "Can I export my data?",
-        a: "Anytime. Export any list as a CSV file, or download a full backup of your company's data from the dashboard.",
+        q: "How do exports and backups work?",
+        a: "Every plan includes both. Export any list as a CSV file, and as the owner download a full backup of your company's records in one file from Company settings, whenever you like. Keep a copy somewhere safe, for example once a month.",
       },
     ],
   },

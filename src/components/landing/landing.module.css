@@ -515,11 +515,18 @@
   margin-top: 1.4rem;
 }
 .dot {
+  position: relative;
   width: 16px;
   height: 4px;
   border-radius: 999px;
   background: #d3d8df;
   transition: width 0.3s ease, background 0.3s ease;
+}
+/* The line is thin, the place to tap is not. */
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -14px -4px;
 }
 .dot:hover {
   background: #aab2bd;

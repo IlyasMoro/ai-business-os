@@ -1,4 +1,5 @@
 import Image from "next/image";
+import dashboardOverview from "../../../public/screenshots/dashboard-overview.png";
 
 export function ProductPreview() {
   return (
@@ -14,7 +15,7 @@ export function ProductPreview() {
         </div>
       </div>
       <Image
-        src="/screenshots/dashboard-overview.png"
+        src={dashboardOverview}
         alt="AIBOS dashboard overview showing revenue, active projects, customers, and performance metrics"
         width={1500}
         height={660}

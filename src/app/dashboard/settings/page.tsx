@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { ErrorBanner } from "@/components/ui/error-banner";
+import { buttonStyles } from "@/components/ui-dark/button";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { Input, Label } from "@/components/ui-dark/input";
 import { updateCompanyProfile, updateCompanyLogo, removeCompanyLogo } from "@/lib/actions/company";
@@ -108,6 +109,24 @@ export default async function SettingsPage({
 
           <LogoUpload key={logoVersion} action={updateCompanyLogo} hasLogo={hasLogo} serverError={error?.startsWith("logo-") ? error : undefined} />
         </div>
+
+        {session.role === "OWNER" && (
+          <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
+            <h2 className="text-sm font-semibold text-slate-50 light:text-slate-900">Data backup</h2>
+            <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
+              Download every business record your company owns (customers, orders, invoices,
+              transactions, employees, payroll, projects, tickets, campaigns, calendar, and AI
+              activity) in one file. Passwords and connected Google accounts are never included. Keep
+              a copy somewhere safe, for example once a month.
+            </p>
+            <a
+              href="/api/export/backup"
+              className={buttonStyles("secondary", "md", "mt-4")}
+            >
+              Download full backup
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import { ProductPreview } from "@/components/landing/product-preview";
 import { SaleStory } from "@/components/landing/sale-story";
 import { FeatureSlider } from "@/components/landing/feature-slider";
 import { FaqSection } from "@/components/landing/faq-section";
-import { STARTING_PRICE } from "@/lib/plans";
+import { aboutRand, STARTING_PRICE } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
 
@@ -48,7 +48,7 @@ const TRUST = [
 ];
 
 const STATS = [
-  [`From $${STARTING_PRICE}`, "Per month"],
+  [`From $${STARTING_PRICE}`, `Per month · ${aboutRand(STARTING_PRICE)}`],
   ["14 days", "Free trial"],
   ["8 departments", "One workspace"],
 ];

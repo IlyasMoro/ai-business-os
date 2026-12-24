@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Slides its content in when it is scrolled into view. The waiting state is
+ * hidden by CSS only for people who have animations on and scripts running
+ * (globals.css, .reveal-waiting): for everyone else it is simply there.
+ */
 export function Reveal({
   children,
   className,
@@ -13,9 +18,7 @@ export function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -40,7 +43,7 @@ export function Reveal({
       style={{ transitionDelay: visible ? `${delay}ms` : "0ms" }}
       className={cn(
         "transition-all duration-700 ease-out",
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+        !visible && "reveal-waiting",
         className
       )}
     >

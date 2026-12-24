@@ -980,3 +980,11 @@ select option {
     transition: none;
   }
 }
+
+/* Content waiting to slide in on the public pages (landing/reveal.tsx). */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .reveal-waiting {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}

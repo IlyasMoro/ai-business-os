@@ -283,9 +283,9 @@ export const MAX_USERS = 150;
  * Rough Rand per US dollar for the "about R..." guide on the pricing page.
  * Update it when the exchange rate moves a lot; Stripe still bills USD.
  */
-export const ZAR_PER_USD = 18;
+export const ZAR_PER_USD = 16.5;
 
-/** "About R3,600": dollars in Rand, rounded to the nearest R100. */
+/** "About R3,800": dollars in Rand, rounded to the nearest R100. */
 export function aboutRand(usd: number): string {
   return `About R${(Math.round((usd * ZAR_PER_USD) / 100) * 100).toLocaleString("en-US")}`;
 }
