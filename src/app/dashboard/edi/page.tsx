@@ -12,7 +12,7 @@ import { DOC_TYPE_LABEL } from "@/lib/edi/labels";
 import { ArrowDownToLine, ArrowUpFromLine, Settings2, Upload, Users, ChevronLeft, ChevronRight, TriangleAlert } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 
-export const metadata = { title: "EDI" };
+export const metadata = { title: "Retailer orders (EDI)" };
 
 const statusTone = { GENERATED: "blue", PROCESSED: "green", REJECTED: "red" } as const;
 
@@ -50,7 +50,7 @@ export default async function EdiPage({
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">EDI</h1>
+          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Retailer orders (EDI)</h1>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
             {settings
               ? `ANSI X12 ${settings.version === "005010" ? "5010" : "4010"} as ${settings.isaQualifier}:${settings.isaId}, ${settings.usageIndicator === "P" ? "production" : "test"} mode`

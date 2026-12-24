@@ -2,11 +2,15 @@ import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { ensureMainBranch } from "@/lib/branches";
 import { Badge } from "@/components/ui-dark/badge";
-import { Button } from "@/components/ui-dark/button";
+import { Button, LinkButton } from "@/components/ui-dark/button";
+import { ChevronDown } from "@/components/ui/icons";
+import { NewBranchForm } from "@/components/branches/new-branch-form";
+import { CloseBranchButton } from "@/components/branches/close-branch-button";
+import { formatCompactCurrency } from "@/lib/utils";
 import { Input, Label } from "@/components/ui-dark/input";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { createBranch, makeMainBranch, setBranchActive, updateBranch } from "@/lib/actions/branches";
+import { makeMainBranch, setBranchActive, updateBranch } from "@/lib/actions/branches";
 
 export const metadata = { title: "Branches" };
 
@@ -19,13 +23,24 @@ export default async function BranchesPage({
   const { error, saved } = await searchParams;
   await ensureMainBranch(session.companyId);
 
-  const branches = await db.branch.findMany({
-    where: { companyId: session.companyId },
-    orderBy: [{ isMain: "desc" }, { active: "desc" }, { name: "asc" }],
-    include: {
-      _count: { select: { orders: true, invoices: true, purchaseOrders: true, employees: true, users: true } },
-    },
-  });
+  const [branches, stock, openOrders, transit] = await Promise.all([
+    db.branch.findMany({
+      where: { companyId: session.companyId },
+      orderBy: [{ isMain: "desc" }, { active: "desc" }, { name: "asc" }],
+      include: {
+        _count: { select: { orders: true, invoices: true, employees: { where: { status: "ACTIVE" } }, users: true } },
+      },
+    }),
+    db.branchStock.findMany({
+      where: { companyId: session.companyId, quantity: { gt: 0 } },
+      select: { branchId: true, quantity: true, product: { select: { cost: true } } },
+    }),
+    db.order.groupBy({ by: ["branchId"], where: { companyId: session.companyId, status: { in: ["PENDING", "CONFIRMED"] } }, _count: { _all: true } }),
+    db.stockTransfer.findMany({ where: { companyId: session.companyId, status: "SENT" }, select: { toBranchId: true } }),
+  ]);
+  const stockOf = (id: string) => stock.filter((s) => s.branchId === id);
+  const several = branches.filter((b) => b.active).length > 1;
+  const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
@@ -49,23 +64,48 @@ export default async function BranchesPage({
         <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] [&>*]:min-w-0">
           <div className="space-y-3">
             {branches.map((b) => {
-              const records = b._count.orders + b._count.invoices + b._count.purchaseOrders;
+              const held = stockOf(b.id);
+              const value = held.reduce((sum, s) => sum + s.quantity * s.product.cost, 0);
+              const open = openOrders.find((o) => o.branchId === b.id)?._count._all ?? 0;
+              const coming = transit.filter((t) => t.toBranchId === b.id).length;
+              const facts = [
+                { label: "Orders", value: String(b._count.orders) },
+                { label: "Invoices", value: String(b._count.invoices) },
+                { label: "Staff", value: String(b._count.employees) },
+                { label: "Stock at cost", value: formatCompactCurrency(value) },
+              ];
+              const still = [
+                held.length > 0 && `${formatCompactCurrency(value)} of stock`,
+                open > 0 && count(open, "open order"),
+                coming > 0 && `${count(coming, "transfer")} on the way`,
+                b._count.employees > 0 && count(b._count.employees, "staff member"),
+                b._count.users > 0 && `${count(b._count.users, "user")} who can only see this branch`,
+              ].filter((x): x is string => Boolean(x));
               return (
                 <details key={b.id} className="group rounded-2xl border border-white/[0.09] glass light:border-white/80">
-                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                    <span className="tabular-nums text-xs text-slate-400">{b.code}</span>
-                    <span className="font-semibold text-slate-50 light:text-slate-900">{b.name}</span>
-                    {b.isMain && <Badge tone="blue">Main</Badge>}
-                    {!b.active && <Badge tone="slate">Inactive</Badge>}
-                    <span className="ml-auto text-xs text-slate-500">
-                      {records} records · {b._count.employees} employees · {b._count.users} limited users
+                  <summary className="block cursor-pointer list-none rounded-2xl px-5 py-4 transition-colors hover:bg-white/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 [&::-webkit-details-marker]:hidden">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-semibold text-slate-50 light:text-slate-900">{b.name}</span>
+                      <span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] tabular-nums text-slate-400 light:border-slate-200 light:text-slate-500">{b.code}</span>
+                      {b.isMain && <Badge tone="blue">Main</Badge>}
+                      {!b.active && <Badge tone="slate">Closed</Badge>}
+                      <ChevronDown className="ml-auto h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
+                    </span>
+                    <span className="mt-0.5 block text-sm text-slate-400 light:text-slate-500">{b.address || "No address yet"}</span>
+                    <span className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {facts.map((f) => (
+                        <span key={f.label}>
+                          <span className="block text-xs text-slate-500">{f.label}</span>
+                          <span className="block font-semibold tabular-nums text-slate-100 light:text-slate-800">{f.value}</span>
+                        </span>
+                      ))}
                     </span>
                   </summary>
 
                   <div className="border-t border-white/[0.06] px-5 py-4 light:border-slate-200">
                     <form action={updateBranch.bind(null, b.id)} className="grid gap-4 sm:grid-cols-6">
                       <div className="sm:col-span-1">
-                        <Label htmlFor={`code-${b.id}`}>Code</Label>
+                        <Label htmlFor={`code-${b.id}`}>Short code</Label>
                         <Input id={`code-${b.id}`} name="code" defaultValue={b.code} maxLength={12} required className="tabular-nums uppercase" />
                       </div>
                       <div className="sm:col-span-2">
@@ -87,16 +127,22 @@ export default async function BranchesPage({
                           <Button type="submit" variant="secondary" size="sm">Make main branch</Button>
                         </form>
                       )}
-                      {!b.isMain && (
-                        <form action={setBranchActive.bind(null, b.id, !b.active)}>
-                          <Button type="submit" variant={b.active ? "ghost" : "secondary"} size="sm">
-                            {b.active ? "Deactivate" : "Reactivate"}
-                          </Button>
+                      {!b.isMain && b.active && (
+                        <CloseBranchButton action={setBranchActive.bind(null, b.id, false)} name={b.name} still={still} />
+                      )}
+                      {!b.active && (
+                        <form action={setBranchActive.bind(null, b.id, true)}>
+                          <Button type="submit" variant="secondary" size="sm">Open again</Button>
                         </form>
                       )}
+                      {several && b.active && (
+                        <LinkButton href="/dashboard/reports/branches" variant="ghost" size="sm">
+                          Compare results
+                        </LinkButton>
+                      )}
                       {b.isMain && (
-                        <p className="text-xs text-slate-500">
-                          The main branch is used for records created automatically, such as reorders and EDI orders.
+                        <p className="self-center text-xs text-slate-500">
+                          The main branch gets records created automatically, such as reorders and retailer orders.
                         </p>
                       )}
                     </div>
@@ -106,24 +152,7 @@ export default async function BranchesPage({
             })}
           </div>
 
-          <form action={createBranch} className="space-y-4 rounded-2xl border border-white/[0.09] p-5 glass lg:order-first light:border-white/80">
-            <p className="font-semibold text-slate-50 light:text-slate-900">New branch</p>
-            <div className="grid gap-4">
-              <div>
-                <Label htmlFor="code">Code</Label>
-                <Input id="code" name="code" placeholder="CPT" maxLength={12} required className="tabular-nums uppercase" />
-              </div>
-              <div>
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" name="name" placeholder="Cape Town" maxLength={100} required />
-              </div>
-              <div>
-                <Label htmlFor="address">Address (optional)</Label>
-                <Input id="address" name="address" maxLength={300} />
-              </div>
-            </div>
-            <SubmitButton pendingText="Creating...">Create branch</SubmitButton>
-          </form>
+          <NewBranchForm codes={branches.map((b) => b.code)} />
         </div>
       </div>
     </div>

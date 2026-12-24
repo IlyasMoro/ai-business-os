@@ -3,9 +3,11 @@ import { KpiCard } from "@/components/dash-viz/kpi-card";
 import { getSalesReport, getStockValueReport, SALES_REPORT_DAYS } from "@/lib/report-data";
 import { db } from "@/lib/db";
 import { getBranchContext } from "@/lib/branches";
-import { getProfitByBranch, PROFIT_MONTHS } from "@/lib/branch-profit-data";
+import { getProfitByBranch } from "@/lib/branch-profit-data";
 import { formatCompactCurrency, CURRENCY_PREFIX, formatCurrency } from "@/lib/utils";
-import { subMonths, startOfMonth, endOfMonth, format } from "date-fns";
+import { format } from "date-fns";
+import { reportRange } from "@/lib/report-range";
+import { RangePicker } from "@/components/reports/range-picker";
 import { DonutChart } from "@/components/dash-viz/donut-chart";
 import { GroupedBarChart } from "@/components/dash-viz/grouped-bar-chart";
 import { auditHref, formatAuditAction, formatAuditDetails } from "@/lib/audit-format";
@@ -43,11 +45,12 @@ const invoiceStatusColor: Record<(typeof invoiceStatusOrder)[number], string> = 
   OVERDUE: VIZ.red,
 };
 
-export default async function ReportsPage() {
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string }> }) {
   const session = await requireRole(["OWNER", "ADMIN"]);
   const companyId = session.companyId;
 
-  const sixMonthsAgo = startOfMonth(subMonths(new Date(), 5));
+  const range = reportRange(await searchParams);
+  const date = { gte: range.from, lte: range.to };
   // Everything follows the top bar switcher, except the profit by branch
   // table, which compares all branches side by side.
   const { viewBranch, branches } = await getBranchContext();
@@ -63,15 +66,15 @@ export default async function ReportsPage() {
     recentAiActions,
     recentAuditLogs,
   ] = await Promise.all([
-    db.order.groupBy({ by: ["status"], where: { companyId, ...inBranch }, _count: { _all: true } }),
-    db.invoice.groupBy({ by: ["status"], where: { companyId, ...inBranch }, _count: { _all: true } }),
+    db.order.groupBy({ by: ["status"], where: { companyId, createdAt: date, ...inBranch }, _count: { _all: true } }),
+    db.invoice.groupBy({ by: ["status"], where: { companyId, issueDate: date, ...inBranch }, _count: { _all: true } }),
     db.transaction.findMany({
-      where: { companyId, date: { gte: sixMonthsAgo }, ...inBranch },
+      where: { companyId, date, ...inBranch },
       select: { type: true, amount: true, date: true },
     }),
     db.customer.findMany({
       where: { companyId },
-      select: { name: true, orders: { where: inBranch, select: { totalAmount: true } } },
+      select: { name: true, orders: { where: { ...inBranch, createdAt: date }, select: { totalAmount: true } } },
     }),
     db.invoice.findMany({
       where: { companyId, ...inBranch },
@@ -95,7 +98,7 @@ export default async function ReportsPage() {
 
   const [forecast, profit, allCampaigns, stock, sales] = await Promise.all([
     forecastNextMonthRevenue(companyId, viewBranch?.id ?? null),
-    multiBranch ? getProfitByBranch(companyId) : Promise.resolve(null),
+    multiBranch ? getProfitByBranch(companyId, range) : Promise.resolve(null),
     getCampaignsWithStats(companyId),
     getStockValueReport(companyId, viewBranch?.id ?? null),
     getSalesReport(companyId, viewBranch?.id ?? null),
@@ -112,13 +115,11 @@ export default async function ReportsPage() {
   const totalOrders = orderGroups.reduce((s, g) => s + g._count._all, 0);
   const totalInvoices = invoiceGroups.reduce((s, g) => s + g._count._all, 0);
 
-  const months = Array.from({ length: 6 }).map((_, i) => startOfMonth(subMonths(new Date(), 5 - i)));
-  const monthly = months.map((monthStart) => {
-    const monthEnd = endOfMonth(monthStart);
-    const monthTx = transactions.filter((t) => t.date >= monthStart && t.date <= monthEnd);
+  const monthly = range.months.map((month) => {
+    const monthTx = transactions.filter((t) => t.date >= month.start && t.date <= month.end);
     const income = monthTx.filter((t) => t.type === "INCOME").reduce((s, t) => s + t.amount, 0);
     const expense = monthTx.filter((t) => t.type === "EXPENSE").reduce((s, t) => s + t.amount, 0);
-    return { label: format(monthStart, "MMM"), longLabel: format(monthStart, "MMMM yyyy"), income, expense };
+    return { label: month.label, longLabel: month.longLabel, income, expense };
   });
 
   const totalIncome = monthly.reduce((s, m) => s + m.income, 0);
@@ -137,12 +138,12 @@ export default async function ReportsPage() {
         <div>
           <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Reports</h1>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
-            A snapshot of revenue, sales, and invoicing over the last 6 months
-            {viewBranch ? ` at ${viewBranch.name}` : ""}.
+            Income, sales and invoices, {range.label}
+            {viewBranch ? `, at ${viewBranch.name}` : ""}.
           </p>
         </div>
         <a
-          href="/api/reports/pdf"
+          href={`/api/reports/pdf?${range.query}`}
           className={buttonStyles("primary", "md", "shrink-0")}
         >
           <Download className="h-4 w-4" />
@@ -150,11 +151,13 @@ export default async function ReportsPage() {
         </a>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Income (6 months)" value={totalIncome} prefix={CURRENCY_PREFIX} icon={Wallet} color={VIZ.emerald} trend={monthly.map((m) => m.income)} trendLabels={monthly.map((m) => m.longLabel)} />
-        <KpiCard label="Expenses (6 months)" value={totalExpense} prefix={CURRENCY_PREFIX} icon={TrendingDown} color={VIZ.red} trend={monthly.map((m) => m.expense)} trendLabels={monthly.map((m) => m.longLabel)} />
+      <RangePicker range={range} />
+
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard label="Income" value={totalIncome} prefix={CURRENCY_PREFIX} icon={Wallet} color={VIZ.emerald} trend={monthly.map((m) => m.income)} trendLabels={monthly.map((m) => m.longLabel)} />
+        <KpiCard label="Expenses" value={totalExpense} prefix={CURRENCY_PREFIX} icon={TrendingDown} color={VIZ.red} trend={monthly.map((m) => m.expense)} trendLabels={monthly.map((m) => m.longLabel)} />
         <KpiCard
-          label="Net (6 months)"
+          label="Net"
           value={net}
           prefix={CURRENCY_PREFIX}
           icon={BarChart3}
@@ -171,14 +174,14 @@ export default async function ReportsPage() {
             <div>
               <h2 className="text-sm font-semibold text-slate-50 light:text-slate-900">Profit by branch</h2>
               <p className="text-xs text-slate-500">
-                Last {PROFIT_MONTHS} months, all branches side by side. Money not tied to a branch shows as company wide.
+                All branches side by side. Money not tied to a branch shows as company wide.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Link href="/dashboard/reports/branches" className={buttonStyles("primary", "sm")}>
                 Compare branches
               </Link>
-              <a href="/api/export/branch-profit" className={buttonStyles("secondary", "sm")}>
+              <a href={`/api/export/branch-profit?${range.query}`} className={buttonStyles("secondary", "sm")}>
                 <Download className="h-4 w-4" />
                 CSV
               </a>
@@ -227,7 +230,7 @@ export default async function ReportsPage() {
           <DonutChart
             title="Income vs expenses"
             centerValue={formatCompactCurrency(net)}
-            centerLabel="net (6mo)"
+            centerLabel="net"
             slices={[
               { label: "Income", value: Math.max(0, totalIncome), color: VIZ.emerald },
               { label: "Expenses", value: Math.max(0, totalExpense), color: VIZ.red },

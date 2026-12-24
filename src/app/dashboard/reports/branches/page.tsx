@@ -218,7 +218,8 @@ export default async function BranchPerformancePage({ searchParams }: { searchPa
             </div>
             <p className="px-5 pb-4 pt-2 text-xs text-slate-500">
               Score out of 100, against the other branches: margin 35%, growth 30%, size 15%, and 20% for running clean (little overdue money, expiring stock
-              or empty shelves). Expiring means within {EXPIRING_DAYS} days.
+              or empty shelves). Expiring means within {EXPIRING_DAYS} days. &quot;Needs attention&quot; means a branch loses money, shrinks by 5% or more, has a
+              tenth of its revenue overdue or expiring, or has several smaller issues at once.
             </p>
           </section>
 

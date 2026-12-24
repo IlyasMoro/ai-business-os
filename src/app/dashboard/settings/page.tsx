@@ -114,10 +114,10 @@ export default async function SettingsPage({
           <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 p-5 glass">
             <h2 className="text-sm font-semibold text-slate-50 light:text-slate-900">Data backup</h2>
             <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
-              Download every business record your company owns (customers, orders, invoices,
-              transactions, employees, payroll, projects, tickets, campaigns, calendar, and AI
-              activity) in one file. Passwords and connected Google accounts are never included. Keep
-              a copy somewhere safe, for example once a month.
+              Download every business record your company owns in one file: customers, sales, invoices and
+              payments, stock at every branch, purchasing, accounting, payroll, projects and more. Uploaded
+              files are listed by name only. Passwords and connected Google accounts are never included.
+              Keep a copy somewhere safe, for example once a month.
             </p>
             <a
               href="/api/export/backup"

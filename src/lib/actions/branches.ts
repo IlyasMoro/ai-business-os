@@ -34,22 +34,27 @@ const text = (formData: FormData, name: string) => {
   return typeof v === "string" && v.trim() ? v : undefined;
 };
 
-export async function createBranch(formData: FormData) {
+export type BranchFormState = { message: string; field?: "code" } | undefined;
+
+/** Answers in the form instead of with a new page, so nothing typed is lost. */
+export async function createBranch(_state: BranchFormState, formData: FormData): Promise<BranchFormState> {
   const session = await requireAdmin(BASE);
   const validated = BranchSchema.safeParse({
     name: formData.get("name"),
     code: formData.get("code"),
     address: text(formData, "address"),
   });
-  if (!validated.success) redirect(`${BASE}?error=invalid`);
+  if (!validated.success) return { message: "Give the branch a name and a code of at most 12 letters or numbers." };
 
   await ensureMainBranch(session.companyId);
   const exists = await db.branch.findUnique({
     where: { companyId_code: { companyId: session.companyId, code: validated.data.code } },
-    select: { id: true },
+    select: { name: true },
   });
-  if (exists) redirect(`${BASE}?error=branch-duplicate`);
-  if (!(await canAddBranch(session.companyId))) redirect(`${BASE}?error=branch-limit`);
+  if (exists) return { message: `${exists.name} already uses the code ${validated.data.code}. Choose another one.`, field: "code" };
+  if (!(await canAddBranch(session.companyId))) {
+    return { message: "Your plan has no room for another active branch. Close one, or ask the owner to move to a bigger plan on the Billing page." };
+  }
 
   const branch = await db.branch.create({ data: { ...validated.data, companyId: session.companyId } });
   await logAudit(session.companyId, session.userId, "branch.created", "Branch", branch.id, { code: branch.code });

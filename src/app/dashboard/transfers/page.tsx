@@ -1,17 +1,20 @@
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
-import { ArrowRight, ArrowRightLeft, Plus } from "@/components/ui/icons";
+import { ArrowRight, ArrowRightLeft, Download, Plus, Search } from "@/components/ui/icons";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { getBranchContext } from "@/lib/branches";
 import { Badge, StatusBadge } from "@/components/ui-dark/badge";
 import { EmptyState } from "@/components/ui-dark/empty-state";
+import { fieldStyles } from "@/components/ui-dark/input";
+import { formatQty } from "@/lib/quantity";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { TRANSFER_TONE } from "@/lib/transfer-rules";
 
 export const metadata = { title: "Transfers" };
 
-export default async function TransfersPage() {
+export default async function TransfersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = (await searchParams).q?.trim() ?? "";
   const session = await verifySession();
   const ctx = await getBranchContext();
 
@@ -21,7 +24,20 @@ export default async function TransfersPage() {
   const transfers = await db.stockTransfer.findMany({
     where: {
       companyId: session.companyId,
-      ...(branchId ? { OR: [{ fromBranchId: branchId }, { toBranchId: branchId }] } : {}),
+      AND: [
+        branchId ? { OR: [{ fromBranchId: branchId }, { toBranchId: branchId }] } : {},
+        // By number, either branch, or a product that was moved.
+        q
+          ? {
+              OR: [
+                { transferNumber: { contains: q, mode: "insensitive" } },
+                { fromBranch: { name: { contains: q, mode: "insensitive" } } },
+                { toBranch: { name: { contains: q, mode: "insensitive" } } },
+                { items: { some: { product: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } } },
+              ],
+            }
+          : {},
+      ],
     },
     include: {
       fromBranch: { select: { name: true } },
@@ -48,19 +64,37 @@ export default async function TransfersPage() {
             )}
           </p>
         </div>
-        <Link href="/dashboard/transfers/new" className={buttonStyles("primary")}>
-          <Plus className="h-4 w-4" />
-          New transfer
-        </Link>
+        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+          <form method="GET" className="relative w-full min-w-48 sm:w-64 sm:flex-none">
+            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Search by number, branch or product"
+              type="search"
+              name="q"
+              placeholder="Number, branch or product..."
+              defaultValue={q}
+              className={fieldStyles("pl-9")}
+            />
+          </form>
+          <a href="/api/export/transfers" className={buttonStyles("secondary")}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </a>
+          <Link href="/dashboard/transfers/new" className={buttonStyles("primary")}>
+            <Plus className="h-4 w-4" />
+            New transfer
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-white/[0.09] glass light:border-white/80">
         {transfers.length === 0 ? (
           <EmptyState
             icon={ArrowRightLeft}
-            title="No transfers yet"
-            description="Send stock from one branch to another when one runs short and another has plenty."
-            action={{ href: "/dashboard/transfers/new", label: "New transfer" }}
+            title={q ? `Nothing found for "${q}"` : "No transfers yet"}
+            description={
+              q ? "Search by transfer number, branch or product." : "Send stock from one branch to another when one runs short and another has plenty."
+            }
+            action={q ? { href: "/dashboard/transfers", label: "Show all", variant: "secondary" } : { href: "/dashboard/transfers/new", label: "New transfer" }}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -93,7 +127,7 @@ export default async function TransfersPage() {
                       </span>
                     </td>
                     <td className="px-5 py-3 tabular-nums text-slate-300 light:text-slate-600">
-                      {t.items.reduce((s, i) => s + i.quantity, 0)}
+                      {formatQty(t.items.reduce((s, i) => s + i.quantity, 0))}
                     </td>
                     <td className="px-5 py-3">
                       <span className="inline-flex flex-wrap items-center gap-1.5">

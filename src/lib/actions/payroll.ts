@@ -6,6 +6,8 @@ import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { lockedWhere } from "@/lib/branches";
 import { logAudit } from "@/lib/audit";
+import { bookWages, unbookWages } from "@/lib/payroll-booking";
+import { formatDate } from "@/lib/utils";
 import { computeNetPay, computePayrollRunTotal } from "@/lib/payroll-math";
 import {
   PayrollRunSchema,
@@ -62,12 +64,27 @@ export async function updatePayrollRunStatus(payrollRunId: string, formData: For
     return;
   }
 
-  await db.payrollRun.update({
+  const run = await db.payrollRun.findUnique({
     where: { id: payrollRunId, companyId: session.companyId },
-    data: {
-      status: status as (typeof PayrollRunStatusValues)[number],
-      processedAt: status === "DRAFT" ? null : new Date(),
-    },
+    select: { status: true, periodStart: true, periodEnd: true },
+  });
+  if (!run || run.status === status) return;
+
+  await db.$transaction(async (tx) => {
+    // Only from the status just read: two clicks at once change it once.
+    const changed = await tx.payrollRun.updateMany({
+      where: { id: payrollRunId, companyId: session.companyId, status: run.status },
+      data: {
+        status: status as (typeof PayrollRunStatusValues)[number],
+        processedAt: status === "DRAFT" ? null : new Date(),
+      },
+    });
+    if (changed.count === 0) return;
+    if (status === "PAID") {
+      await bookWages(tx, session.companyId, payrollRunId, `${formatDate(run.periodStart)} to ${formatDate(run.periodEnd)}`);
+    } else if (run.status === "PAID") {
+      await unbookWages(tx, session.companyId, payrollRunId);
+    }
   });
 
   await logAudit(session.companyId, session.userId, "payroll_run.status_changed", "PayrollRun", payrollRunId, {
@@ -76,6 +93,7 @@ export async function updatePayrollRunStatus(payrollRunId: string, formData: For
 
   revalidatePath(`/dashboard/payroll/${payrollRunId}`);
   revalidatePath("/dashboard/payroll");
+  revalidatePath("/dashboard/accounting");
 }
 
 export async function duplicatePayrollRun(payrollRunId: string, formData: FormData) {
@@ -123,9 +141,11 @@ export async function duplicatePayrollRun(payrollRunId: string, formData: FormDa
 export async function deletePayrollRun(payrollRunId: string) {
   const session = await requireRole(["OWNER", "ADMIN"]);
 
-  await db.payrollRun.delete({
-    where: { id: payrollRunId, companyId: session.companyId },
+  // A paid run is what people were paid: it stays until it is moved back.
+  const { count } = await db.payrollRun.deleteMany({
+    where: { id: payrollRunId, companyId: session.companyId, status: { not: "PAID" } },
   });
+  if (count === 0) redirect(`/dashboard/payroll/${payrollRunId}?error=payroll-paid-locked`);
 
   revalidatePath("/dashboard/payroll");
   redirect("/dashboard/payroll");
@@ -150,10 +170,13 @@ export async function addPayrollItem(
 
   const payrollRun = await db.payrollRun.findUnique({
     where: { id: payrollRunId, companyId: session.companyId },
-    select: { id: true },
+    select: { status: true },
   });
   if (!payrollRun) {
     return { message: "Payroll run not found." };
+  }
+  if (payrollRun.status === "PAID") {
+    return { message: "This run is paid, so it can't change. Move it back to Processed first." };
   }
 
   const employee = await db.employee.findUnique({
@@ -188,9 +211,10 @@ export async function addPayrollItem(
 export async function removePayrollItem(payrollRunId: string, itemId: string) {
   const session = await requireRole(["OWNER", "ADMIN"]);
 
-  await db.payrollItem.delete({
-    where: { id: itemId, payrollRun: { companyId: session.companyId } },
+  const { count } = await db.payrollItem.deleteMany({
+    where: { id: itemId, payrollRunId, payrollRun: { companyId: session.companyId, status: { not: "PAID" } } },
   });
+  if (count === 0) redirect(`/dashboard/payroll/${payrollRunId}?error=payroll-paid-locked`);
 
   await recomputePayrollRunTotal(payrollRunId);
 

@@ -9,6 +9,7 @@ import { TransactionSchema, type TransactionFormState } from "@/lib/validation/a
 import { suggestTransactionCategory } from "@/lib/ai-categorize";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { takeAiRequest } from "@/lib/plan-limits";
+import { transactionSource } from "@/lib/transaction-source";
 import { checkCostObject, getControllingSettings } from "@/lib/controlling";
 
 /** Cost object and budget check shared by create and update. */
@@ -193,9 +194,16 @@ export async function updateTransaction(
   if ("error" in control) return { message: control.error };
   const existing = await db.transaction.findUnique({
     where: { id: transactionId, companyId: session.companyId },
-    select: { branchId: true },
+    select: { branchId: true, type: true, amount: true, date: true },
   });
-  const branchId = await transactionBranch(session.companyId, formData.get("branchId"), control.costCenterId, existing?.branchId);
+  if (!existing) return { message: "This transaction no longer exists." };
+  const source = await transactionSource(session.companyId, transactionId);
+  if (source?.kind === "payroll run") return { message: `This comes from ${source.label}, so it can't change here. ${source.undo}` };
+  const sameDay = existing.date.toISOString().slice(0, 10) === parsedDate.toISOString().slice(0, 10);
+  if (source && (rest.type !== existing.type || rest.amount !== existing.amount || !sameDay)) {
+    return { message: `The type, amount and date come from ${source.label}, so they can't change here. ${source.undo}` };
+  }
+  const branchId = await transactionBranch(session.companyId, formData.get("branchId"), control.costCenterId, existing.branchId);
   if (branchId === "invalid") return { message: "Choose an active branch, or company wide." };
 
   await db.transaction.update({
@@ -221,6 +229,8 @@ export async function updateTransaction(
 
 export async function deleteTransaction(transactionId: string) {
   const session = await requireRole(["OWNER", "ADMIN"]);
+
+  if (await transactionSource(session.companyId, transactionId)) redirect(`/dashboard/accounting/${transactionId}?error=transaction-linked`);
 
   await db.transaction.delete({
     where: { id: transactionId, companyId: session.companyId },

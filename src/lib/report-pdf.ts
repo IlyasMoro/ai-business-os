@@ -43,6 +43,8 @@ export type ReportMonth = { label: string; income: number; expense: number };
 export type BusinessReportData = {
   companyName: string;
   generatedAt: Date;
+  /** "1 Jul 2026 to 31 Dec 2026" */
+  period: string;
   totalIncome: number;
   totalExpense: number;
   monthly: ReportMonth[];
@@ -81,7 +83,7 @@ export async function generateBusinessReportPdf(data: BusinessReportData): Promi
   const nameSize = bold.widthOfTextAtSize(drawable(bold, data.companyName), 20) > 320 ? 13 : 20;
   text(wrapText(bold, data.companyName, nameSize, 320)[0], margin, nameSize, bold);
   y -= 22;
-  text(`Generated ${formatDate(data.generatedAt)} (trailing 6 months)`, margin, 10, font, COLOR.gray);
+  text(`${data.period} · generated ${formatDate(data.generatedAt)}`, margin, 10, font, COLOR.gray);
   y -= 30;
   page.drawLine({ start: { x: margin, y }, end: { x: 545, y }, thickness: 0.75, color: COLOR.lightGray });
   y -= 30;
@@ -89,9 +91,9 @@ export async function generateBusinessReportPdf(data: BusinessReportData): Promi
   // ---- KPI row ----
   const net = data.totalIncome - data.totalExpense;
   const kpis: [string, string, RGB][] = [
-    ["Income (6mo)", money(data.totalIncome), COLOR.emerald],
-    ["Expenses (6mo)", money(data.totalExpense), COLOR.red],
-    ["Net (6mo)", money(net), net >= 0 ? COLOR.black : COLOR.red],
+    ["Income", money(data.totalIncome), COLOR.emerald],
+    ["Expenses", money(data.totalExpense), COLOR.red],
+    ["Net", money(net), net >= 0 ? COLOR.black : COLOR.red],
   ];
   kpis.forEach(([label, value, color], i) => {
     const x = margin + i * 165;
@@ -130,6 +132,8 @@ export async function generateBusinessReportPdf(data: BusinessReportData): Promi
       height: Math.max(1, expenseH),
       color: COLOR.red,
     });
+    // Every second name when there are too many to fit side by side.
+    if (data.monthly.length > 12 && i % 2 === 1) return;
     page.drawText(m.label, {
       x: groupX - 10,
       y: chartBottom - 14,
@@ -159,7 +163,10 @@ export async function generateBusinessReportPdf(data: BusinessReportData): Promi
       for (const slice of slices) {
         if (slice.value <= 0) continue;
         const sweep = (slice.value / total) * Math.PI * 2;
-        page.drawSvgPath(pieSlicePath(centerX, cy, r, angle, angle + sweep), { x: 0, y: 0, color: slice.color });
+        // A path is measured down from the point it is placed at, so the slice
+        // is drawn around the centre itself. One slice alone is a full circle.
+        if (slice.value === total) page.drawEllipse({ x: centerX, y: cy, xScale: r, yScale: r, color: slice.color });
+        else page.drawSvgPath(pieSlicePath(0, 0, r, angle, angle + sweep), { x: centerX, y: cy, color: slice.color });
         angle += sweep;
       }
     }

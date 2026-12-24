@@ -174,6 +174,7 @@ export async function sendInvoiceEmail(invoiceId: string) {
     where: { id: invoiceId, companyId: session.companyId, ...(await lockedWhere()) },
     include: {
       customer: { select: { name: true, email: true } },
+      branch: { select: { address: true } },
       companyRef: { select: { name: true, logoData: true, logoMimeType: true } },
       lineItems: { include: { product: { select: { unit: true } } } },
     },
@@ -200,6 +201,7 @@ export async function sendInvoiceEmail(invoiceId: string) {
     amountPaid: invoice.amountPaid,
     amountCredited: invoice.amountCredited,
     companyName: invoice.companyRef.name,
+    companyAddress: invoice.branch?.address,
     customerName: invoice.customer.name,
     customerEmail: invoice.customer.email,
     lineItems: invoice.lineItems.map((l) => ({ ...l, unit: l.product?.unit })),

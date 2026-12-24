@@ -18,11 +18,14 @@ export function AutomationToggle({
   enabled,
   label,
   description,
+  needsEmail = false,
 }: {
   toggleKey: ToggleKey;
   enabled: boolean;
   label: string;
   description: string;
+  /** The rule sends email, and email can't be sent yet. */
+  needsEmail?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const hiddenRef = useRef<HTMLInputElement>(null);
@@ -31,7 +34,14 @@ export function AutomationToggle({
   return (
     <form ref={formRef} action={action} className="flex items-center justify-between gap-4 py-4">
       <div>
-        <p className="font-medium text-slate-50 light:text-slate-900">{label}</p>
+        <p className="font-medium text-slate-50 light:text-slate-900">
+          {label}
+          {needsEmail && (
+            <span className="ml-2 inline-block rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 align-middle text-xs font-medium text-amber-300 light:text-amber-700">
+              Needs email
+            </span>
+          )}
+        </p>
         <p className="mt-0.5 text-sm text-slate-400 light:text-slate-500">{description}</p>
       </div>
       <input ref={hiddenRef} type="hidden" name="enabled" defaultValue={enabled ? "true" : "false"} />

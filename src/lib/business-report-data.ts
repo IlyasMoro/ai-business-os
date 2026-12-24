@@ -1,7 +1,7 @@
 import "server-only";
 import { rgb } from "pdf-lib";
 import { db } from "@/lib/db";
-import { subMonths, startOfMonth, endOfMonth, format } from "date-fns";
+import { reportRange, type ReportRange } from "@/lib/report-range";
 import type { BusinessReportData, ReportSlice } from "@/lib/report-pdf";
 
 const HEX = { blue: "#3b82f6", amber: "#d97706", emerald: "#059669", red: "#ef4444", muted: "#64748b" };
@@ -27,23 +27,24 @@ const invoiceStatusColor: Record<(typeof invoiceStatusOrder)[number], string> = 
   OVERDUE: HEX.red,
 };
 
-/** Gathers the same 6-month snapshot the on-screen Reports page shows,
+/** Gathers the same snapshot the on-screen Reports page shows,
  * shaped for generateBusinessReportPdf. Shared by the on-demand download
  * route and the scheduled email so both paths can never drift apart. */
 export async function getBusinessReportData(
   companyId: string,
   companyName: string,
   /** One branch only (the on screen switcher); omitted means the whole company. */
-  branch: { id: string; name: string } | null = null
+  branch: { id: string; name: string } | null = null,
+  range: ReportRange = reportRange({})
 ): Promise<BusinessReportData> {
-  const sixMonthsAgo = startOfMonth(subMonths(new Date(), 5));
+  const date = { gte: range.from, lte: range.to };
   const inBranch = branch ? { branchId: branch.id } : {};
 
   const [orderGroups, invoiceGroups, transactions, company] = await Promise.all([
-    db.order.groupBy({ by: ["status"], where: { companyId, ...inBranch }, _count: { _all: true } }),
-    db.invoice.groupBy({ by: ["status"], where: { companyId, ...inBranch }, _count: { _all: true } }),
+    db.order.groupBy({ by: ["status"], where: { companyId, createdAt: date, ...inBranch }, _count: { _all: true } }),
+    db.invoice.groupBy({ by: ["status"], where: { companyId, issueDate: date, ...inBranch }, _count: { _all: true } }),
     db.transaction.findMany({
-      where: { companyId, date: { gte: sixMonthsAgo }, ...inBranch },
+      where: { companyId, date, ...inBranch },
       select: { type: true, amount: true, date: true },
     }),
     db.company.findUnique({ where: { id: companyId }, select: { logoData: true, logoMimeType: true } }),
@@ -52,13 +53,11 @@ export async function getBusinessReportData(
   const orderCountByStatus = new Map(orderGroups.map((g) => [g.status, g._count._all]));
   const invoiceCountByStatus = new Map(invoiceGroups.map((g) => [g.status, g._count._all]));
 
-  const months = Array.from({ length: 6 }).map((_, i) => startOfMonth(subMonths(new Date(), 5 - i)));
-  const monthly = months.map((monthStart) => {
-    const monthEnd = endOfMonth(monthStart);
-    const monthTx = transactions.filter((t) => t.date >= monthStart && t.date <= monthEnd);
+  const monthly = range.months.map((month) => {
+    const monthTx = transactions.filter((t) => t.date >= month.start && t.date <= month.end);
     const income = monthTx.filter((t) => t.type === "INCOME").reduce((s, t) => s + t.amount, 0);
     const expense = monthTx.filter((t) => t.type === "EXPENSE").reduce((s, t) => s + t.amount, 0);
-    return { label: format(monthStart, "MMM"), income, expense };
+    return { label: month.label, income, expense };
   });
 
   const totalIncome = monthly.reduce((s, m) => s + m.income, 0);
@@ -74,6 +73,7 @@ export async function getBusinessReportData(
   return {
     companyName: branch ? `${companyName}, ${branch.name}` : companyName,
     generatedAt: new Date(),
+    period: range.label,
     totalIncome,
     totalExpense,
     monthly,

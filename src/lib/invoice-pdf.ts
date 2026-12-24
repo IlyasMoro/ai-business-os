@@ -17,6 +17,8 @@ type InvoicePdfData = {
   amountPaid?: number;
   amountCredited?: number;
   companyName: string;
+  /** The branch's address, under the company name. */
+  companyAddress?: string | null;
   customerName: string;
   customerEmail: string | null;
   /** unit: shown after the quantity for weighed products (1.35 kg). */
@@ -105,6 +107,13 @@ export async function generateInvoicePdf(invoice: InvoicePdfData): Promise<Uint8
   for (const line of nameLines) {
     text(line, LEFT, nameSize, bold);
     y -= nameSize + 4;
+  }
+  if (invoice.companyAddress) {
+    y += nameSize + 4 - 15;
+    for (const line of wrapText(font, invoice.companyAddress, 10, 260)) {
+      text(line, LEFT, 10, font, gray);
+      y -= 13;
+    }
   }
   const afterName = y;
   y = top - 20;

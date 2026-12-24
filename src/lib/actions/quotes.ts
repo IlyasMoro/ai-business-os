@@ -186,6 +186,7 @@ export async function emailQuote(quoteId: string) {
     where: { id: quoteId, companyId: session.companyId, ...(await lockedWhere()), ...(await quoteScope()) },
     include: {
       customer: { select: { name: true, email: true } },
+      branch: { select: { address: true } },
       companyRef: { select: { name: true, logoData: true, logoMimeType: true } },
       items: { include: { product: { select: { name: true, unit: true } } } },
     },
@@ -206,6 +207,7 @@ export async function emailQuote(quoteId: string) {
     taxRate: 0,
     totalAmount: quote.totalAmount,
     companyName: quote.companyRef.name,
+    companyAddress: quote.branch?.address,
     customerName: quote.customer.name,
     customerEmail: quote.customer.email,
     lineItems: lines,

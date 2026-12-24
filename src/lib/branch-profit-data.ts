@@ -1,27 +1,23 @@
 import "server-only";
-import { startOfMonth, subMonths } from "date-fns";
 import { db } from "@/lib/db";
 import { profitByBranch } from "@/lib/branch-profit";
 
-/** Months the profit table covers, matching the rest of the Reports page. */
-export const PROFIT_MONTHS = 6;
-
 /**
- * Income, expenses and net per branch over the last six months. Always
+ * Income, expenses and net per branch in a period. Always
  * company wide: it exists to compare branches side by side.
  */
-export async function getProfitByBranch(companyId: string) {
-  const since = startOfMonth(subMonths(new Date(), PROFIT_MONTHS - 1));
+export async function getProfitByBranch(companyId: string, range: { from: Date; to: Date }) {
+  const date = { gte: range.from, lte: range.to };
   const [transactions, branches] = await Promise.all([
     db.transaction.findMany({
-      where: { companyId, date: { gte: since } },
+      where: { companyId, date },
       select: { type: true, amount: true, branchId: true },
     }),
     db.branch.findMany({
-      where: { companyId, OR: [{ active: true }, { transactions: { some: { date: { gte: since } } } }] },
+      where: { companyId, OR: [{ active: true }, { transactions: { some: { date } } }] },
       orderBy: [{ isMain: "desc" }, { name: "asc" }],
       select: { id: true, name: true },
     }),
   ]);
-  return { since, ...profitByBranch(transactions, branches) };
+  return profitByBranch(transactions, branches);
 }

@@ -15,6 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     where: { id, companyId: session.companyId, ...(await lockedWhere()), ...(await quoteScope()) },
     include: {
       customer: { select: { name: true, email: true } },
+      branch: { select: { address: true } },
       companyRef: { select: { name: true, logoData: true, logoMimeType: true } },
       items: { include: { product: { select: { name: true, unit: true } } } },
     },
@@ -30,6 +31,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     taxRate: 0,
     totalAmount: quote.totalAmount,
     companyName: quote.companyRef.name,
+    companyAddress: quote.branch?.address,
     customerName: quote.customer.name,
     customerEmail: quote.customer.email,
     lineItems: quote.items.map((i) => ({ description: i.product.name, quantity: i.quantity, unitPrice: i.unitPrice, unit: i.product.unit })),

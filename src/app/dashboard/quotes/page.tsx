@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { FileText, Plus } from "@/components/ui/icons";
+import { Download, FileText, Plus, Search } from "@/components/ui/icons";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { branchWhere } from "@/lib/branches";
-import { LinkButton } from "@/components/ui-dark/button";
+import { fieldStyles } from "@/components/ui-dark/input";
+import { buttonStyles, LinkButton } from "@/components/ui-dark/button";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { QuoteStatusBadge, money, shortDate } from "@/components/quotes/quote-parts";
@@ -16,9 +17,10 @@ export const metadata = { title: "Quotes" };
 const FILTERS: (QuoteDisplayStatus | "ALL")[] = ["ALL", "DRAFT", "SENT", "EXPIRED", "ACCEPTED", "DECLINED"];
 
 /** Every quote, newest first, with what is waiting on customers up top. */
-export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ status?: string; error?: string }> }) {
+export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ status?: string; error?: string; q?: string }> }) {
   const session = await verifySession();
-  const { status, error } = await searchParams;
+  const { status, error, q: rawQ } = await searchParams;
+  const q = rawQ?.trim() ?? "";
   const filter = FILTERS.find((f) => f === status) ?? "ALL";
 
   const quotes = await db.quote.findMany({
@@ -39,7 +41,14 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
 
   const now = new Date();
   const rows = quotes.map((q) => ({ ...q, shown: displayStatus(q, now) }));
-  const visible = filter === "ALL" ? rows : rows.filter((q) => q.shown === filter);
+  // Number or customer. The figures up top stay for every quote.
+  const needle = q.toLowerCase();
+  const found = q ? rows.filter((r) => r.quoteNumber.toLowerCase().includes(needle) || r.customer.name.toLowerCase().includes(needle)) : rows;
+  const visible = filter === "ALL" ? found : found.filter((r) => r.shown === filter);
+  const filterHref = (f: string) => {
+    const params = new URLSearchParams({ ...(f === "ALL" ? {} : { status: f }), ...(q ? { q } : {}) }).toString();
+    return params ? `/dashboard/quotes?${params}` : "/dashboard/quotes";
+  };
 
   const waiting = rows.filter((q) => q.shown === "SENT");
   const accepted = rows.filter((q) => q.shown === "ACCEPTED").length;
@@ -61,10 +70,27 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
           <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Quotes</h1>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">Price an offer, send it, and turn it into an order once accepted.</p>
         </div>
-        <LinkButton href="/dashboard/quotes/new">
-          <Plus className="h-4 w-4" />
-          New quote
-        </LinkButton>
+        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+          <form method="GET" className="relative w-full min-w-48 sm:w-64 sm:flex-none">
+            {filter !== "ALL" && <input type="hidden" name="status" value={filter} />}
+            <Search className="pointer-events-none absolute z-10 left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input aria-label="Search by number or customer"
+              type="search"
+              name="q"
+              placeholder="Number or customer..."
+              defaultValue={q}
+              className={fieldStyles("pl-9")}
+            />
+          </form>
+          <a href="/api/export/quotes" className={buttonStyles("secondary")}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </a>
+          <LinkButton href="/dashboard/quotes/new">
+            <Plus className="h-4 w-4" />
+            New quote
+          </LinkButton>
+        </div>
       </div>
 
       <div className="mt-4">
@@ -85,7 +111,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
         {FILTERS.map((f) => (
           <Link
             key={f}
-            href={f === "ALL" ? "/dashboard/quotes" : `/dashboard/quotes?status=${f}`}
+            href={filterHref(f)}
             aria-current={f === filter ? "page" : undefined}
             className={cn(
               "rounded-full px-3 py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400",
@@ -103,9 +129,9 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
         {visible.length === 0 ? (
           <EmptyState
             icon={FileText}
-            title={filter === "ALL" ? "No quotes yet" : `No ${QUOTE_STATUS_LABELS[filter].toLowerCase()} quotes`}
-            description={filter === "ALL" ? "Create a quote to send a customer prices before they order." : "Choose another filter to see the rest."}
-            action={filter === "ALL" ? { href: "/dashboard/quotes/new", label: "New quote" } : { href: "/dashboard/quotes", label: "Show all", variant: "secondary" }}
+            title={q ? `Nothing found for "${q}"` : filter === "ALL" ? "No quotes yet" : `No ${QUOTE_STATUS_LABELS[filter].toLowerCase()} quotes`}
+            description={q ? "Check the spelling, or search by quote number or customer name." : filter === "ALL" ? "Create a quote to send a customer prices before they order." : "Choose another filter to see the rest."}
+            action={filter === "ALL" && !q ? { href: "/dashboard/quotes/new", label: "New quote" } : { href: "/dashboard/quotes", label: "Show all", variant: "secondary" }}
           />
         ) : (
           <div className="overflow-x-auto">

@@ -8,7 +8,9 @@ import { Badge, StatusBadge } from "@/components/ui-dark/badge";
 import { LinkButton } from "@/components/ui-dark/button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { deleteTransaction } from "@/lib/actions/accounting";
-import { Pencil } from "@/components/ui/icons";
+import { ErrorBanner } from "@/components/ui/error-banner";
+import { transactionSource } from "@/lib/transaction-source";
+import { Lock, Pencil } from "@/components/ui/icons";
 import { BackButton } from "@/components/ui-dark/back-button";
 
 export const metadata = { title: "Transaction" };
@@ -23,10 +25,10 @@ export default async function TransactionDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ warning?: string; over?: string }>;
+  searchParams: Promise<{ warning?: string; over?: string; error?: string }>;
 }) {
   const { id } = await params;
-  const { warning, over } = await searchParams;
+  const { warning, over, error } = await searchParams;
   const session = await requireRole(["OWNER", "ADMIN"]);
 
   const transaction = await db.transaction.findUnique({
@@ -41,6 +43,7 @@ export default async function TransactionDetailPage({
   const multiBranch = (await db.branch.count({ where: { companyId: session.companyId, active: true } })) > 1;
 
   if (!transaction) notFound();
+  const source = await transactionSource(session.companyId, transaction.id);
 
   const sameCategory = await db.transaction.findMany({
     where: {
@@ -89,17 +92,34 @@ export default async function TransactionDetailPage({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <LinkButton
-              href={`/dashboard/accounting/${transaction.id}/edit`}
-              variant="secondary"
-              size="sm"
-            >
-              <Pencil className="h-4 w-4" />
-              Edit
-            </LinkButton>
-            <DeleteButton action={deleteTransaction.bind(null, transaction.id)} />
+            {source?.kind !== "payroll run" && (
+              <LinkButton
+                href={`/dashboard/accounting/${transaction.id}/edit`}
+                variant="secondary"
+                size="sm"
+              >
+                <Pencil className="h-4 w-4" />
+                Edit
+              </LinkButton>
+            )}
+            {!source && <DeleteButton action={deleteTransaction.bind(null, transaction.id)} />}
           </div>
         </div>
+        <div className="mt-4">
+          <ErrorBanner code={error} />
+        </div>
+        {source && (
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-white/[0.09] bg-white/[0.03] p-4 text-sm text-slate-300 light:border-slate-200 light:bg-slate-50 light:text-slate-600">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              Booked by{" "}
+              <Link href={source.href} className="text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
+                {source.label}
+              </Link>
+              , so it can&apos;t be deleted here. {source.undo}
+            </span>
+          </p>
+        )}
 
         {warning === "budget" && (
           <p className="mt-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-300 light:text-amber-800">

@@ -31,7 +31,7 @@ export const MODULES = [
   { key: "projects", label: "Projects", section: "Work Management" },
   { key: "automation", label: "Automation", section: "Work Management" },
   { key: "integrations", label: "Integrations", section: "Connectivity" },
-  { key: "edi", label: "EDI", section: "Connectivity" },
+  { key: "edi", label: "Retailer orders (EDI)", section: "Connectivity" },
   { key: "team", label: "Team and roles", section: "Administration" },
   { key: "branches", label: "Branches", section: "Administration" },
   { key: "settings", label: "Settings", section: "Administration" },

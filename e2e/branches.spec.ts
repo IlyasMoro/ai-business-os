@@ -259,8 +259,8 @@ test("money is booked per branch and Reports compares branch profit", async ({ p
   await expect(page.getByText(incomeCategory).first()).toBeVisible();
   await expect(page.getByText(expenseCategory).first()).toBeVisible();
   await page.goto("/dashboard/reports");
-  await expect(page.getByText(`over the last 6 months at ${branchName}`)).toBeVisible();
-  await expect(page.getByText("Net (6 months)").locator("xpath=following-sibling::p[1]")).toContainText("R 300");
+  await expect(page.getByText(`, at ${branchName}.`)).toBeVisible();
+  await expect(page.locator("main").getByText("Net", { exact: true }).first().locator("xpath=following-sibling::p[1]")).toContainText("R 300");
   const pdf = await page.request.get("/api/reports/pdf");
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");

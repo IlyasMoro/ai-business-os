@@ -12,7 +12,7 @@ import { PayrollRunStatusForm } from "@/components/payroll/payroll-run-status-fo
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { deletePayrollRun, removePayrollItem, duplicatePayrollRun } from "@/lib/actions/payroll";
 import { toDateInputValue, formatCurrency, formatDate } from "@/lib/utils";
-import { Download } from "@/components/ui/icons";
+import { Download, Lock } from "@/components/ui/icons";
 import { nextPeriod } from "@/lib/payroll-math";
 import { BackButton } from "@/components/ui-dark/back-button";
 
@@ -50,6 +50,13 @@ export default async function PayrollRunDetailPage({
     orderBy: { name: "asc" },
   });
 
+  const paid = payrollRun.status === "PAID";
+  // What paying this run booked in Accounting. Runs paid before AIBOS did
+  // that have none.
+  const booked = paid
+    ? await db.transaction.aggregate({ where: { companyId: session.companyId, id: { startsWith: `payroll-${payrollRun.id}-` } }, _sum: { amount: true } })
+    : null;
+
   const { start: nextPeriodStart, end: nextPeriodEnd } = nextPeriod(payrollRun.periodStart, payrollRun.periodEnd);
 
   return (
@@ -74,7 +81,7 @@ export default async function PayrollRunDetailPage({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <PayrollRunStatusForm payrollRunId={payrollRun.id} status={payrollRun.status} />
-            <DeleteButton action={deletePayrollRun.bind(null, payrollRun.id)} />
+            {!paid && <DeleteButton action={deletePayrollRun.bind(null, payrollRun.id)} />}
           </div>
         </div>
 
@@ -99,17 +106,45 @@ export default async function PayrollRunDetailPage({
                         <Download className="h-4 w-4" />
                         Payslip
                       </LinkButton>
-                      <DeleteButton
-                        action={removePayrollItem.bind(null, payrollRun.id, item.id)}
-                        confirmMessage="Remove this payroll item?"
-                        label=""
-                      />
+                      {!paid && (
+                        <DeleteButton
+                          action={removePayrollItem.bind(null, payrollRun.id, item.id)}
+                          confirmMessage="Remove this payroll item?"
+                          label=""
+                        />
+                      )}
                     </div>
                   </li>
                 ))}
               </ul>
             )}
+            {paid ? (
+              <p className="flex items-start gap-2 rounded-xl border border-white/[0.09] bg-white/[0.03] p-4 text-sm text-slate-300 light:border-slate-200 light:bg-slate-50 light:text-slate-600">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Paid runs are locked.{" "}
+                  {booked?._sum.amount ? (
+                    <>
+                      {formatCurrency(booked._sum.amount)} in wages, before deductions, is in{" "}
+                      <Link href="/dashboard/accounting?q=Wages" className="text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
+                        Accounting
+                      </Link>
+                      .
+                    </>
+                  ) : (
+                    "Its wages were not added to Accounting automatically."
+                  )}{" "}
+                  To correct something, move the run back to Processed.
+                </span>
+              </p>
+            ) : (
+              <>
             <PayrollItemForm payrollRunId={payrollRun.id} periodEnd={toDateInputValue(payrollRun.periodEnd)} days={Math.round((payrollRun.periodEnd.getTime() - payrollRun.periodStart.getTime()) / 86_400_000) + 1} employees={employees} />
+                <p className="mt-3 text-xs text-slate-400 light:text-slate-500">
+                  Choosing Paid locks the run and adds the wages to Accounting, so don&apos;t type them in there as well.
+                </p>
+              </>
+            )}
             <p className="mt-4 text-right text-sm font-semibold tabular-nums text-amber-400 light:text-amber-800">
               Total: {formatCurrency(payrollRun.totalAmount)}
             </p>

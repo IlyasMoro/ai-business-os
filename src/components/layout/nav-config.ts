@@ -143,7 +143,7 @@ export const navGroups: NavGroup[] = [
     color: "#9085e9",
     icon: ConnectIcon,
     items: [
-      { href: "/dashboard/edi", label: "EDI", icon: EdiIcon, roles: ["OWNER", "ADMIN"], description: "Orders and invoices exchanged with partners" },
+      { href: "/dashboard/edi", label: "Retailer orders", icon: EdiIcon, roles: ["OWNER", "ADMIN"], description: "EDI files with big retailers and suppliers" },
     ],
   },
   {

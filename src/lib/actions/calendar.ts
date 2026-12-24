@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { verifySession, hasRole } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { monthKey } from "@/lib/month-grid";
 import { CalendarEventSchema } from "@/lib/validation/calendar";
 
 export async function createCalendarEvent(formData: FormData) {
@@ -36,8 +37,9 @@ export async function createCalendarEvent(formData: FormData) {
     },
   });
 
+  // Opens the month the event is in, so it can be seen straight away.
   revalidatePath("/dashboard/calendar");
-  redirect("/dashboard/calendar");
+  redirect(`/dashboard/calendar?month=${monthKey(startDate)}`);
 }
 
 export async function deleteCalendarEvent(eventId: string) {

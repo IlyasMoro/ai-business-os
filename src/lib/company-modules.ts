@@ -33,7 +33,7 @@ export const SWITCHABLE_MODULES: SwitchableModule[] = [
   { key: "payroll", label: "Payroll", description: "Pay runs and payslips", section: "People", store: "company" },
   { key: "projects", label: "Projects", description: "Projects, tasks and progress", section: "Work Management", store: "company" },
   { key: "automation", label: "Automation", description: "Rules that run tasks for you", section: "Work Management", store: "company" },
-  { key: "edi", label: "EDI", description: "Orders and invoices exchanged with trading partners", section: "Connectivity", store: "edi" },
+  { key: "edi", label: "Retailer orders (EDI)", description: "Orders and invoices exchanged with trading partners", section: "Connectivity", store: "edi" },
 ];
 
 const COMPANY_KEYS = new Set<string>(SWITCHABLE_MODULES.map((m) => m.key));

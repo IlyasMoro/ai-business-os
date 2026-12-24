@@ -42,7 +42,7 @@ export type ScoredBranch = BranchFigures & {
   score: number;
   rank: number;
   status: BranchStatus;
-  /** Short reasons behind an "attention" status. */
+  /** Short notes on what to look at. On their own they don't change the status. */
   flags: string[];
 };
 
@@ -63,8 +63,10 @@ function spread(value: number, all: number[]) {
  * Scores every branch against the others: margin (35%), growth (30%), size
  * of revenue (15%), and how clean it runs (20%: overdue money, expiring
  * stock and empty shelves, each relative to its own revenue). Branches are
- * ranked by score; the best is "top", and a branch is "attention" when it
- * loses money, shrinks fast, or carries real overdue or expiring amounts.
+ * ranked by score; the best is "top". A branch is "attention" for something
+ * serious (it loses money, shrinks fast, or a tenth of its revenue is overdue
+ * or expiring) or for several smaller things at once. One smaller thing is
+ * only a note, or every branch would always need attention.
  */
 export function scoreBranches(rows: BranchFigures[]): ScoredBranch[] {
   if (rows.length === 0) return [];
@@ -104,15 +106,20 @@ export function scoreBranches(rows: BranchFigures[]): ScoredBranch[] {
     if (b.revenue > 0 && b.overdue / b.revenue >= 0.05) flags.push(`${money(b.overdue)} overdue`);
     if (b.revenue > 0 && b.expiring / b.revenue >= 0.03) flags.push(`${money(b.expiring)} expiring soon`);
     if (b.lowStock >= 3) flags.push(`${b.lowStock} items low`);
+    const serious =
+      b.net < 0 ||
+      (b.growthPct !== null && b.growthPct <= -5) ||
+      (b.revenue > 0 && (b.overdue / b.revenue >= 0.1 || b.expiring / b.revenue >= 0.1)) ||
+      b.lowStock >= 10;
     const { risk: _risk, ...rest } = b;
     void _risk;
-    return { ...rest, score: Math.round(score), flags, rank: 0, status: "steady" as BranchStatus };
+    return { ...rest, score: Math.round(score), flags, rank: 0, status: (serious || flags.length >= 2 ? "attention" : "steady") as BranchStatus };
   });
 
   scored.sort((a, b) => b.score - a.score || b.revenue - a.revenue);
   scored.forEach((s, i) => {
     s.rank = i + 1;
-    s.status = s.flags.length > 0 ? "attention" : i === 0 && rows.length > 1 ? "top" : "steady";
+    if (i === 0 && rows.length > 1 && s.status === "steady") s.status = "top";
   });
   return scored;
 }
