@@ -24,7 +24,7 @@ const TRUST = [
   {
     icon: ShieldCheck,
     title: "AI that asks first",
-    text: "Every action the AI Copilot proposes waits for an owner or admin to approve it.",
+    text: "Every action the AI assistant proposes waits for an owner or admin to approve it.",
     link: { href: "#faq", label: "See how approvals work" },
   },
   {
@@ -57,7 +57,7 @@ const STATS = [
 export const metadata: Metadata = {
   title: { absolute: "AIBOS by Synmart: ERP system with CRM, invoicing, inventory, payroll and AI" },
   description:
-    "Run CRM, sales, inventory, accounting, HR, payroll and invoicing in one workspace, with an AI Copilot that proposes actions and waits for your approval. 14 day free trial, no credit card.",
+    "Run CRM, sales, inventory, accounting, HR, payroll and invoicing in one workspace, with an AI assistant that proposes actions and waits for your approval. 14 day free trial, no credit card.",
 };
 
 function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
@@ -108,7 +108,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Product shot overlapping the hero, with the AI Copilot shown as a
+        {/* Product shot overlapping the hero, with the AI assistant shown as a
             live widget on top of it. */}
         <section id="copilot" className="scroll-mt-24">
           <div className={styles.shot}>

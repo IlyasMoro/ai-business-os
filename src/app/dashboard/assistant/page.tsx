@@ -9,7 +9,7 @@ import { getCopilotBrief } from "@/lib/copilot-brief";
 import { canOpenModule } from "@/lib/role-access";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 
-export const metadata = { title: "AI Copilot" };
+export const metadata = { title: "AIBOS Assistant" };
 
 export default async function AssistantPage() {
   const session = await verifySession();
@@ -59,10 +59,10 @@ export default async function AssistantPage() {
       <div className="border-b border-white/[0.06] px-4 py-3 light:border-slate-900/[0.06] sm:px-6">
         <div className="mx-auto flex flex-wrap max-w-3xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            {/* The AIBOS logo's centre point: the Copilot every department feeds. */}
+            {/* The AIBOS logo's centre point: the assistant every department feeds. */}
             <CopilotMark className="h-8 w-8" />
             <div>
-              <h1 className="text-xl font-semibold text-slate-50 light:text-slate-900">AI Copilot</h1>
+              <h1 className="text-xl font-semibold text-slate-50 light:text-slate-900">AIBOS Assistant</h1>
             </div>
           </div>
           {chatMessages.length > 0 && (

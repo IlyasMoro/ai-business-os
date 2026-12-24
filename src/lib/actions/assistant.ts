@@ -26,7 +26,7 @@ export async function sendChatMessage(
 ): Promise<ChatMessageFormState> {
   const session = await verifySession();
   if (!canOpenModule(session, "assistant")) {
-    return { message: "Your role doesn't include the Copilot." };
+    return { message: "Your role doesn't include the assistant." };
   }
 
   const validated = ChatMessageSchema.safeParse({
@@ -78,7 +78,7 @@ export async function sendChatMessage(
     })
   ).reverse();
 
-  // The Copilot sees what the user sees: the branch in the top bar switcher,
+  // The assistant sees what the user sees: the branch in the top bar switcher,
   // and only the modules their role opens.
   const { viewBranch } = await getBranchContext();
   const can = (key: ModuleKey) => canOpenModule(session, key);

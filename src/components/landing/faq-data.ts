@@ -27,7 +27,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Product",
     items: [
       {
-        q: "What can the AI Copilot do?",
+        q: "What can the AI assistant do?",
         a: "It answers questions about your live business data, such as which invoices are overdue, which deals might close this month or which products are running low, and it can draft actions like a task or a payment reminder.",
       },
       {
@@ -81,7 +81,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Is my company's data private?",
-        a: "Yes. It is kept separate from every other company, and we never sell it or use it to train AI models for other customers. When you ask the AI Copilot something, only the relevant parts go to our AI provider to answer you.",
+        a: "Yes. It is kept separate from every other company, and we never sell it or use it to train AI models for other customers. When you ask the AI assistant something, only the relevant parts go to our AI provider to answer you.",
       },
       {
         q: "Who can see payroll and accounting?",

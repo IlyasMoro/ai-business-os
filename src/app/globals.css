@@ -745,7 +745,7 @@ select option {
 
 /* Sign in panel: the made up dashboard comes alive once, on load. Tiles
    rise in one by one, the sales line draws itself, its fill fades in
-   after it, and the Copilot suggestion slides in last, as if it had just
+   after it, and the assistant suggestion slides in last, as if it had just
    thought of it. Nothing moves for people who turn motion off. */
 @keyframes auth-rise {
   from { opacity: 0; transform: translateY(14px); }

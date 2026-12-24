@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const description = "AIBOS is the ERP system from Synmart: sales, stock, finance, payroll and an AI Copilot in one place.";
+const description = "AIBOS is the ERP system from Synmart: sales, stock, finance, payroll and an AI assistant in one place.";
 const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {

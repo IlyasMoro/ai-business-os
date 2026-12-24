@@ -8,7 +8,7 @@ import { effectiveReorderLevel } from "@/lib/stock-levels";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { FindProductArgs, SpendingArgs } from "@/lib/validation/ai-actions";
 
-/* What the Copilot can look up in stock, orders, buying, spending and the
+/* What the assistant can look up in stock, orders, buying, spending and the
    team. Read only. Amounts and dates come ready to quote. lib/ai.ts has
    already checked that the member's role opens the module (TOOL_MODULE). */
 

@@ -236,7 +236,7 @@ export function NavLinks({
             : "text-slate-100 hover:bg-white/[0.07] hover:text-white light:text-slate-800 light:hover:bg-slate-900/5 light:hover:text-slate-950",
         )}
       >
-        {/* The AI Copilot keeps its own brand mark exactly as designed. */}
+        {/* The AI assistant keeps its own brand mark exactly as designed. */}
         {item.icon === CopilotMark ? (
           <item.icon
             className={cn(

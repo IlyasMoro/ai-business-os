@@ -2,7 +2,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The AI Copilot's mark: the bright centre point of the AIBOS logo with the
+ * The AI assistant's mark: the bright centre point of the AIBOS logo with the
  * eight spokes that join it to the departments. Drawn as SVG so it stays
  * sharp at any size; size it with className (h-4 w-4, h-6 w-6, ...).
  */

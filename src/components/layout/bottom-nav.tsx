@@ -15,7 +15,7 @@ export const OPEN_MENU_EVENT = "aibos:open-menu";
 const ITEMS: { href: string; label: string; icon: NavIcon; color: string }[] = [
   { href: "/dashboard", label: "Home", icon: HomeIcon, color: "#22d3ee" },
   { href: "/dashboard/sales", label: "Sales", icon: OrdersIcon, color: "#5aa2f5" },
-  { href: "/dashboard/assistant", label: "Copilot", icon: CopilotMark, color: "#38bdf8" },
+  { href: "/dashboard/assistant", label: "Assistant", icon: CopilotMark, color: "#38bdf8" },
   { href: "/dashboard/invoicing", label: "Invoices", icon: InvoicingIcon, color: "#34c98f" },
 ];
 
@@ -30,7 +30,7 @@ export function BottomNav({ hiddenHrefs = [], badges = {}, copilot = false }: { 
         const badge = badges[href];
         return (
           <Link key={href} href={href} aria-current={here ? "page" : undefined} className={cn(tile, here && "is-here")} style={{ "--c": color } as React.CSSProperties}
-            // The Copilot opens over the page instead of leaving it.
+            // The assistant opens over the page instead of leaving it.
             onClick={copilot && href === "/dashboard/assistant" && !here ? (e) => { e.preventDefault(); window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT)); } : undefined}>
             <span className="menu-gem">
               <Icon className="h-[28px] w-[28px]" />

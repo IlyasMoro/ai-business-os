@@ -1,4 +1,4 @@
-/* Brings AI Copilot replies into the app's house style. The model often
+/* Brings AI assistant replies into the app's house style. The model often
    writes numbers with narrow spaces ("R 3 292.03") and joins words with
    special hyphens ("Past‑due"); the app writes R 3,292.03 and uses no
    hyphens or dashes in text people read. Pure, so it can be tested. */

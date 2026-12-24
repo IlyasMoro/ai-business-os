@@ -171,7 +171,7 @@ export async function runReadTool(companyId: string, name: string, rawArgs: unkn
   }
 }
 
-/** Campaign results for the Copilot, best revenue first. Company wide:
+/** Campaign results for the assistant, best revenue first. Company wide:
  * campaigns have no branch. */
 async function campaignReport(companyId: string, filter: { name?: string | null; status?: "DRAFT" | "ACTIVE" | "PAUSED" | "COMPLETED" | null }) {
   const campaigns = await getCampaignsWithStats(companyId, {
@@ -195,7 +195,7 @@ async function campaignReport(companyId: string, filter: { name?: string | null;
   };
 }
 
-/** The CRM pipeline for the Copilot. Deals have no branch, so this is
+/** The CRM pipeline for the assistant. Deals have no branch, so this is
  * company wide whatever the switcher says. */
 async function pipelineReport(companyId: string, closing?: "this_month" | "next_month" | "this_quarter" | "overdue") {
   const now = new Date();
@@ -264,7 +264,7 @@ async function pipelineReport(companyId: string, closing?: "this_month" | "next_
 }
 
 /** Trailing 3-month average of recorded income — a rough trend estimate, not
- * a guarantee. Shared by the AI Copilot's forecast tool and the Reports page. */
+ * a guarantee. Shared by the AI assistant's forecast tool and the Reports page. */
 export async function forecastNextMonthRevenue(companyId: string, branchId: string | null = null) {
   // Finished months only: the current one is still filling up.
   const months = [3, 2, 1].map((n) => ({
@@ -303,7 +303,7 @@ async function getOrCreateAiFollowUpsProject(companyId: string) {
   if (existing) return existing.id;
 
   const created = await db.project.create({
-    data: { companyId, name: "AI follow ups", description: "Follow up tasks suggested by the AI Copilot." },
+    data: { companyId, name: "AI follow ups", description: "Follow up tasks suggested by the AI assistant." },
     select: { id: true },
   });
   return created.id;

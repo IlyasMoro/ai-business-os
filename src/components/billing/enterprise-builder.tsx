@@ -148,7 +148,7 @@ export function EnterpriseBuilder({
 
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className={tone.label}>AI Copilot requests a month</p>
+            <p className={tone.label}>AI assistant requests a month</p>
             <p className={cn("text-xs", tone.muted)}>
               {ENTERPRISE.aiIncluded.toLocaleString("en-US")} included, then ${ENTERPRISE.aiPackPrice} per {ENTERPRISE.aiPackSize}
             </p>

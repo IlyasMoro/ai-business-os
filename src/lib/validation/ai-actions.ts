@@ -285,7 +285,7 @@ export function isKnownTool(name: string) {
   return TOOL_DEFINITIONS.some((tool) => tool.function?.name === name);
 }
 
-/** The module each tool reads or changes. The Copilot only offers, and
+/** The module each tool reads or changes. The assistant only offers, and
  * only runs, the tools for modules the member can open, so it never
  * becomes a way around their role. */
 export const TOOL_MODULE: Record<string, ModuleKey> = {

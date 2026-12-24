@@ -172,8 +172,8 @@ export function CopilotChat({
           name="content"
           rows={large ? 2 : 1}
           maxLength={MAX_LENGTH}
-          placeholder={panel ? "Ask about this page or your business..." : large ? "Ask anything about your business" : "Ask a follow up"}
-          aria-label="Message the AI Copilot"
+          placeholder={panel ? "Ask about this page..." : large ? "Ask anything about your business" : "Ask a follow up"}
+          aria-label="Ask AIBOS"
           onInput={resizeInput}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -219,7 +219,7 @@ export function CopilotChat({
         </div>
       </div>
       {(state?.errors?.content || state?.message) && <p className="mt-2 text-sm text-red-400 light:text-red-600">{state?.errors?.content?.[0] ?? state?.message}</p>}
-      {!large && <p className="mt-2 text-center text-xs text-slate-500">The Copilot can make mistakes, and every change it proposes waits for approval.</p>}
+      {!large && <p className="mt-2 text-center text-xs text-slate-500">The assistant can make mistakes, and every change it proposes waits for approval.</p>}
     </form>
   );
 
@@ -373,7 +373,7 @@ function Prompts({ prompts, onPick }: { prompts: string[]; onPick: (prompt: stri
 
 function TypingIndicator() {
   return (
-    <div className="flex gap-3" role="status" aria-label="The Copilot is thinking">
+    <div className="flex gap-3" role="status" aria-label="The assistant is thinking">
       <Avatar />
       <div className="flex items-center gap-1 pt-3">
         {[0, 150, 300].map((delay) => (

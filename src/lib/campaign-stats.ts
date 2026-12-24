@@ -1,5 +1,5 @@
 /* Campaign results shared by the campaign pages, Reports, the CSV export and
-   the AI Copilot. No database access here (see lib/campaign-data.ts).
+   the AI assistant. No database access here (see lib/campaign-data.ts).
 
    A campaign's leads are the customers attributed to it. Their results:
    - won deals and won value, from the CRM pipeline;

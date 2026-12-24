@@ -83,7 +83,7 @@ const ALSO_KNOWN_AS: Record<string, string> = {
  * Ctrl K (Cmd K on a Mac) search over every page this user can open and
  * the company's records. It understands "overdue invoices" and "orders this
  * week" (lib/search-query.ts), forgives typos, and passes a question on to
- * the Copilot. Arrow keys move, Enter opens, Escape closes.
+ * the assistant. Arrow keys move, Enter opens, Escape closes.
  */
 export function CommandPalette({
   role,
@@ -242,10 +242,10 @@ function SearchDialog({
       return [...recentRows, ...quick, ...pageRows];
     }
     // Best first: "new ..." creates, a name typed in full opens its page,
-    // anything else is more likely a record. A question goes to the Copilot.
+    // anything else is more likely a record. A question goes to the assistant.
     const askRow: Row[] =
       canAsk && words.length > 1
-        ? [{ key: "ask", group: "Copilot", title: `Ask: ${query.trim()}`, detail: "Answers from your own data, in the side panel", href: "", icon: CopilotMark, ask: query.trim() }]
+        ? [{ key: "ask", group: "Ask AIBOS", title: `Ask: ${query.trim()}`, detail: "Answers from your own data, in the side panel", href: "", icon: CopilotMark, ask: query.trim() }]
         : [];
     const question = looksLikeQuestion(query);
     const creating = words[0] === "new" || words[0] === "create" || words[0] === "add";

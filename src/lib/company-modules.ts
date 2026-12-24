@@ -19,7 +19,7 @@ export type SwitchableModule = {
 /** Everyday core modules (Dashboard, CRM, Sales, Invoicing, Inventory and
  * the settings pages) can't be switched off; everything else can. */
 export const SWITCHABLE_MODULES: SwitchableModule[] = [
-  { key: "assistant", label: "AI Copilot", description: "Ask questions and get suggested next steps", section: "Everyday", store: "company" },
+  { key: "assistant", label: "AI Assistant", description: "Ask questions and get suggested next steps", section: "Everyday", store: "company" },
   { key: "calendar", label: "Calendar", description: "Due dates, tasks and follow ups in one place", section: "Everyday", store: "company" },
   { key: "marketing", label: "Marketing", description: "Campaigns, budgets and the leads they bring", section: "Customers and Sales", store: "company" },
   { key: "quotes", label: "Quotes", description: "Price offers customers accept online", section: "Customers and Sales", store: "company" },

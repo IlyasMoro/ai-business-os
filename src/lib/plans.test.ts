@@ -27,7 +27,7 @@ describe("plans", () => {
     LISTED_PLANS.forEach((plan, i) => {
       const text = plan.features.join(" | ");
       expect(text).toContain(`Up to ${fmt(plan.users)} users`);
-      expect(text).toContain(`AI Copilot with ${fmt(plan.aiRequests)} requests a month`);
+      expect(text).toContain(`AI assistant with ${fmt(plan.aiRequests)} requests a month`);
       // Cards list what's new over the plan before, so branches appear
       // only where the allowance changes.
       if (i === 0 || plan.branches !== LISTED_PLANS[i - 1].branches) {
@@ -41,7 +41,7 @@ describe("plans", () => {
   it("shows the same numbers in the comparison table", () => {
     // The last column is Enterprise, built per client from unit prices.
     expect(row("Users included").values).toEqual([...LISTED_PLANS.map((p) => String(p.users)), "40 to 500"]);
-    expect(row("AI Copilot requests a month").values).toEqual([...LISTED_PLANS.map((p) => fmt(p.aiRequests)), "2,000 and up"]);
+    expect(row("AI assistant requests a month").values).toEqual([...LISTED_PLANS.map((p) => fmt(p.aiRequests)), "2,000 and up"]);
     expect(row("Branches").values).toEqual(["1", "Up to 3", "3, then $25 each"]);
     expect(row("Extra users, each a month").values).toEqual([...LISTED_PLANS.map(() => `$${EXTRA_USER_PRICE}`), "$16"]);
   });

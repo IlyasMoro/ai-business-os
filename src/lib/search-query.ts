@@ -128,7 +128,7 @@ export function parseSearch(input: string, now = new Date()): ParsedQuery {
   return { kinds: kinds.size ? [...kinds] : null, filter, from, to, min, max, words };
 }
 
-/** True when it reads like a question for the Copilot rather than a name. */
+/** True when it reads like a question for the assistant rather than a name. */
 export function looksLikeQuestion(input: string): boolean {
   const q = input.trim().toLowerCase();
   return q.endsWith("?") || /^(who|what|which|when|why|how|where|should|can|could|do|does|did|is|are|summari[sz]e|explain|compare|send|create|draft|remind)\b/.test(q) && q.split(/\s+/).length >= 3;

@@ -119,7 +119,7 @@ export function SaleStory() {
       <div className="mt-9 flex items-start gap-4 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.07] p-4 sm:items-center sm:p-5">
         <CopilotMark className="h-11 w-11" />
         <p className="text-[0.95rem] leading-relaxed text-white/80">
-          <b className="font-bold text-white">The AI Copilot helps you get paid.</b> Ask it which invoices are overdue. It prepares the reminder, and nothing is sent until you approve it.
+          <b className="font-bold text-white">The AI assistant helps you get paid.</b> Ask it which invoices are overdue. It prepares the reminder, and nothing is sent until you approve it.
         </p>
       </div>
 

@@ -123,7 +123,7 @@ function Backdrop() {
 }
 
 /* A small, made up glimpse of the dashboard: two tiles, a trend line and a
-   Copilot suggestion waiting for approval. Decorative only. */
+   assistant suggestion waiting for approval. Decorative only. */
 function AppPreview() {
   return (
     <div className="relative mb-24 mt-8 max-w-lg" aria-hidden>
@@ -155,7 +155,7 @@ function AppPreview() {
       <div className="auth-slide-in absolute -bottom-[5.5rem] -right-4 w-72 rounded-xl border border-white/10 bg-[#101c3d]/90 p-4 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl xl:-right-10">
         <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
           <CopilotMark className="h-4 w-4" />
-          AI Copilot
+          AIBOS Assistant
         </div>
         <p className="mt-2 text-sm leading-snug text-white/85">3 invoices are overdue. Send a friendly reminder to each customer?</p>
         <div className="mt-3 flex gap-2">

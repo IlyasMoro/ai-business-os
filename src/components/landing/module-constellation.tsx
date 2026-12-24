@@ -17,7 +17,7 @@ import { CopilotMark } from "@/components/brand/copilot-mark";
 import { cn } from "@/lib/utils";
 
 /* The AIBOS mark, told as a story: each of the eight outer dots is one of
-   the menu's department groups, and the center dot is the AI Copilot they
+   the menu's department groups, and the center dot is the AI assistant they
    all feed. Mirrors navGroups in components/layout/nav-config.ts. */
 
 type Node = {
@@ -31,9 +31,9 @@ type Node = {
 };
 
 const CORE: Node = {
-  name: "AI Copilot",
+  name: "AI Assistant",
   tagline: "Reads every department, answers in plain language, and always asks before it acts.",
-  modules: ["Dashboard", "AI Copilot", "Calendar"],
+  modules: ["Dashboard", "AI Assistant", "Calendar"],
   points: ["Answers questions from your live data", "Proposes tasks, emails and orders", "Nothing changes until you approve"],
   icon: CopilotMark,
   color: "#67e8f9",
@@ -135,7 +135,7 @@ export function ModuleConstellation() {
   const [lastPick, setLastPick] = useState(0);
 
   // Tour the eight departments on its own until the visitor takes over.
-  // The AI Copilot at the center is always lit, so it is not a stop.
+  // The AI assistant at the center is always lit, so it is not a stop.
   useEffect(() => {
     if (reducedMotion || paused) return;
     const id = window.setInterval(() => setActive((i) => (i % DEPARTMENTS.length) + 1), 6000);
@@ -306,7 +306,7 @@ export function ModuleConstellation() {
         </div>
 
         {/* One dash per department, in its colour when shown; each jumps to
-            it. The AI Copilot is the center, not a step. */}
+            it. The AI assistant is the center, not a step. */}
         <div className="mt-auto pt-8">
           <div className="flex gap-1.5">
             {DEPARTMENTS.map((dept, n) => {
@@ -331,7 +331,7 @@ export function ModuleConstellation() {
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-white/50">Tap a department, or the AI Copilot in the middle, to explore.</p>
+          <p className="mt-2 text-xs text-white/50">Tap a department, or the AI assistant in the middle, to explore.</p>
         </div>
       </div>
     </div>

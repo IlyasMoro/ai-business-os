@@ -11,7 +11,7 @@ const OPENAI_FALLBACK_MODEL = "gpt-4o-mini";
 
 /** The Groq model every AI feature uses. Groq retires models regularly (the
  * Llama 3.3 models this app started on are gone), so it lives in one place;
- * `openai/gpt-oss-120b` supports the tool calling the Copilot depends on. */
+ * `openai/gpt-oss-120b` supports the tool calling the assistant depends on. */
 export const GROQ_MODEL = "openai/gpt-oss-120b";
 
 type ChatCompletionParams = {

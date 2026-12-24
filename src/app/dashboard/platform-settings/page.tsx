@@ -123,10 +123,10 @@ export default async function PlatformSettingsPage({
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <p className="font-semibold text-slate-50 light:text-slate-900">AI Copilot (Groq)</p>
+              <p className="font-semibold text-slate-50 light:text-slate-900">AI Assistant (Groq)</p>
               <p className="text-sm text-slate-400 light:text-slate-500">
                 {groqConfigured
-                  ? "Configured. Used by every company's AI Copilot chat and by automatic transaction/ticket categorization."
+                  ? "Configured. Used by every company's AI assistant chat and by automatic transaction/ticket categorization."
                   : "Not configured here, so the GROQ_API_KEY environment variable is used if it is set."}
               </p>
             </div>
@@ -168,11 +168,11 @@ export default async function PlatformSettingsPage({
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div>
-              <p className="font-semibold text-slate-50 light:text-slate-900">AI Copilot fallback (OpenAI)</p>
+              <p className="font-semibold text-slate-50 light:text-slate-900">AI Assistant fallback (OpenAI)</p>
               <p className="text-sm text-slate-400 light:text-slate-500">
                 {openaiConfigured
                   ? "Configured. If a Groq request fails (an outage, for example), it automatically retries once against OpenAI (gpt-4o-mini) instead of failing outright."
-                  : "Not configured. If Groq is unreachable, the AI Copilot and automatic categorization simply fail until Groq recovers."}
+                  : "Not configured. If Groq is unreachable, the AI assistant and automatic categorization simply fail until Groq recovers."}
               </p>
             </div>
           </div>

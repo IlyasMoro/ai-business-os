@@ -32,7 +32,7 @@ export type Plan = {
   extraUsers: boolean;
   /** Branches allowed; null means unlimited. */
   branches: number | null;
-  /** AI Copilot requests a month. */
+  /** AI assistant requests a month. */
   aiRequests: number;
   /** Set to false on an Enterprise plan bought without the EDI add on
    * (lib/plan-limits.ts getCompanyPlan); otherwise EDI follows the plan. */
@@ -67,7 +67,7 @@ export const PLANS: Plan[] = [
       "CRM, Sales, Invoicing, Returns, Support and Marketing",
       "Inventory, Procurement, Projects and Accounting",
       "HR, Payroll and Team",
-      "AI Copilot with 150 requests a month",
+      "AI assistant with 150 requests a month",
       "Email support",
     ],
   },
@@ -94,7 +94,7 @@ export const PLANS: Plan[] = [
       "Inventory, Procurement, Projects and Accounting",
       "HR, Payroll and Team",
       "Send emails from your own Gmail address",
-      "AI Copilot with 500 requests a month",
+      "AI assistant with 500 requests a month",
       "Email support",
     ],
   },
@@ -119,7 +119,7 @@ export const PLANS: Plan[] = [
       "Stock transfers between branches",
       "Planning / MRP and Controlling",
       "Automations, CRM rules, scheduled reports and email sequences",
-      "AI Copilot with 1,500 requests a month",
+      "AI assistant with 1,500 requests a month",
       "Faster email support",
     ],
   },
@@ -136,7 +136,7 @@ export const PLANS: Plan[] = [
     aiRequests: 2500,
     support: "Faster email",
     includesLabel: "Everything in Growth, plus",
-    features: ["Up to 50 users", "Up to 5 branches", "AI Copilot with 2,500 requests a month"],
+    features: ["Up to 50 users", "Up to 5 branches", "AI assistant with 2,500 requests a month"],
   },
   {
     // Sold as Enterprise through sales (CUSTOM_PLAN); the id stays "scale"
@@ -158,7 +158,7 @@ export const PLANS: Plan[] = [
       "Up to 100 users",
       "Unlimited branches",
       "EDI with your trading partners",
-      "AI Copilot with 5,000 requests a month",
+      "AI assistant with 5,000 requests a month",
       "Priority support",
     ],
   },
@@ -181,7 +181,7 @@ export const CUSTOM_PLAN = {
     `As many users as you need, up to ${ENTERPRISE.maxUsers} online`,
     `${ENTERPRISE.includedBranches} branches included, then $${ENTERPRISE.perBranch} each`,
     `EDI with your trading partners, $${ENTERPRISE.ediPrice} a month`,
-    `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} AI Copilot requests a month, more in packs`,
+    `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} AI assistant requests a month, more in packs`,
     "Change users and branches yourself, anytime",
     "Priority support",
   ],
@@ -374,7 +374,7 @@ export const PLAN_MATRIX: PlanRowGroup[] = [
     title: "AI and integrations",
     rows: [
       {
-        label: "AI Copilot requests a month",
+        label: "AI assistant requests a month",
         values: enterprise(perPlan((p) => p.aiRequests.toLocaleString("en-US")), `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} and up`),
       },
       { label: "AI asks before it acts", values: ALL },

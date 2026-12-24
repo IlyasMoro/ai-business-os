@@ -22,13 +22,13 @@ async function call(body?: object): Promise<Conversation> {
   const res = await fetch("/api/copilot", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
   // Signed out elsewhere: the answer is the sign in page, not JSON.
   if (res.redirected) throw new Error("You have been signed out. Reload the page to sign in again.");
-  if (!res.ok) throw new Error(res.status < 500 ? await res.text() : "The Copilot can't be reached right now. Please try again.");
+  if (!res.ok) throw new Error(res.status < 500 ? await res.text() : "The assistant can't be reached right now. Please try again.");
   return res.json();
 }
 
-const messageOf = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : "The Copilot can't be reached. Check your connection and try again.");
+const messageOf = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : "The assistant can't be reached. Check your connection and try again.");
 
-/** The Copilot beside your work: it stays open while you move between pages
+/** The assistant beside your work: it stays open while you move between pages
  * and knows which one you are on. On wide screens it sits next to the page;
  * on smaller ones it slides over it. */
 export function CopilotPanel({ companyName }: { companyName: string }) {
@@ -40,7 +40,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
-  // The Copilot's own page already is the chat.
+  // The assistant's own page already is the chat.
   const onCopilotPage = pathname === COPILOT_PAGE;
   const open = wanted && !onCopilotPage;
 
@@ -69,7 +69,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
     };
     const onAsk = (e: Event) => {
       const question = (e as CustomEvent<string>).detail;
-      // On the Copilot's own page, put it in the box there.
+      // On the assistant's own page, put it in the box there.
       const box = window.location.pathname === COPILOT_PAGE ? document.querySelector<HTMLTextAreaElement>('textarea[name="content"]') : null;
       if (box) {
         box.value = question;
@@ -127,16 +127,16 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
   return (
     <aside
       ref={panelRef}
-      aria-label="AI Copilot"
+      aria-label="AIBOS Assistant"
       className="copilot-panel fixed inset-0 z-50 flex flex-col border-l border-white/[0.09] bg-[#080d18] sm:left-auto sm:w-[400px] sm:shadow-2xl min-[1500px]:sticky min-[1500px]:top-0 min-[1500px]:z-20 min-[1500px]:h-screen min-[1500px]:shrink-0 min-[1500px]:shadow-none light:border-slate-200 light:bg-[#f7f9fc]"
     >
       <header className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/[0.09] pl-4 pr-2 light:border-slate-200">
         <CopilotMark className="h-7 w-7" />
-        <h2 className="flex-1 text-base font-semibold text-slate-50 light:text-slate-900">AI Copilot</h2>
+        <h2 className="flex-1 text-base font-semibold text-slate-50 light:text-slate-900">AIBOS Assistant</h2>
         <Link href={COPILOT_PAGE} aria-label="Open the full page" title="Open the full page" className={iconButton}>
           <Maximize2 className="h-4 w-4" />
         </Link>
-        <button type="button" onClick={close} aria-label="Close the Copilot" title="Close (Ctrl J)" className={iconButton}>
+        <button type="button" onClick={close} aria-label="Close the assistant" title="Close (Ctrl J)" className={iconButton}>
           <X className="h-5 w-5" />
         </button>
       </header>
@@ -154,22 +154,22 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
 const iconButton =
   "flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900";
 
-/** "Ask Copilot" in the top bar, on every page but its own. */
+/** "Ask AIBOS" in the top bar, on every page but its own. */
 export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
   const mac = useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.platform), () => false);
-  // On its own page the Copilot is already open.
+  // On its own page the assistant is already open.
   const pathname = usePathname();
   if (pathname === COPILOT_PAGE) return null;
   return (
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT))}
-      aria-label={`Ask the Copilot (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
-      title={`Ask the Copilot (${mac ? "⌘ J" : "Ctrl J"})`}
+      aria-label={`Ask AIBOS (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
+      title={`Ask AIBOS (${mac ? "⌘ J" : "Ctrl J"})`}
       className="relative hidden h-10 items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
     >
       <CopilotMark className="h-5 w-5" />
-      <span className="hidden whitespace-nowrap md:inline">Ask Copilot</span>
+      <span className="hidden whitespace-nowrap md:inline">Ask AIBOS</span>
       {waiting > 0 && (
         <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-500 px-1 text-[11px] font-bold leading-none text-white">{waiting > 99 ? "99+" : waiting}</span>
       )}

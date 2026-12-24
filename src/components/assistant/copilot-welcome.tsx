@@ -24,7 +24,7 @@ const greet = () => {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 
-/** The Copilot's page before the first question. Kept calm on purpose: a
+/** The assistant's page before the first question. Kept calm on purpose: a
  * greeting, one large box (the children) in the middle, and one short row of
  * what is waiting today, each a click from an answer. A new company gets its
  * first steps in that row. */
@@ -93,7 +93,7 @@ export function Welcome({
           ))}
         </ul>
       </div>
-      <p className="pb-5 text-center text-xs text-slate-500">The Copilot can make mistakes, and every change it proposes waits for approval.</p>
+      <p className="pb-5 text-center text-xs text-slate-500">The assistant can make mistakes, and every change it proposes waits for approval.</p>
     </div>
   );
 }

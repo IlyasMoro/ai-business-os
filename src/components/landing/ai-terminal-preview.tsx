@@ -1,7 +1,7 @@
 import { Check } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 
-/* The AI Copilot over the product shot, as an example. The figures are the
+/* The AI assistant over the product shot, as an example. The figures are the
    sample company's, the same as on the dashboard behind it (5 overdue
    invoices), and the reminder waits for approval as it does in the app.
    Drawn as text, so it is sharp and readable on a phone. When the dashboard
@@ -17,7 +17,7 @@ export function AiTerminalPreview() {
     <div className="mx-auto w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1322] text-left shadow-2xl shadow-black/50">
       <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3 sm:px-5">
         <CopilotMark className="h-6 w-6" />
-        <span className="font-display text-base font-bold text-white">AI Copilot</span>
+        <span className="font-display text-base font-bold text-white">AIBOS Assistant</span>
         <span className="ml-auto rounded-full border border-white/15 px-2.5 py-0.5 text-xs font-medium text-slate-300">Example</span>
       </div>
       <div className="space-y-3 px-4 py-4 text-sm leading-relaxed text-slate-200 sm:px-5">

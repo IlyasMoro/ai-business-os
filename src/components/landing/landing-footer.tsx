@@ -14,7 +14,7 @@ const COLUMNS = [
   {
     title: "Product",
     links: [
-      { href: "/#copilot", label: "AI Copilot" },
+      { href: "/#copilot", label: "AI Assistant" },
       { href: "/#how", label: "How it works" },
       { href: "/#features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
@@ -51,7 +51,7 @@ export function LandingFooter({ className }: { className?: string }) {
         <div className={styles.footPitch}>
           <h2 className={styles.footH}>Your whole business, one AI that asks first.</h2>
           <p className={styles.footP}>
-            Start with every module and the AI Copilot included. 14 days free, no credit card needed.
+            Start with every module and the AI assistant included. 14 days free, no credit card needed.
           </p>
           <div className={styles.footCta}>
             <Link href="/register" className={styles.btn}>

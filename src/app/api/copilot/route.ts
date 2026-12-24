@@ -8,7 +8,7 @@ import { checkSubscriptionAccess } from "@/lib/subscription-access";
 /* The side panel's chat (components/assistant/copilot-panel.tsx). It is an
    API route rather than a server action because the panel opens on every
    page: an action answers for the page it is sent from, so someone who may
-   only view invoices could not ask a question there. Here only the Copilot's
+   only view invoices could not ask a question there. Here only the assistant's
    own access counts. */
 
 type Session = Exclude<Awaited<ReturnType<typeof requireModuleApi>>, Response>;
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response("Send JSON.", { status: 415 });
   const session = await open();
   if (session instanceof Response) return session;
-  if (session.access && session.access.assistant !== "full") return new Response("Your role can only look at the Copilot.", { status: 403 });
+  if (session.access && session.access.assistant !== "full") return new Response("Your role can only look at the assistant.", { status: 403 });
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return new Response("That message could not be read.", { status: 400 });
 

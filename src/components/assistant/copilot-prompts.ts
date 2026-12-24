@@ -1,5 +1,5 @@
 /* Questions the side panel offers for the page you are on. Only things the
-   Copilot can look up today (lib/validation/ai-actions.ts). */
+   assistant can look up today (lib/validation/ai-actions.ts). */
 
 const RECORD = /^\/dashboard\/([a-z]+)\/c[a-z0-9]{20,}(?:\/|$)/;
 

@@ -10,7 +10,7 @@ export type RoleAccess = Partial<Record<ModuleKey, AccessLevel>>;
  * the first part of the page address after /dashboard/ (crm, sales...).
  * Billing stays with owners and is never given through a role. */
 export const MODULES = [
-  { key: "assistant", label: "AI Copilot", section: "Everyday" },
+  { key: "assistant", label: "AI Assistant", section: "Everyday" },
   { key: "calendar", label: "Calendar", section: "Everyday" },
   { key: "reports", label: "Reports and branch performance", section: "Everyday" },
   { key: "crm", label: "CRM", section: "Customers and Sales" },

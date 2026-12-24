@@ -1,6 +1,6 @@
 /* Sales report figures from deals and quotes: periods, forecast by month,
    per salesperson and per lead source. No database access here; the Sales
-   report page and the Copilot's pipeline tool pass the rows in. */
+   report page and the assistant's pipeline tool pass the rows in. */
 
 import { APP_TIME_ZONE } from "@/lib/utils";
 import { DEAL_STAGES, isOpenStage, sourceLabel, type DealStage, type LeadSource } from "@/lib/crm-pipeline";

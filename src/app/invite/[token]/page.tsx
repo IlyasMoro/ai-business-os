@@ -42,7 +42,7 @@ export default async function InvitePage({
     points: [
       { icon: Users, text: "See exactly what your role lets you open" },
       { icon: GitBranch, text: "Work in your own branch, alongside everyone else" },
-      { icon: CopilotMark, text: "Ask the AI Copilot anything about your work" },
+      { icon: CopilotMark, text: "Ask AIBOS anything about your work" },
     ],
   };
 

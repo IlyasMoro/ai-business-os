@@ -21,7 +21,7 @@ export default function LoginPage() {
       panelTitle="Run every branch from one calm screen."
       points={[
         { icon: LayoutDashboard, text: "Sales, stock, money and your team on one dashboard" },
-        { icon: CopilotMark, text: "An AI Copilot that suggests, and waits for your approval" },
+        { icon: CopilotMark, text: "An AI assistant that suggests, and waits for your approval" },
         { icon: GitBranch, text: "Every branch on its own, or the whole company at once" },
       ]}
       below={

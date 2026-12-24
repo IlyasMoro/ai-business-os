@@ -8,7 +8,7 @@ import { formatQty } from "@/lib/quantity";
 import { lowStockAt } from "@/lib/stock";
 import { formatCurrency } from "@/lib/utils";
 
-/* What the Copilot opens with: the things waiting today, counted from the
+/* What the assistant opens with: the things waiting today, counted from the
    records themselves. No AI is used here, so it costs no request, is there
    at once and is never a guess. */
 
@@ -18,7 +18,7 @@ export type BriefItem = {
   title: string;
   detail: string;
   href: string;
-  /** The question sent to the Copilot when picked. */
+  /** The question sent to the assistant when picked. */
   ask: string;
 };
 export type Brief = { items: BriefItem[]; ideas: string[]; isNew: boolean };

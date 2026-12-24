@@ -35,12 +35,12 @@ export function Topbar({
   notifications: Notification[];
   subscription: Subscription;
   branch: { options: { id: string; name: string; code: string }[]; currentId: string | null; locked: boolean };
-  /** This member can use the Copilot. */
+  /** This member can use the assistant. */
   copilot?: boolean;
 }) {
   return (
     <header className="relative z-30 flex h-16 items-center justify-between gap-2 border-b md:grid md:grid-cols-[minmax(max-content,1fr)_minmax(0,34rem)_minmax(max-content,1fr)] md:gap-4 border-white/[0.09] px-3 sm:px-6 light:border-white/80 glass-panel">
-      {/* Where you are, then Search, then the Copilot, the bell and Menu:
+      {/* Where you are, then Search, then the assistant, the bell and Menu:
           the left side of the app is only for the daily work. */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         {/* On a phone the modules open from More, along the bottom. */}
@@ -56,7 +56,7 @@ export function Topbar({
         />
         <BranchSwitcher branches={branch.options} currentId={branch.currentId} locked={branch.locked} />
       </div>
-      {/* Search is the wide, quiet box in the middle; the Copilot is the one
+      {/* Search is the wide, quiet box in the middle; the assistant is the one
           coloured button. On a phone Search is an icon beside the bell. */}
       <div className="ml-auto md:ml-0 md:w-full">
         <SearchButton />

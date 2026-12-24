@@ -73,8 +73,8 @@ export type NavBadges = Record<string, NavBadge>;
  * department groups. Reports is here rather than in a group of its own. */
 export const navPinned: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: DashboardIcon, description: "Your business at a glance" },
-  // The AIBOS logo's centre point, the Copilot's own mark.
-  { href: "/dashboard/assistant", label: "AI Copilot", icon: CopilotMark, description: "Ask questions, get suggested next steps" },
+  // The AIBOS logo's centre point, the assistant's own mark.
+  { href: "/dashboard/assistant", label: "Assistant", icon: CopilotMark, description: "Ask the AI questions, get suggested next steps" },
   { href: "/dashboard/calendar", label: "Calendar", icon: CalendarIcon, description: "Due dates, tasks and follow ups" },
   { href: "/dashboard/reports", label: "Reports", icon: ReportsIcon, roles: ["OWNER", "ADMIN"], description: "Revenue, costs and profit over time" },
   { href: "/dashboard/reports/branches", label: "Branch performance", icon: BranchPerformanceIcon, roles: ["OWNER", "ADMIN"], description: "Rank and compare every branch" },

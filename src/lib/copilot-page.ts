@@ -11,7 +11,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 const RECORD = /^\/dashboard\/([a-z]+)\/(c[a-z0-9]{20,})(?:\/|$)/;
 
 /**
- * What the user has open, as a few lines for the Copilot, so "this invoice"
+ * What the user has open, as a few lines for the assistant, so "this invoice"
  * or "this customer" means the one on screen. The address comes from the
  * browser, so every lookup is limited to the company, the member's branch
  * and the modules their role opens; anything else adds nothing.
