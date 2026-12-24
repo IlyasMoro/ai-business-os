@@ -4,37 +4,28 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { statusLine, type CompanyCard } from "./company-status";
-import { Menu, X } from "@/components/ui/icons";
+import { X } from "@/components/ui/icons";
 import { NavLinks } from "./nav-links";
 import { OPEN_MENU_EVENT } from "./bottom-nav";
-import { UserMenu } from "./user-menu";
 import type { Role, NavBadges } from "./nav-config";
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** The phone's menu of modules, opened by More in the bar along the bottom. */
 export function MobileNav({
   role,
-  userName,
-  email,
-  companyName,
   isPlatformAdmin = false,
   hiddenHrefs,
   lockedHrefs,
   badges,
-  company,
 }: {
   role: Role;
-  userName: string;
-  email: string;
-  companyName: string;
   isPlatformAdmin?: boolean;
   hiddenHrefs?: string[];
   lockedHrefs?: string[];
   badges?: NavBadges;
-  company: CompanyCard;
 }) {
   // Two steps so the menu can animate: `mounted` puts it on the page, then
   // `shown` (a frame later) slides it in; closing slides it out first and
@@ -74,15 +65,6 @@ export function MobileNav({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={openMenu}
-        aria-label="Open navigation menu"
-        className="flex h-9 w-9 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/5 hover:text-slate-50 sm:hidden light:text-slate-500 light:hover:bg-slate-100 light:hover:text-slate-900"
-      >
-        <Menu className="h-5 w-5" />
-      </button>
-
       {/* Portaled to <body>: the glass top bar uses backdrop-filter, which would
           otherwise trap this fixed overlay inside the bar's own box. */}
       {mounted && createPortal(
@@ -119,9 +101,6 @@ export function MobileNav({
               </button>
             </div>
             <NavLinks role={role} isPlatformAdmin={isPlatformAdmin} hiddenHrefs={hiddenHrefs} lockedHrefs={lockedHrefs} badges={badges} onNavigate={close} />
-            <div className="border-t border-white/[0.06] p-3 light:border-slate-200">
-              <UserMenu userName={userName} email={email} role={role} companyName={companyName} status={statusLine(company.subscription)} />
-            </div>
           </div>
         </div>,
         document.body

@@ -390,19 +390,25 @@ const SEARCH_BUTTON_ID = "top-bar-search";
 const PANEL_WIDTH = 576; // 36rem
 const EDGE = 12;
 
-/** Where the open search sits: over the Search button, top and right
-    edges lined up with it, so the box widens out of the button.
-    Falls back to the top middle when the button cannot be found. */
+/** Where the open search sits: exactly over the Search box in the top bar,
+    so typing goes on where it was clicked and only the list drops down.
+    Falls back to the top middle when the box cannot be found. */
 function searchAnchor(): CSSProperties {
-  const button = document.getElementById(SEARCH_BUTTON_ID)?.getBoundingClientRect();
-  const width = Math.min(PANEL_WIDTH, window.innerWidth - EDGE * 2);
-  if (!button) return { top: "12vh", left: (window.innerWidth - width) / 2, width };
+  const el = document.getElementById(SEARCH_BUTTON_ID);
+  const button = el?.getBoundingClientRect();
+  const room = window.innerWidth - EDGE * 2;
+  if (!button) return { top: "12vh", left: (window.innerWidth - Math.min(PANEL_WIDTH, room)) / 2, width: Math.min(PANEL_WIDTH, room) };
   // The input row is 3.5rem tall, a little taller than the button: centre it on the button.
   const top = Math.max(4, button.top + button.height / 2 - 28);
   // On a phone the button is a small icon: use the full width instead.
-  const right = window.innerWidth < 768 ? EDGE : Math.max(EDGE, window.innerWidth - button.right - 6);
-  // --search-from: the width the box starts at, so it widens from the button's own size.
-  return { top, right, width: Math.min(width, window.innerWidth - right - EDGE), ["--search-from" as string]: `${Math.round(button.width + 12)}px` };
+  const phone = window.innerWidth < 768;
+  // A narrow box (small laptops) opens a little wider, around its own middle.
+  const width = phone ? room : Math.min(Math.max(button.width + 12, 448), room);
+  const left = phone ? EDGE : Math.min(Math.max(EDGE, button.left + button.width / 2 - width / 2), window.innerWidth - width - EDGE);
+  // The bar is frosted, so the browser places things inside it from the
+  // bar's own left edge, not the window's.
+  const bar = el?.closest("header")?.getBoundingClientRect().left ?? 0;
+  return { top, left: left - bar, width, ["--search-from" as string]: `${Math.round(Math.min(button.width, width))}px` };
 }
 
 function useSearchAnchor(): CSSProperties {
@@ -426,12 +432,12 @@ export function SearchButton() {
       id={SEARCH_BUTTON_ID}
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
-      className="glass-chip font-display flex items-center gap-2 rounded-xl border border-white/[0.1] px-3 py-2 text-sm font-semibold text-slate-400 hover:border-white/[0.16] hover:text-slate-200 light:border-slate-200 light:text-slate-500 light:hover:text-slate-800"
-      aria-label="Search (Ctrl K)"
+      className="font-display flex h-10 w-10 items-center justify-center gap-2.5 rounded-xl border border-white/[0.09] bg-white/[0.04] text-sm font-medium text-slate-400 transition-colors hover:border-white/[0.18] hover:bg-white/[0.07] hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 md:w-full md:justify-start md:px-3.5 light:border-slate-300 light:bg-white/70 light:text-slate-600 light:hover:border-slate-400 light:hover:bg-white light:hover:text-slate-900"
+      aria-label={`Search (${mac ? "Command" : "Ctrl"} K)`}
     >
-      <Search className="h-4 w-4" />
-      <span className="hidden md:inline">Search</span>
-      <kbd className="hidden rounded border border-white/10 px-1.5 py-px text-xs font-medium text-slate-400 md:inline light:border-slate-300">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+      <Search className="h-[18px] w-[18px] shrink-0" />
+      <span className="hidden min-w-0 flex-1 truncate text-left md:block">Search customers, invoices, products</span>
+      <kbd className="hidden shrink-0 rounded-md border border-white/10 px-1.5 py-px text-xs font-medium text-slate-400 lg:inline light:border-slate-300 light:text-slate-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>
     </button>
   );
 }

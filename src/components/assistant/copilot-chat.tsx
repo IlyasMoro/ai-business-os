@@ -1,12 +1,15 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from "react";
-import { ArrowUp, Check, X } from "@/components/ui/icons";
+import { ArrowUp, Check, MapPin, X } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { cn } from "@/lib/utils";
 import { Badge, type Tone } from "@/components/ui-dark/badge";
 import { Button } from "@/components/ui-dark/button";
 import { Markdown } from "./markdown";
+import { Welcome } from "./copilot-welcome";
+import { VoiceButton } from "./voice-button";
+import type { Brief } from "@/lib/copilot-brief";
 import { sendChatMessage, approveAiAction, rejectAiAction } from "@/lib/actions/assistant";
 import type { ChatMessageFormState } from "@/lib/validation/assistant";
 
@@ -37,13 +40,6 @@ const statusLabel: Record<ActionStatus, string> = {
   FAILED: "Failed",
 };
 
-const SUGGESTIONS = [
-  "Which invoices are overdue?",
-  "Which deals might close this month?",
-  "Which products are low on stock?",
-  "Summarize this month's sales",
-];
-
 const MAX_LENGTH = 4000;
 
 /** Given by the side panel, which talks to /api/copilot instead of using
@@ -62,11 +58,19 @@ export function CopilotChat({
   canDecide,
   companyName,
   panel,
+  brief = null,
+  firstName,
+  scope,
 }: {
   messages: CopilotMessage[];
   canDecide: boolean;
   companyName: string;
   panel?: PanelMode;
+  /** What is waiting today, shown before the first question. */
+  brief?: Brief | null;
+  firstName?: string;
+  /** The branch answers cover, or "All branches". Left out with one branch. */
+  scope?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -98,8 +102,11 @@ export function CopilotChat({
   );
 
   const visible = optimisticMessages.filter((m) => m.role === "USER" || m.content.trim() !== "");
+  const opening = !panel && visible.length === 0;
 
   useEffect(() => {
+    // Before the first question the page starts at its top.
+    if (visible.length === 0) return;
     bottomRef.current?.scrollIntoView({ block: "end", behavior: visible.length > 1 ? "smooth" : "auto" });
   }, [visible.length, pending]);
 
@@ -107,8 +114,8 @@ export function CopilotChat({
   // where the keyboard would cover the suggested questions.
   const inPanel = Boolean(panel);
   useEffect(() => {
-    if (inPanel && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
-  }, [inPanel]);
+    if ((inPanel || opening) && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
+  }, [inPanel, opening]);
 
   function resizeInput() {
     const el = inputRef.current;
@@ -143,15 +150,90 @@ export function CopilotChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask]);
 
+  // One box, two places: in the middle before the first question, with room
+  // to write, then docked at the bottom under the conversation.
+  const composer = (large: boolean) => (
+    <form
+      ref={formRef}
+      className="mx-auto w-full max-w-3xl"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(inputRef.current?.value ?? "");
+      }}
+    >
+      <div
+        className={cn(
+          "border border-white/[0.12] bg-white/[0.05] transition-[border-color,box-shadow] focus-within:border-cyan-400/60 focus-within:shadow-[0_0_0_3px_rgb(59_130_246/0.18)] light:border-slate-300 light:bg-white",
+          large ? "rounded-3xl p-3 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.8)] light:shadow-[0_24px_50px_-30px_rgb(15_23_42/0.35)]" : "flex items-end gap-2 rounded-2xl p-2"
+        )}
+      >
+        <textarea
+          ref={inputRef}
+          name="content"
+          rows={large ? 2 : 1}
+          maxLength={MAX_LENGTH}
+          placeholder={panel ? "Ask about this page or your business..." : large ? "Ask anything about your business" : "Ask a follow up"}
+          aria-label="Message the AI Copilot"
+          onInput={resizeInput}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              formRef.current?.requestSubmit();
+            }
+          }}
+          className={cn(
+            "max-h-[200px] resize-none bg-transparent text-slate-50 outline-none placeholder:text-slate-500 light:text-slate-900 light:placeholder:text-slate-500",
+            large ? "block w-full px-2.5 pt-1.5 text-lg leading-relaxed" : "min-h-9 flex-1 px-2 py-1.5 text-sm"
+          )}
+        />
+        <div className={cn("flex items-center gap-2", large && "mt-1")}>
+          {large && scope && (
+            <span className="flex min-w-0 items-center gap-1.5 px-2 text-sm text-slate-400 light:text-slate-600" title="Answers cover this. Change it with the branch picker at the top.">
+              <MapPin className="h-4 w-4 shrink-0" />
+              <span className="truncate">{scope}</span>
+            </span>
+          )}
+          <span className="ml-auto flex items-center gap-1.5">
+            <VoiceButton
+              disabled={pending}
+              onText={(text) => {
+                const el = inputRef.current;
+                if (!el) return;
+                el.value = text.slice(0, MAX_LENGTH);
+                resizeInput();
+              }}
+              onDone={() => inputRef.current?.focus()}
+            />
+            <button
+              type="submit"
+              disabled={pending}
+              aria-label="Send message"
+              className={cn(
+                "flex shrink-0 items-center justify-center rounded-full bg-cyan-400 text-[#0a1428] transition-colors hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1322] disabled:cursor-not-allowed disabled:opacity-40",
+                large ? "h-10 w-10" : "h-9 w-9"
+              )}
+            >
+              <ArrowUp className={large ? "h-5 w-5" : "h-4 w-4"} />
+            </button>
+          </span>
+        </div>
+      </div>
+      {(state?.errors?.content || state?.message) && <p className="mt-2 text-sm text-red-400 light:text-red-600">{state?.errors?.content?.[0] ?? state?.message}</p>}
+      {!large && <p className="mt-2 text-center text-xs text-slate-500">The Copilot can make mistakes, and every change it proposes waits for approval.</p>}
+    </form>
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={cn("min-h-0 flex-1 overflow-y-auto px-4", !panel && "sm:px-6")}>
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 py-6">
+        <div className={cn("mx-auto flex flex-col", opening ? "min-h-full max-w-4xl" : "max-w-3xl gap-6 py-6")}>
           {visible.length === 0 ? (
             panel ? (
               <PanelWelcome prompts={panel.prompts} onPick={submit} disabled={pending} />
             ) : (
-              <Welcome companyName={companyName} onPick={submit} disabled={pending} />
+              <Welcome companyName={companyName} firstName={firstName} brief={brief} onPick={submit} disabled={pending}>
+                {composer(true)}
+              </Welcome>
             )
           ) : (
             visible.map((message) =>
@@ -172,51 +254,9 @@ export function CopilotChat({
         </div>
       </div>
 
-      <div className="border-t border-white/[0.06] px-4 pb-4 pt-3 light:border-slate-900/[0.06]">
-        <form
-          ref={formRef}
-          className="mx-auto max-w-3xl"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit(inputRef.current?.value ?? "");
-          }}
-        >
-          <div className="flex items-end gap-2 rounded-2xl border border-white/[0.09] bg-white/[0.04] p-2 backdrop-blur-md transition-colors focus-within:border-cyan-400/60 focus-within:shadow-[0_0_0_3px_rgb(59_130_246/0.18)] light:border-slate-300 light:bg-white/70">
-            <textarea
-              ref={inputRef}
-              name="content"
-              rows={1}
-              maxLength={MAX_LENGTH}
-              placeholder={panel ? "Ask about this page or your business..." : "Ask about your customers, sales, stock or team..."}
-              aria-label="Message the AI Copilot"
-              onInput={resizeInput}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  formRef.current?.requestSubmit();
-                }
-              }}
-              className="max-h-[200px] min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-50 outline-none placeholder:text-slate-500 light:text-slate-900 light:placeholder:text-slate-400"
-            />
-            <button
-              type="submit"
-              disabled={pending}
-              aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400 text-[#0a1428] transition-colors hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowUp className="h-4 w-4" />
-            </button>
-          </div>
-          {(state?.errors?.content || state?.message) && (
-            <p className="mt-2 text-sm text-red-400 light:text-red-600">
-              {state?.errors?.content?.[0] ?? state?.message}
-            </p>
-          )}
-          <p className="mt-2 text-center text-xs text-slate-500">
-            {panel ? "" : "Enter to send, Shift and Enter for a new line. "}The Copilot can make mistakes, and every change it proposes waits for approval.
-          </p>
-        </form>
-      </div>
+      {!opening && (
+        <div className="border-t border-white/[0.06] px-4 pb-4 pt-3 light:border-slate-900/[0.06]">{composer(false)}</div>
+      )}
     </div>
   );
 }
@@ -348,40 +388,3 @@ function TypingIndicator() {
   );
 }
 
-function Welcome({
-  companyName,
-  onPick,
-  disabled,
-}: {
-  companyName: string;
-  onPick: (prompt: string) => void;
-  disabled: boolean;
-}) {
-  return (
-    <div className="flex flex-col items-center py-10 text-center sm:py-16">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/25 bg-[#0b1220] light:border-blue-600/20 light:bg-white">
-        <CopilotMark className="h-11 w-11" />
-      </div>
-      <h2 className="mt-5 text-xl font-semibold text-slate-50 light:text-slate-900">
-        How can I help {companyName} today?
-      </h2>
-      <p className="mt-2 max-w-md text-sm text-slate-400 light:text-slate-500">
-        Ask about your live business data, or ask me to do something like create a task or send a payment
-        reminder. I will always ask before changing anything.
-      </p>
-      <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
-        {SUGGESTIONS.map((prompt) => (
-          <button
-            key={prompt}
-            type="button"
-            disabled={disabled}
-            onClick={() => onPick(prompt)}
-            className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-left text-sm text-slate-200 transition-colors hover:border-blue-400/30 hover:bg-blue-500/10 hover:text-white disabled:opacity-50 light:border-slate-200 light:bg-white/60 light:text-slate-700 light:hover:border-blue-600/30 light:hover:bg-blue-600/[0.06] light:hover:text-slate-900"
-          >
-            {prompt}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}

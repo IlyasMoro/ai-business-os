@@ -16,11 +16,15 @@ const FOR_PAGE: Record<string, string[]> = {
   crm: ["Which deals might close this month?", "What is our win rate?"],
   marketing: ["Which campaign works best?", "What does each lead cost us?"],
   quotes: ["Which deals might close this month?", "How much is in the pipeline?"],
-  sales: ["Summarize this month's sales", "Who is our top customer this month?"],
+  sales: ["Which orders are still open?", "Summarize this month's sales"],
   invoicing: ["Who owes me the most?", "Which invoices are overdue?"],
   support: ["Which tickets are most urgent?", "List the open tickets"],
   reports: ["Summarize last month's sales", "What revenue can I expect next month?"],
   projects: ["Which projects are active?", "Create a follow up task"],
+  inventory: ["Which products are low on stock?", "What should I reorder first?"],
+  procurement: ["Which deliveries are late?", "What is on its way from suppliers?"],
+  accounting: ["What did we spend the most on this month?", "Did we make a profit last month?"],
+  hr: ["How many people work in each department?"],
 };
 
 const EVERYWHERE = ["Which invoices are overdue?", "Summarize this month's sales", "How much is in the pipeline?"];

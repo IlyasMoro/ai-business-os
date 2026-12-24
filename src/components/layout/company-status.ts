@@ -1,12 +1,6 @@
 import { daysLeft } from "@/lib/date-utils";
 import { formatDayMonth } from "@/lib/utils";
 
-export type CompanyCard = {
-  subscription: Subscription;
-  planName: string;
-  logoUrl: string | null;
-};
-
 export type Subscription = {
   status: string;
   trialEndsAt: Date | null;

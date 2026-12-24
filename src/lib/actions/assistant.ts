@@ -67,11 +67,16 @@ export async function sendChatMessage(
     },
   });
 
-  const history = await db.aiChatMessage.findMany({
-    where: { companyId: session.companyId, userId: session.userId },
-    orderBy: { createdAt: "asc" },
-    select: { role: true, content: true },
-  });
+  // The latest part of the conversation: enough to follow on, without a
+  // long chat growing slower and running into the AI's size limit.
+  const history = (
+    await db.aiChatMessage.findMany({
+      where: { companyId: session.companyId, userId: session.userId, content: { not: "" } },
+      orderBy: { createdAt: "desc" },
+      take: 24,
+      select: { role: true, content: true },
+    })
+  ).reverse();
 
   // The Copilot sees what the user sees: the branch in the top bar switcher,
   // and only the modules their role opens.

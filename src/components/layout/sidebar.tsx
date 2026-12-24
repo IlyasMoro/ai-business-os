@@ -6,35 +6,24 @@ import { PanelLeftClose, PanelLeftOpen } from "@/components/ui/icons";
 import { FlowLogo } from "@/components/brand/flow-logo";
 import { cn } from "@/lib/utils";
 import { TileNav } from "./tile-nav";
-import { UserMenu } from "./user-menu";
 import type { NavBadges, Role } from "./nav-config";
-import { statusLine, type CompanyCard } from "./company-status";
 
 /** Cookie the dashboard layout reads, so the menu loads at the chosen width. */
 export const SIDEBAR_COOKIE = "aibos_sidebar";
 
 export function Sidebar({
   role,
-  userName,
-  email,
-  companyName,
   isPlatformAdmin = false,
   hiddenHrefs,
   lockedHrefs,
   badges,
-  company,
   initialCollapsed = false,
 }: {
   role: Role;
-  userName: string;
-  email: string;
-  companyName: string;
   isPlatformAdmin?: boolean;
   hiddenHrefs?: string[];
   lockedHrefs?: string[];
   badges?: NavBadges;
-  /** The company's plan and trial: the trial countdown shows in the user menu. */
-  company: CompanyCard;
   /** From the cookie: the menu was shrunk to icons last time. */
   initialCollapsed?: boolean;
 }) {
@@ -68,20 +57,13 @@ export function Sidebar({
         badges={badges}
         compact={collapsed}
       />
-      <div className={cn("flex items-center justify-center gap-1 border-t border-white/[0.06] px-2 py-3 light:border-slate-200", collapsed && "flex-col")}>
-        <div>
-          <UserMenu userName={userName} email={email} role={role} companyName={companyName} status={statusLine(company.subscription)} compact />
-        </div>
+      <div className="flex justify-center border-t border-white/[0.06] px-2 py-3 light:border-slate-200">
         <button
           type="button"
           onClick={toggle}
           aria-label={collapsed ? "Show the names" : "Hide the names"}
           title={collapsed ? "Show the names" : "Hide the names"}
-          // Shrunk, the button stacks above the avatar so it stays easy to find.
-          className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900",
-            collapsed && "order-first"
-          )}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900"
         >
           <ToggleIcon className="h-4 w-4" />
         </button>

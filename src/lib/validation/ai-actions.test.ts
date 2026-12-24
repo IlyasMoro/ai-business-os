@@ -6,6 +6,8 @@ import {
   UpdateTicketStatusArgs,
   UpdateTicketPriorityArgs,
   UpdateCustomerStatusArgs,
+  TOOL_DEFINITIONS,
+  TOOL_MODULE,
   isKnownTool,
   isReadTool,
   summarizeCreateTask,
@@ -125,5 +127,18 @@ describe("CampaignReportArgs", () => {
     expect(CampaignReportArgs.safeParse({}).success).toBe(true);
     expect(CampaignReportArgs.safeParse({ status: "ACTIVE" }).success).toBe(true);
     expect(CampaignReportArgs.safeParse({ status: "RUNNING" }).success).toBe(false);
+  });
+});
+
+describe("every tool", () => {
+  it("belongs to a module, so a role that lacks it never gets the tool", () => {
+    for (const t of TOOL_DEFINITIONS) expect(TOOL_MODULE[t.function!.name], t.function!.name).toBeTruthy();
+  });
+
+  it("keeps money and people behind the right modules", () => {
+    expect(TOOL_MODULE.summarize_spending).toBe("accounting");
+    expect(TOOL_MODULE.list_team).toBe("hr");
+    expect(TOOL_MODULE.list_low_stock).toBe("inventory");
+    expect(isReadTool("list_low_stock")).toBe(true);
   });
 });

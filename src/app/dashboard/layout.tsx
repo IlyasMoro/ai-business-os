@@ -29,7 +29,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await getCurrentUser();
-  const [notifications, subscription, returnPolicy, mrpSettings, ediSettings, controlling, branchCtx, plan, logoRows] = await Promise.all([
+  const [notifications, subscription, returnPolicy, mrpSettings, ediSettings, controlling, branchCtx, plan] = await Promise.all([
     getNotifications(user.companyId),
     db.subscription.findUnique({ where: { companyId: user.companyId } }),
     getReturnPolicy(user.companyId),
@@ -38,11 +38,7 @@ export default async function DashboardLayout({
     getControllingSettings(user.companyId),
     getBranchContext(),
     getCompanyPlan(user.companyId),
-    // The logo's size only, as a cache version; the image itself loads from /api/company-logo.
-    db.$queryRaw<{ size: number | null }[]>`SELECT octet_length("logoData") AS size FROM "Company" WHERE id = ${user.companyId}`,
   ]);
-  const logoSize = logoRows[0]?.size ?? null;
-  const logoUrl = logoSize ? `/api/company-logo/${user.companyId}?v=${logoSize}` : null;
   // Modules a company role can't open are left out of the menu and search.
   const session = await verifySession();
   const { access: roleAccess, disabledModules } = session;
@@ -83,14 +79,10 @@ export default async function DashboardLayout({
     <div className="app-text flex min-h-screen">
       <Sidebar
         role={user.role}
-        userName={user.name}
-        email={user.email}
-        companyName={user.company.name}
         isPlatformAdmin={platformAdmin}
         hiddenHrefs={hiddenHrefs}
         lockedHrefs={lockedHrefs}
         badges={badges}
-        company={{ subscription, planName: plan.name, logoUrl }}
         initialCollapsed={sidebarCollapsed}
       />
       <Suspense>
@@ -108,8 +100,6 @@ export default async function DashboardLayout({
           badges={badges}
           notifications={visibleNotifications}
           subscription={subscription}
-          planName={plan.name}
-          logoUrl={logoUrl}
           copilot={copilot}
           branch={{
             options: branchCtx.branches.filter((b) => b.active || b.id === branchCtx.viewBranchId).map(({ id, name, code }) => ({ id, name, code })),

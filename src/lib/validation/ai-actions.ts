@@ -210,6 +210,54 @@ export const TOOL_DEFINITIONS: Groq.Chat.ChatCompletionTool[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "list_low_stock",
+      description: "List products at or below their reorder level: product, branch, how much is left and the reorder level. Use for low stock, what to reorder or what is running out. Read-only.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "find_product",
+      description: "Look up a product by name or SKU: its price and how much is in stock at each branch. Read-only.",
+      parameters: { type: "object", properties: { query: { type: "string", description: "Product name or SKU." } }, required: ["query"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_open_orders",
+      description: "List sales orders not finished yet (pending or confirmed) with customer, value and date. Read-only.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_open_purchase_orders",
+      description: "List purchase orders to suppliers that are drafted or ordered but not received, with the expected date and whether they are late. Read-only.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "summarize_spending",
+      description: "Expenses by category, total income and net for this month or last month. Use for what we spend money on, costs or profit in a month. Read-only.",
+      parameters: { type: "object", properties: { period: { type: "string", enum: [...SalesPeriodValues], description: "Defaults to this_month." } } },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_team",
+      description: "List active employees with their position, department and branch. Pay is never included. Read-only.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
 ];
 
 const READ_TOOL_NAMES = new Set([
@@ -221,6 +269,12 @@ const READ_TOOL_NAMES = new Set([
   "forecast_next_month_revenue",
   "pipeline_report",
   "campaign_report",
+  "list_low_stock",
+  "find_product",
+  "list_open_orders",
+  "list_open_purchase_orders",
+  "summarize_spending",
+  "list_team",
 ]);
 
 export function isReadTool(name: string) {
@@ -249,6 +303,12 @@ export const TOOL_MODULE: Record<string, ModuleKey> = {
   summarize_sales: "sales",
   forecast_next_month_revenue: "accounting",
   campaign_report: "marketing",
+  list_low_stock: "inventory",
+  find_product: "inventory",
+  list_open_orders: "sales",
+  list_open_purchase_orders: "procurement",
+  summarize_spending: "accounting",
+  list_team: "hr",
 };
 
 // ---------- Argument validation ----------
@@ -286,6 +346,8 @@ export const PipelineReportArgs = z.object({
 export const SummarizeSalesArgs = z.object({
   period: z.enum(SalesPeriodValues).optional(),
 });
+export const FindProductArgs = z.object({ query: z.string().trim().min(1).max(100) });
+export const SpendingArgs = z.object({ period: z.enum(SalesPeriodValues).nullish() });
 export const CreateInvoiceArgs = z.object({
   customerId: z.string().min(1),
   dueDate: z

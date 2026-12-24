@@ -154,19 +154,22 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
 const iconButton =
   "flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900";
 
-/** "Ask Copilot" in the top bar, on every page. */
+/** "Ask Copilot" in the top bar, on every page but its own. */
 export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
   const mac = useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.platform), () => false);
+  // On its own page the Copilot is already open.
+  const pathname = usePathname();
+  if (pathname === COPILOT_PAGE) return null;
   return (
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT))}
       aria-label={`Ask the Copilot (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
       title={`Ask the Copilot (${mac ? "⌘ J" : "Ctrl J"})`}
-      className="relative hidden h-[38px] items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
+      className="relative hidden h-10 items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
     >
       <CopilotMark className="h-5 w-5" />
-      <span className="hidden md:inline">Ask Copilot</span>
+      <span className="hidden whitespace-nowrap md:inline">Ask Copilot</span>
       {waiting > 0 && (
         <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-500 px-1 text-[11px] font-bold leading-none text-white">{waiting > 99 ? "99+" : waiting}</span>
       )}

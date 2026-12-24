@@ -2,6 +2,7 @@ import "server-only";
 import { balanceDue } from "@/lib/invoice-rules";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { subMonths, startOfMonth, endOfMonth } from "date-fns";
+import { lookUp } from "@/lib/ai-lookups";
 import { db } from "@/lib/db";
 import { customerScope, dealScope } from "@/lib/crm-access";
 import { isOpenStage, pipelineSummary, stageInfo } from "@/lib/crm-pipeline";
@@ -36,6 +37,12 @@ export {
 
 // ---------- Read-tool executors ----------
 
+/** For an employee limited to their own customers: only those customers' papers. */
+async function ofMyCustomers() {
+  const scope = await customerScope();
+  return Object.keys(scope).length ? { customer: scope } : {};
+}
+
 /** branchId: the branch in the user's switcher; orders, invoices and income follow it. */
 export async function runReadTool(companyId: string, name: string, rawArgs: unknown, branchId: string | null = null): Promise<unknown> {
   const inBranch = branchId ? { branchId } : {};
@@ -60,7 +67,7 @@ export async function runReadTool(companyId: string, name: string, rawArgs: unkn
     }
     case "list_open_tickets": {
       const tickets = await db.ticket.findMany({
-        where: { companyId, status: { in: ["OPEN", "IN_PROGRESS"] } },
+        where: { companyId, ...(await ofMyCustomers()), status: { in: ["OPEN", "IN_PROGRESS"] } },
         select: { id: true, subject: true, priority: true, status: true, customer: { select: { name: true } } },
         take: 20,
       });
@@ -76,7 +83,7 @@ export async function runReadTool(companyId: string, name: string, rawArgs: unkn
     }
     case "list_overdue_invoices": {
       const invoices = await db.invoice.findMany({
-        where: { companyId, ...inBranch, status: { in: ["SENT", "OVERDUE"] } },
+        where: { companyId, ...inBranch, ...(await ofMyCustomers()), status: { in: ["SENT", "OVERDUE"] } },
         orderBy: { dueDate: "asc" },
         select: {
           id: true,
@@ -160,7 +167,7 @@ export async function runReadTool(companyId: string, name: string, rawArgs: unkn
       return campaignReport(companyId, parsed.data);
     }
     default:
-      return { error: `Unknown read tool: ${name}` };
+      return lookUp(companyId, name, rawArgs, branchId);
   }
 }
 

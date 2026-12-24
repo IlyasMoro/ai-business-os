@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { NAV_START_EVENT } from "@/components/layout/nav-progress";
 import { cn } from "@/lib/utils";
-import { FavouritesIcon, HomeIcon, SettingsIcon } from "./menu-icons";
+import { FavouritesIcon, HomeIcon } from "./menu-icons";
 import { visibleNav, type NavBadge, type NavBadges, type NavGroup, type NavIcon, type NavItem, type Role } from "./nav-config";
 import { Flyout, isActive } from "./nav-links";
 import { useFavourites } from "./nav-prefs";
@@ -97,8 +97,6 @@ export function TileNav({
     ...(favouriteItems.length ? [groupTile({ label: "Favourites", icon: FavouritesIcon, color: "#fbbf24", items: favouriteItems })] : []),
     ...merged.map(groupTile),
     ...(platform ? [groupTile(platform)] : []),
-    // Kept at the foot of the menu, away from the daily work.
-    ...(settings.length ? [groupTile({ label: "Settings", icon: SettingsIcon, color: "#94a3b8", items: settings })] : []),
   ];
 
   // ---- The panel beside the menu ----
@@ -212,7 +210,7 @@ export function TileNav({
         const label = `${tile.label}${badge ? `, ${badge.count} waiting` : ""}`;
 
         return (
-          <div key={tile.key} className={cn("shrink-0", tile.key === "Settings" && "mt-auto")} onMouseEnter={(e) => enter(tile, e.currentTarget)} onMouseLeave={leave}>
+          <div key={tile.key} className="shrink-0" onMouseEnter={(e) => enter(tile, e.currentTarget)} onMouseLeave={leave}>
             {tile.group ? (
               <button
                 type="button"

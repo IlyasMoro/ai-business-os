@@ -135,7 +135,7 @@ export function NavLinks({
   }
   const currentPath = pendingHref ?? pathname;
 
-  // Settings live in the user menu at the foot of the sidebar, not here.
+  // Settings live under Menu in the top bar, not here.
   const { pinned, groups } = visibleNav({ role, isPlatformAdmin, hiddenHrefs });
   const activeGroup = groups.find((g) => g.items.some((i) => isActive(i.href, currentPath)))?.label;
   const allVisible = [...pinned.map((i) => ({ item: i, color: "#3987e5" })), ...groups.flatMap((g) => g.items.map((i) => ({ item: i, color: g.color })))];

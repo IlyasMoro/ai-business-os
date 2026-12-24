@@ -4,6 +4,9 @@ import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { Button } from "@/components/ui-dark/button";
 import { CopilotChat, type CopilotMessage, type CopilotAction } from "@/components/assistant/copilot-chat";
 import { clearChatHistory, approveAiAction, rejectAiAction } from "@/lib/actions/assistant";
+import { getBranchContext } from "@/lib/branches";
+import { getCopilotBrief } from "@/lib/copilot-brief";
+import { canOpenModule } from "@/lib/role-access";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 
 export const metadata = { title: "AI Copilot" };
@@ -12,7 +15,7 @@ export default async function AssistantPage() {
   const session = await verifySession();
   const canDecide = hasRole(session, ["OWNER", "ADMIN"]);
 
-  const [messages, pendingActions, company] = await Promise.all([
+  const [messages, pendingActions, company, user] = await Promise.all([
     db.aiChatMessage.findMany({
       where: { companyId: session.companyId, userId: session.userId },
       orderBy: { createdAt: "asc" },
@@ -29,7 +32,12 @@ export default async function AssistantPage() {
       select: { id: true, summary: true, chatMessageId: true },
     }),
     db.company.findUnique({ where: { id: session.companyId }, select: { name: true } }),
+    db.user.findUnique({ where: { id: session.userId }, select: { name: true } }),
   ]);
+
+  // Before the first question, what is waiting today (lib/copilot-brief.ts).
+  const { viewBranch, branches } = await getBranchContext();
+  const brief = messages.length === 0 ? await getCopilotBrief(session.companyId, viewBranch?.id ?? null, (key) => canOpenModule(session, key)) : null;
 
   const chatMessages: CopilotMessage[] = messages.map((m) => ({
     id: m.id,
@@ -45,17 +53,16 @@ export default async function AssistantPage() {
   const otherPending = pendingActions.filter((a) => !a.chatMessageId || !ownMessageIds.has(a.chatMessageId));
 
   return (
-    <div className="full-bleed -m-4 flex h-[calc(100dvh-4rem)] flex-col sm:-m-6">
-      <div className="border-b border-white/[0.06] px-4 py-4 light:border-slate-900/[0.06] sm:px-6">
+    <div className="full-bleed -m-4 flex h-[calc(100dvh-8.25rem-env(safe-area-inset-bottom))] flex-col sm:-m-6 sm:h-[calc(100dvh-4rem)]">
+      {/* Before the first question the page opens with the box in the middle, and needs no bar. */}
+      {(chatMessages.length > 0 || otherPending.length > 0) && (
+      <div className="border-b border-white/[0.06] px-4 py-3 light:border-slate-900/[0.06] sm:px-6">
         <div className="mx-auto flex flex-wrap max-w-3xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* The AIBOS logo's centre point: the Copilot every department feeds. */}
-            <CopilotMark className="h-10 w-10" />
+            <CopilotMark className="h-8 w-8" />
             <div>
-              <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">AI Copilot</h1>
-              <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
-                Ask questions about your business, or ask it to take action.
-              </p>
+              <h1 className="text-xl font-semibold text-slate-50 light:text-slate-900">AI Copilot</h1>
             </div>
           </div>
           {chatMessages.length > 0 && (
@@ -90,8 +97,9 @@ export default async function AssistantPage() {
           </div>
         )}
       </div>
+      )}
 
-      <CopilotChat messages={chatMessages} canDecide={canDecide} companyName={company?.name ?? "your business"} />
+      <CopilotChat messages={chatMessages} canDecide={canDecide} companyName={company?.name ?? "your business"} brief={brief} firstName={user?.name.trim().split(" ")[0]} scope={branches.length > 1 ? (viewBranch?.name ?? "All branches") : undefined} />
     </div>
   );
 }

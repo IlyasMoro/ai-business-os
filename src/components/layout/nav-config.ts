@@ -158,7 +158,7 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
-/** Company settings: one Settings link at the foot of the menu opens them,
+/** Company settings: Menu, in the top bar, opens them,
  * with tabs across the top of each page, so they stay out of the everyday
  * menu. Search still finds every one. */
 export const navSettings: NavItem[] = [
