@@ -1062,3 +1062,15 @@ select:disabled {
     transform: translateY(1.5rem);
   }
 }
+
+/* Red alerts on Home beat three times like a heart when the page opens, then
+   keep still: movement that never stops is soon ignored. */
+@keyframes alert-beat {
+  0%, 45%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(248 113 113 / 0); }
+  12% { transform: scale(1.03); box-shadow: 0 0 0 2px rgb(248 113 113 / 0.35); }
+  22% { transform: scale(1); }
+  32% { transform: scale(1.02); box-shadow: 0 0 0 4px rgb(248 113 113 / 0.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alert-beat { animation: alert-beat 1.3s ease-in-out 0.6s 3; }
+}

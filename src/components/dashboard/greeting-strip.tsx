@@ -64,7 +64,7 @@ export function GreetingStrip({ firstName, headline, attention = [], side }: { f
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${TONE[item.tone]}`}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${TONE[item.tone]} ${item.tone === "red" ? "alert-beat" : ""}`}
                 >
                   <item.icon className="h-4 w-4" />
                   <span className="tabular-nums font-bold">{item.count}</span>
