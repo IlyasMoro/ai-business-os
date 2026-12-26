@@ -1,3 +1,4 @@
+import { logEvent } from "@/lib/audit";
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { toCsv } from "@/lib/csv";
@@ -8,6 +9,7 @@ import { PROFIT_CSV_HEADERS, profitCsvRows } from "@/lib/branch-profit";
 export async function GET(request: Request) {
   const session = await requireModuleApi("reports");
   if (session instanceof Response) return session;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Profit by branch");
   const { rows, total } = await getProfitByBranch(
     session.companyId,
     reportRange(Object.fromEntries(new URL(request.url).searchParams))

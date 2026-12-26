@@ -226,6 +226,7 @@ async function DashboardWidgets({
         entityId: true,
         metadata: true,
         createdAt: true,
+        userName: true,
         user: { select: { name: true } },
       },
     }),
@@ -384,7 +385,7 @@ async function DashboardWidgets({
     ...recentAuditLogs.map((l) => ({
       id: `audit-${l.id}`,
       title: formatAuditAction(l.action),
-      meta: [formatAuditDetails(l.metadata, branchNames), `by ${l.user.name}`].filter(Boolean).join(" · "),
+      meta: [formatAuditDetails(l.metadata, branchNames), `by ${l.user?.name ?? l.userName ?? "someone who left"}`].filter(Boolean).join(" · "),
       href: auditHref(l.entityType, l.entityId),
       when: formatDistanceToNow(l.createdAt, { addSuffix: true }),
       tone: "blue" as TimelineItem["tone"],

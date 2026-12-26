@@ -31,10 +31,10 @@ export default async function PayrollRunDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; why?: string }>;
 }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, why } = await searchParams;
   const session = await requireRole(["OWNER", "ADMIN"]);
 
   const payrollRun = await db.payrollRun.findUnique({
@@ -80,6 +80,7 @@ export default async function PayrollRunDetailPage({
       <div className="mx-auto max-w-6xl">
         <BackButton href="/dashboard/payroll" label="Back to payroll" />
         <ErrorBanner code={error} />
+        {why && <p className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 light:text-red-700">{why}</p>}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

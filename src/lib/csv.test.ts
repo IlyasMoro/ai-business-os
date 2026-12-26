@@ -22,4 +22,10 @@ describe("toCsv", () => {
     const csv = toCsv(["Date"], [[date]]);
     expect(csv).toContain("2026-01-15T00:00:00.000Z");
   });
+
+  it("keeps text from running as a formula, and leaves phones and amounts alone", () => {
+    const csv = toCsv(["A", "B", "C", "D"], [["=1+1", "+27 82 123 4567", "-80.00", -5]]);
+    expect(csv).toContain("'=1+1,+27 82 123 4567,-80.00,-5");
+    expect(toCsv(["A"], [["@SUM(A1)"]])).toContain("'@SUM(A1)");
+  });
 });

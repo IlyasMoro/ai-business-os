@@ -11,10 +11,10 @@ export type Notification = {
   href: string;
 };
 
-export async function getNotifications(companyId: string): Promise<Notification[]> {
+export async function getNotifications(companyId: string, isOwner = false): Promise<Notification[]> {
   const now = new Date();
 
-  const [overdueInvoices, lowStock, branchCount, urgentTickets, pendingActions] = await Promise.all([
+  const [overdueInvoices, lowStock, branchCount, urgentTickets, pendingActions, warnings] = await Promise.all([
     db.invoice.findMany({
       where: {
         companyId,
@@ -38,9 +38,11 @@ export async function getNotifications(companyId: string): Promise<Notification[
       orderBy: { createdAt: "asc" },
       take: 5,
     }),
+    // Fraud watch is between the system and the owner.
+    isOwner ? db.fraudAlert.findMany({ where: { companyId, status: "OPEN", level: "HIGH" }, select: { id: true, title: true }, orderBy: { createdAt: "desc" }, take: 3 }) : [],
   ]);
 
-  const notifications: Notification[] = [];
+  const notifications: Notification[] = warnings.map((w) => ({ id: `fraud-${w.id}`, severity: "high", message: w.title, href: "/dashboard/security" }));
 
   for (const inv of overdueInvoices) {
     notifications.push({

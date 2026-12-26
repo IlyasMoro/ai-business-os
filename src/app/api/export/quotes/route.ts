@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { branchWhere } from "@/lib/branches";
 import { quoteScope } from "@/lib/crm-access";
 import { QUOTE_STATUS_LABELS, displayStatus } from "@/lib/quotes";
@@ -9,6 +10,7 @@ import { toCsv } from "@/lib/csv";
 export async function GET() {
   const session = await requireModuleApi("quotes");
   if (session instanceof Response) return session;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Quotes");
 
   // The same quotes as the Quotes page: this branch, and one's own when limited to those.
   const quotes = await db.quote.findMany({

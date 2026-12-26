@@ -1,3 +1,4 @@
+import { logEvent } from "@/lib/audit";
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { toCsv } from "@/lib/csv";
@@ -6,6 +7,7 @@ import { getCampaignsWithStats } from "@/lib/campaign-data";
 export async function GET() {
   const session = await requireModuleApi("marketing");
   if (session instanceof Response) return session;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Campaigns");
 
   const campaigns = await getCampaignsWithStats(session.companyId);
 

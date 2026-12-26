@@ -4,6 +4,7 @@ import { randomBytes, createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, deleteSession, endSecondStep, readSecondStep, sessionCutoffNow } from "@/lib/session";
 import { checkSecondStepCode, finishSignIn } from "@/lib/two-factor";
@@ -139,6 +140,7 @@ export async function login(
       where: { id: user.id },
       data: { failedLoginAttempts, lockedUntil },
     });
+    await logEvent(lockedUntil ? "LOGIN_LOCKED" : "LOGIN_FAILED", user, lockedUntil ? "Account locked for 15 minutes" : "Wrong password");
 
     return {
       message: lockedUntil
@@ -175,7 +177,11 @@ export async function verifySecondStep(_state: SecondStepFormState, formData: Fo
   }
 
   const result = await checkSecondStepCode(ticket.userId, code);
-  if (!result.ok) return { message: "That code didn't work. Check it and try again." };
+  if (!result.ok) {
+    const target = await db.user.findUnique({ where: { id: ticket.userId }, select: { id: true, companyId: true, name: true } });
+    if (target) await logEvent("LOGIN_FAILED", target, "Right password, wrong code");
+    return { message: "That code didn't work. Check it and try again." };
+  }
   // Only wrong codes should count towards the limit: signing in on a few
   // devices in a row must not end the next attempt early.
   await db.rateLimitHit.deleteMany({ where: { key: limitKey } });
@@ -192,6 +198,7 @@ export async function verifySecondStep(_state: SecondStepFormState, formData: Fo
     email: user.email,
     remember: ticket.remember,
   });
+  await logEvent("LOGIN", user, result.usedRecoveryCode ? "Password and recovery code" : "Password and code");
   redirect(result.usedRecoveryCode ? `/dashboard/account?saved=recovery-used&left=${result.recoveryCodesLeft}` : "/dashboard");
 }
 

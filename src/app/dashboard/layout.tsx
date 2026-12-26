@@ -30,7 +30,7 @@ export default async function DashboardLayout({
 }) {
   const user = await getCurrentUser();
   const [notifications, subscription, returnPolicy, mrpSettings, ediSettings, controlling, branchCtx, plan] = await Promise.all([
-    getNotifications(user.companyId),
+    getNotifications(user.companyId, user.role === "OWNER"),
     db.subscription.findUnique({ where: { companyId: user.companyId } }),
     getReturnPolicy(user.companyId),
     getMrpSettings(user.companyId),

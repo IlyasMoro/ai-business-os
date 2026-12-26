@@ -35,6 +35,7 @@ import {
   SalesIcon,
   SupportIcon,
   TeamIcon,
+  SecurityIcon,
   TransfersIcon,
   WorkIcon,
 } from "./menu-icons";
@@ -166,6 +167,7 @@ export const navSettings: NavItem[] = [
   { href: "/dashboard/settings/modules", label: "Modules", icon: ModulesIcon, roles: ["OWNER", "ADMIN"], description: "Turn modules on or off for the whole company" },
   { href: "/dashboard/branches", label: "Branches", icon: BranchesIcon, roles: ["OWNER", "ADMIN"], description: "Add and manage your branches" },
   { href: "/dashboard/team", label: "Team and roles", icon: TeamIcon, roles: ["OWNER", "ADMIN"], description: "Who can sign in, and what each role can open" },
+  { href: "/dashboard/security", label: "Security", icon: SecurityIcon, roles: ["OWNER"], description: "Fraud watch, the audit log and protection rules" },
   { href: "/dashboard/integrations", label: "Integrations", icon: IntegrationsIcon, roles: ["OWNER", "ADMIN"], description: "Google, email and other connected apps" },
   { href: "/dashboard/billing", label: "Plan and billing", icon: BillingIcon, roles: ["OWNER"], description: "Your plan, payments and invoices" },
 ];

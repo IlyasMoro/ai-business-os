@@ -65,6 +65,8 @@ model Company {
   payrollRuns         PayrollRun[]
   leaveRequests       LeaveRequest[]
   leaveSettings       LeaveSettings?
+  fraudSettings       FraudSettings?
+  fraudAlerts         FraudAlert[]
   projects            Project[]
   tickets             Ticket[]
   chatMessages        AiChatMessage[]
@@ -440,10 +442,99 @@ model AuditLog {
   companyId  String
   companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // The line stays when the person leaves: the name is kept beside it.
+  userId   String?
+  userName String?
+  user     User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([companyId])
+}
+
+// Every change to business data, written by the database itself (the
+// aibos_log_change trigger, see the audit_and_fraud migration) so no screen
+// can forget to. Rows can be added but never edited or deleted, except when
+// a whole company is removed. No foreign keys on purpose: the line outlives
+// the record and the person.
+model ChangeLog {
+  id        Int      @id @default(autoincrement())
+  at        DateTime @default(now())
+  companyId String?
+  userId    String?
+  userName  String?
+  ip        String?
+  device    String?
+  // CREATE, UPDATE, DELETE, or an event: LOGIN, LOGIN_FAILED, EXPORT.
+  action    String
+  // The table ("Invoice"), the record's id, and its name at that moment.
+  entity    String
+  entityId  String?
+  label     String?
+  // Only the fields that changed; secrets are masked.
+  before    Json?
+  after     Json?
+
+  @@index([companyId, id])
+  @@index([companyId, entity, entityId])
+  @@index([companyId, action, at])
+}
+
+// A seal over a run of ChangeLog rows (lib/audit-seal.ts). Each seal covers
+// the one before it, so changing or removing an old row breaks the chain.
+model AuditSeal {
+  id        Int      @id @default(autoincrement())
+  companyId String
+  fromId    Int
+  toId      Int
+  rows      Int
+  hash      String
+  createdAt DateTime @default(now())
+
+  @@index([companyId, id])
+}
+
+// Protection a company switches on. No row means everything is off.
+model FraudSettings {
+  id                 String    @id @default(cuid())
+  // Money dated on or before this day can't be added, changed or removed.
+  booksLockedUntil   DateTime?
+  // Whoever changed a pay run can't also mark it paid.
+  twoPersonPayroll   Boolean   @default(false)
+  // From this amount, whoever made a purchase order can't also receive it.
+  twoPersonPurchases Float?
+  // Outside these hours (South African time) money work is flagged.
+  dayStart           Int       @default(5)
+  dayEnd             Int       @default(22)
+
+  companyId  String  @unique
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+// Something that looks wrong (lib/fraud-rules.ts), until the owner decides.
+model FraudAlert {
+  id        String    @id @default(cuid())
+  rule      String
+  // Makes each finding appear once, however often the check runs.
+  key       String
+  // HIGH, MEDIUM or LOW
+  level     String
+  title     String
+  detail    String
+  href      String?
+  amount    Float?
+  userId    String?
+  userName  String?
+  // OPEN, CLEARED (fine) or CONFIRMED (really wrong)
+  status    String    @default("OPEN")
+  note      String?
+  decidedBy String?
+  decidedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, key])
+  @@index([companyId, status])
 }
 
 // ---------- CRM ----------

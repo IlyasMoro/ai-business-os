@@ -24,6 +24,7 @@ import {
   PAYMENT_METHODS,
   type PaymentMethod,
 } from "@/lib/invoice-rules";
+import { booksLocked } from "@/lib/fraud-guard";
 import { issueCreditNote, recordPayment, removeCreditNote, removePayment } from "@/lib/invoice-payments";
 import {
   InvoiceSchema,
@@ -426,6 +427,8 @@ export async function recordInvoicePayment(invoiceId: string, formData: FormData
   const paidAt = /^\d{4}-\d{2}-\d{2}$/.test(paidAtRaw) ? new Date(paidAtRaw) : null;
   if (!paidAt || paidAt.getTime() > Date.now()) redirect(`${back}?why=${encodeURIComponent("Enter the date it was paid, today or earlier.")}`);
   if (!PAYMENT_METHODS.some((m) => m.id === method)) redirect(`${back}?error=invalid`);
+  const locked = await booksLocked(session.companyId, paidAt);
+  if (locked) redirect(`${back}?why=${encodeURIComponent(locked)}`);
 
   const invoice = await db.invoice.findUnique({
     where: { id: invoiceId, companyId: session.companyId, ...(await lockedWhere()) },
@@ -459,6 +462,10 @@ export async function deleteInvoicePayment(invoiceId: string, paymentId: string)
   if (!hasRole(session, ["OWNER", "ADMIN"])) redirect(`${back}?error=forbidden`);
   const invoice = await db.invoice.findUnique({ where: { id: invoiceId, companyId: session.companyId, ...(await lockedWhere()) }, select: { id: true } });
   if (!invoice) redirect("/dashboard/invoicing");
+
+  const paid = await db.invoicePayment.findFirst({ where: { id: paymentId, invoiceId, companyId: session.companyId }, select: { paidAt: true } });
+  const locked = await booksLocked(session.companyId, paid?.paidAt);
+  if (locked) redirect(`${back}?why=${encodeURIComponent(locked)}`);
 
   const result = await db.$transaction((tx) => removePayment(tx, session.companyId, invoiceId, paymentId));
   if (result) await logAudit(session.companyId, session.userId, "invoice.payment_removed", "Invoice", invoiceId, { status: result.status });

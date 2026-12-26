@@ -178,7 +178,12 @@ export async function removeTeamMember(userId: string) {
     }
   }
 
-  await db.user.delete({ where: { id: userId, companyId: session.companyId } });
+  // Their questions to the assistant go with them and would block the
+  // removal; what they changed stays in the audit log under their name.
+  await db.$transaction([
+    db.aiAction.deleteMany({ where: { requestedByUserId: userId, companyId: session.companyId } }),
+    db.user.delete({ where: { id: userId, companyId: session.companyId } }),
+  ]);
   // Credits the rest of the period if they were an extra user.
   await syncExtraUsers(session.companyId);
 

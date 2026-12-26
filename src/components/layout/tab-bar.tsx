@@ -12,8 +12,9 @@ export type Tab = { href: string; label: string; icon?: React.ComponentType<{ cl
  * mounted, so they stay still while the page below changes; the underline
  * slides to a tab the moment it is clicked, before its page arrives.
  */
-export function TabBar({ label, tabs, className }: { label: string; tabs: readonly Tab[]; className?: string }) {
+export function TabBar({ label, tabs, at, className }: { label: string; tabs: readonly Tab[]; at?: string; className?: string }) {
   const pathname = usePathname();
+  // `at` is the tab to light up on a page below it.
   // The tab clicked, until any page arrives.
   const [clicked, setClicked] = useState<string | null>(null);
   const [shown, setShown] = useState(pathname);
@@ -21,7 +22,7 @@ export function TabBar({ label, tabs, className }: { label: string; tabs: readon
     setShown(pathname);
     setClicked(null);
   }
-  const current = clicked ?? pathname;
+  const current = clicked ?? at ?? pathname;
   const list = useRef<HTMLUListElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
 

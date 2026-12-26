@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { createSession, startSecondStep, type SecondStepTicket } from "@/lib/session";
 import { openSecret } from "@/lib/secret-box";
 import { hashRecoveryCode, matchTotp } from "@/lib/totp";
@@ -18,6 +19,7 @@ export async function finishSignIn(
     redirect("/login/verify");
   }
   await createSession({ userId: user.id, companyId: user.companyId, role: user.role, name: user.name, email: user.email, remember });
+  await logEvent("LOGIN", user, via === "password" ? "Password" : via === "google" ? "Google" : "Microsoft");
   redirect("/dashboard");
 }
 

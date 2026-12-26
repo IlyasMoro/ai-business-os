@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { lockedWhere } from "@/lib/branches";
+import { booksLocked, payRunNeedsSecondPerson } from "@/lib/fraud-guard";
 import { logAudit } from "@/lib/audit";
 import { bookWages, unbookWages } from "@/lib/payroll-booking";
 import { formatDate } from "@/lib/utils";
@@ -69,6 +70,17 @@ export async function updatePayrollRunStatus(payrollRunId: string, formData: For
     select: { status: true, periodStart: true, periodEnd: true },
   });
   if (!run || run.status === status) return;
+
+  const back = `/dashboard/payroll/${payrollRunId}`;
+  if (status === "PAID") {
+    const second = await payRunNeedsSecondPerson(session.companyId, payrollRunId, session.userId);
+    if (second) redirect(`${back}?why=${encodeURIComponent(second)}`);
+  }
+  if (status === "PAID" || run.status === "PAID") {
+    const booked = await db.transaction.findFirst({ where: { companyId: session.companyId, id: { startsWith: `payroll-${payrollRunId}-` } }, select: { date: true } });
+    const locked = await booksLocked(session.companyId, run.status === "PAID" ? booked?.date : run.periodEnd);
+    if (locked) redirect(`${back}?why=${encodeURIComponent(locked)}`);
+  }
 
   await db.$transaction(async (tx) => {
     // Only from the status just read: two clicks at once change it once.

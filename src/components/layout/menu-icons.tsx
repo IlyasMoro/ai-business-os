@@ -62,5 +62,6 @@ export const CompanyIcon = menuIcon("M5.5 20.2V5.5A1.5 1.5 0 0 1 7 4h10a1.5 1.5 
 export const ModulesIcon = menuIcon("M12 3.8 20.4 8.4 12 13 3.6 8.4ZM3.6 12.4 12 17l8.4-4.6M3.6 16.2l8.4 4.6 8.4-4.6", [12, 8.4]);
 export const BranchesIcon = menuIcon("M12 20.8c4.4-4 6.8-7.3 6.8-10.6a6.8 6.8 0 1 0-13.6 0c0 3.3 2.4 6.6 6.8 10.6Z", [12, 10.2]);
 export const TeamIcon = menuIcon("M12 3.4 19 6v5.6c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6ZM8.7 15.4a3.5 3.5 0 0 1 6.6 0", [12, 9.6]);
+export const SecurityIcon = menuIcon("M6.4 10.4h11.2a1.6 1.6 0 0 1 1.6 1.6v6.4a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6V12a1.6 1.6 0 0 1 1.6-1.6ZM8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8", [12, 15.2]);
 export const IntegrationsIcon = menuIcon("M9 3.6v4M15 3.6v4M6 7.6h12V11a6 6 0 0 1-12 0Z", [12, 20.2]);
 export const BillingIcon = menuIcon("M5.2 5.2h13.6a2 2 0 0 1 2 2v9.6a2 2 0 0 1-2 2h-13.6a2 2 0 0 1-2-2v-9.6a2 2 0 0 1 2-2ZM3.2 9.8h17.6M6.8 14.8h3.4", [16.4, 14.8]);

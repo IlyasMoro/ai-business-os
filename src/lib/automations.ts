@@ -23,6 +23,8 @@ import { runSequences } from "@/lib/sequence-runner";
 import { runMailSync } from "@/lib/mail-sync";
 import { refreshLeadScores } from "@/lib/lead-score-data";
 import { runQuietRules } from "@/lib/crm-rules-runner";
+import { sealAuditLog } from "@/lib/audit-seal";
+import { scanActiveCompanies } from "@/lib/fraud-scan";
 import { runAutoSteps } from "@/lib/crm-auto";
 
 const REMINDER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -516,6 +518,14 @@ export async function runAutomations() {
       } catch (err) {
         console.error(`[automations] run failed for company ${settings.companyId}:`, err);
       }
+    }
+
+    // For every plan: seal the audit log and look for fraud.
+    try {
+      await sealAuditLog();
+      await scanActiveCompanies();
+    } catch (err) {
+      console.error("[automations] audit and fraud check failed:", err);
     }
 
     const crm = await runCrmJobs();

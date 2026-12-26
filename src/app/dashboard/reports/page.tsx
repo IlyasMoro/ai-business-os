@@ -92,7 +92,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       where: { companyId },
       orderBy: { createdAt: "desc" },
       take: 10,
-      select: { id: true, action: true, entityType: true, entityId: true, metadata: true, createdAt: true, user: { select: { name: true } } },
+      select: { id: true, action: true, entityType: true, entityId: true, metadata: true, createdAt: true, userName: true, user: { select: { name: true } } },
     }),
   ]);
 
@@ -554,7 +554,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </div>
 
       <div className="mt-6 rounded-2xl border border-white/[0.09] light:border-white/80 p-6 glass">
-        <h2 className="mb-4 text-sm font-semibold text-slate-50 light:text-slate-900">Recent activity</h2>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-slate-50 light:text-slate-900">Recent activity</h2>
+          {session.role === "OWNER" && (
+            <Link href="/dashboard/security/log" className="text-sm text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
+              Full audit log
+            </Link>
+          )}
+        </div>
         {recentAuditLogs.length === 0 ? (
           <p className="text-sm text-slate-500">
             No sensitive changes (payroll, employee, or invoice status) have been recorded yet.
@@ -582,7 +589,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                         formatAuditAction(log.action)
                       )}
                     </td>
-                    <td className="py-2 text-slate-400 light:text-slate-500">{log.user.name}</td>
+                    <td className="py-2 text-slate-400 light:text-slate-500">{log.user?.name ?? log.userName ?? "Someone who left"}</td>
                     <td className="py-2 text-slate-400 light:text-slate-500">{formatAuditDetails(log.metadata, branchNames) ?? "Not set"}</td>
                     <td className="py-2 text-xs tabular-nums text-slate-500">
                       {format(log.createdAt, "MMM d, HH:mm")}

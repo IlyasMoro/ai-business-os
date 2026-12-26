@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requirePlatformAdmin } from "@/lib/platform-admin";
+import { removeCompanies } from "@/lib/company-removal";
 import { db } from "@/lib/db";
 
 export async function deleteCompany(companyId: string, formData: FormData) {
@@ -17,7 +18,8 @@ export async function deleteCompany(companyId: string, formData: FormData) {
     redirect(`/dashboard/admin/${companyId}?error=confirm`);
   }
 
-  await db.company.delete({ where: { id: companyId } });
+  // With the company goes its whole history, the one time the audit log lets go.
+  await db.$transaction((tx) => removeCompanies(tx, [companyId]), { timeout: 60_000 });
 
   redirect("/dashboard/admin?deleted=1");
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 
 // Full-company data export for disaster recovery / portability. Owner only,
 // since this pulls every business record a company has (including payroll
@@ -11,6 +12,7 @@ import { db } from "@/lib/db";
 export async function GET() {
   const session = await requireRole(["OWNER"]);
   const companyId = session.companyId;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Full backup");
 
   const [
     company,
@@ -70,6 +72,9 @@ export async function GET() {
     companyRoles,
     leaveRequests,
     leaveSettings,
+    changeLog,
+    fraudSettings,
+    fraudAlerts,
   ] = await Promise.all([
     db.company.findUnique({ where: { id: companyId } }),
     db.user.findMany({
@@ -175,6 +180,9 @@ export async function GET() {
     db.companyRole.findMany({ where: { companyId } }),
     db.leaveRequest.findMany({ where: { companyId }, orderBy: { startDate: "asc" } }),
     db.leaveSettings.findUnique({ where: { companyId } }),
+    db.changeLog.findMany({ where: { companyId }, orderBy: { id: "asc" } }),
+    db.fraudSettings.findUnique({ where: { companyId } }),
+    db.fraudAlert.findMany({ where: { companyId }, orderBy: { createdAt: "asc" } }),
   ]);
 
   const backup = {
@@ -238,6 +246,9 @@ export async function GET() {
     companyRoles,
     leaveRequests,
     leaveSettings,
+    changeLog,
+    fraudSettings,
+    fraudAlerts,
   };
 
   const json = JSON.stringify(backup, null, 2);

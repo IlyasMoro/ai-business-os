@@ -1,14 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { visitorIp } from "@/lib/device";
 
 export async function getClientIp(): Promise<string> {
-  const headersList = await headers();
-  const forwardedFor = headersList.get("x-forwarded-for");
-  if (forwardedFor) {
-    return forwardedFor.split(",")[0].trim();
-  }
-  return headersList.get("x-real-ip") ?? "unknown";
+  return visitorIp(await headers()) || "unknown";
 }
 
 /**

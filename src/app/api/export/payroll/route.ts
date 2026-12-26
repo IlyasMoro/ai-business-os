@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { toCsv } from "@/lib/csv";
 
 export async function GET() {
   const session = await requireModuleApi("payroll");
   if (session instanceof Response) return session;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Payroll");
 
   const items = await db.payrollItem.findMany({
     where: { payrollRun: { companyId: session.companyId } },

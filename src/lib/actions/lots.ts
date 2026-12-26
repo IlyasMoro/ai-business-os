@@ -8,6 +8,7 @@ import { verifySession, hasRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { changeStock, stockBranchFor } from "@/lib/stock";
 import { lockedWhere } from "@/lib/branches";
+import { receiptNeedsSecondPerson } from "@/lib/fraud-guard";
 import { logAudit } from "@/lib/audit";
 import { putIntoLot } from "@/lib/lots";
 import { INVENTORY_PRESETS, isInventoryPreset } from "@/lib/inventory-presets";
@@ -34,6 +35,7 @@ export async function receivePurchaseOrder(purchaseOrderId: string, formData: Fo
       id: true,
       poNumber: true,
       status: true,
+      totalAmount: true,
       autoCreated: true,
       branchId: true,
       supplier: { select: { name: true } },
@@ -51,6 +53,8 @@ export async function receivePurchaseOrder(purchaseOrderId: string, formData: Fo
   // Same rule as the status dropdown: an order is placed before it arrives.
   // (Automation drafts are approved on the way to Ordered, by an owner or admin.)
   if (po.status !== "ORDERED") redirect(`/dashboard/procurement/${po.id}`);
+  const second = await receiptNeedsSecondPerson(session.companyId, po, session.userId);
+  if (second) redirect(`${back}?why=${encodeURIComponent(second)}`);
 
   type Plan = { productId: string; entries: { lotNumber: string; quantity: number; expiresAt: Date | null }[] };
   const plans: Plan[] = [];

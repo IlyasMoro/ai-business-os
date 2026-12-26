@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { CircleHelp, CreditCard, LogOut, Menu, Monitor, Moon, Plug, Settings, Sun, UserRound, Users, X } from "@/components/ui/icons";
+import { CircleHelp, CreditCard, LogOut, Menu, Monitor, Moon, Plug, Settings, Sun, UserRound, ShieldCheck, Users, X } from "@/components/ui/icons";
 import { logout } from "@/lib/actions/auth";
 import { COMPANY_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -160,6 +160,7 @@ export function UserMenu({
             {item("/dashboard/account", "My account", UserRound)}
             {manages && item("/dashboard/settings", "Company settings", Settings)}
             {manages && item("/dashboard/team", "Team and roles", Users)}
+            {role === "OWNER" && item("/dashboard/security", "Security", ShieldCheck)}
             {manages && item("/dashboard/integrations", "Integrations", Plug)}
             {role === "OWNER" &&
               item(

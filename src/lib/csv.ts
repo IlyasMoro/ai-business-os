@@ -2,7 +2,10 @@
  * embedded quote whenever the value contains a comma, quote, or newline. */
 function escapeCsvField(value: string | number | Date | null | undefined): string {
   if (value === null || value === undefined) return "";
-  const str = value instanceof Date ? value.toISOString() : String(value);
+  let str = value instanceof Date ? value.toISOString() : String(value);
+  // A name like "=HYPERLINK(...)" would run as a formula in Excel. A quote in
+  // front makes it text; phone numbers and negative amounts stay as they are.
+  if (typeof value === "string" && (/^[=@\t\r]/.test(str) || /^[+-](?![\d\s().-]*$)/.test(str))) str = `'${str}`;
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

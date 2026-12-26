@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { branchWhere } from "@/lib/branches";
 import { toCsv } from "@/lib/csv";
 
 export async function GET() {
   const session = await requireModuleApi("sales");
   if (session instanceof Response) return session;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Orders");
 
   const orders = await db.order.findMany({
     where: { companyId: session.companyId, ...(await branchWhere()) },

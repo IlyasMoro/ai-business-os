@@ -12,6 +12,7 @@ import { changeStock, stockBranchFor } from "@/lib/stock";
 import { lockedWhere, resolveNewRecordBranch } from "@/lib/branches";
 import { computePurchaseOrderTotal } from "@/lib/procurement-math";
 import { takePurchaseOrderNumber } from "@/lib/order-number";
+import { booksLocked, receiptNeedsSecondPerson } from "@/lib/fraud-guard";
 import { logAudit } from "@/lib/audit";
 import { canChangePoStatus, canDeletePo, canEditPoLines, undoReceiptBlocker } from "@/lib/po-rules";
 import {
@@ -124,7 +125,9 @@ export async function updatePurchaseOrderStatus(purchaseOrderId: string, formDat
   const current = await db.purchaseOrder.findUnique({
     where: { id: purchaseOrderId, companyId: session.companyId, ...(await lockedWhere()) },
     select: {
+      id: true,
       status: true,
+      totalAmount: true,
       poNumber: true,
       branchId: true,
       autoCreated: true,
@@ -144,6 +147,10 @@ export async function updatePurchaseOrderStatus(purchaseOrderId: string, formDat
   // Receiving a PO is what actually puts the ordered stock into Inventory —
   // without this, stock levels silently drift from what's really on hand.
   const isNewlyReceived = nextStatus === "RECEIVED" && current.status !== "RECEIVED";
+  if (isNewlyReceived) {
+    const second = await receiptNeedsSecondPerson(session.companyId, current, session.userId);
+    if (second) redirect(`/dashboard/procurement/${purchaseOrderId}?why=${encodeURIComponent(second)}`);
+  }
   if (isNewlyReceived && current.items.some((i) => i.product.trackingMode !== "NONE")) {
     redirect(`/dashboard/procurement/${purchaseOrderId}/receive?error=lots-needed`);
   }
@@ -314,6 +321,9 @@ export async function undoPurchaseOrderReceipt(purchaseOrderId: string) {
     });
   };
 
+  const expense = await db.transaction.findFirst({ where: { companyId: session.companyId, purchaseOrderId }, select: { date: true } });
+  const locked = await booksLocked(session.companyId, expense?.date);
+  if (locked) redirect(`${back}?why=${encodeURIComponent(locked)}`);
   const blocker = await blockerFor(db);
   if (blocker) redirect(`${back}?why=${encodeURIComponent(`Can't undo the receipt. ${blocker}`)}`);
 

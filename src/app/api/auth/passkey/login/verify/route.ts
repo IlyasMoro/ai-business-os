@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyAuthenticationResponse, type AuthenticationResponseJSON } from "@simplewebauthn/server";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { createSession } from "@/lib/session";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { passkeyRelyingParty, takeChallenge } from "@/lib/passkeys";
@@ -71,5 +72,6 @@ export async function POST(request: NextRequest) {
   });
   const { user } = passkey;
   await createSession({ userId: user.id, companyId: user.companyId, role: user.role, name: user.name, email: user.email, remember: false });
+  await logEvent("LOGIN", user, "Passkey");
   return NextResponse.json({ ok: true, redirect: "/dashboard" });
 }

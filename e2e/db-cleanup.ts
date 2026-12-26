@@ -17,3 +17,8 @@ export async function deleteCompanyByName(name: string): Promise<void> {
 export async function deletePlatformSettings(): Promise<void> {
   runScript("delete-platform-settings.ts");
 }
+
+/** Fails unless the database itself refuses to change or remove a line of the audit log. */
+export async function expectAuditLogProtected(companyName: string): Promise<void> {
+  runScript("audit-log-protected.ts", [companyName]);
+}

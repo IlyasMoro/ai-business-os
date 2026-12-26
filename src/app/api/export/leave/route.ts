@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { logEvent } from "@/lib/audit";
 import { branchWhere } from "@/lib/branches";
 import { LEAVE_LABEL } from "@/lib/leave";
 import { toCsv } from "@/lib/csv";
@@ -8,6 +9,7 @@ import { toCsv } from "@/lib/csv";
 export async function GET() {
   const session = await requireModuleApi("hr");
   if (session instanceof Response) return session;
+  await logEvent("EXPORT", { id: session.userId, companyId: session.companyId, name: session.name }, "Leave");
 
   const leave = await db.leaveRequest.findMany({
     where: { companyId: session.companyId, employee: await branchWhere() },

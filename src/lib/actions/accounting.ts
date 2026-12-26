@@ -9,6 +9,7 @@ import { TransactionSchema, type TransactionFormState } from "@/lib/validation/a
 import { suggestTransactionCategory } from "@/lib/ai-categorize";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { takeAiRequest } from "@/lib/plan-limits";
+import { booksLocked } from "@/lib/fraud-guard";
 import { transactionSource } from "@/lib/transaction-source";
 import { checkCostObject, getControllingSettings } from "@/lib/controlling";
 
@@ -118,6 +119,8 @@ export async function createTransaction(
   if (Number.isNaN(parsedDate.getTime())) {
     return { errors: { date: ["Enter a valid date."] } };
   }
+  const locked = await booksLocked(session.companyId, parsedDate);
+  if (locked) return { errors: { date: [locked] } };
 
   if (projectId) {
     const project = await db.project.findUnique({
@@ -199,6 +202,10 @@ export async function updateTransaction(
   if (!existing) return { message: "This transaction no longer exists." };
   const source = await transactionSource(session.companyId, transactionId);
   if (source?.kind === "payroll run") return { message: `This comes from ${source.label}, so it can't change here. ${source.undo}` };
+  if (rest.type !== existing.type || rest.amount !== existing.amount || existing.date.getTime() !== parsedDate.getTime()) {
+    const locked = await booksLocked(session.companyId, existing.date, parsedDate);
+    if (locked) return { errors: { date: [locked] } };
+  }
   const sameDay = existing.date.toISOString().slice(0, 10) === parsedDate.toISOString().slice(0, 10);
   if (source && (rest.type !== existing.type || rest.amount !== existing.amount || !sameDay)) {
     return { message: `The type, amount and date come from ${source.label}, so they can't change here. ${source.undo}` };
@@ -230,6 +237,8 @@ export async function updateTransaction(
 export async function deleteTransaction(transactionId: string) {
   const session = await requireRole(["OWNER", "ADMIN"]);
 
+  const doomed = await db.transaction.findFirst({ where: { id: transactionId, companyId: session.companyId }, select: { date: true } });
+  if (await booksLocked(session.companyId, doomed?.date)) redirect(`/dashboard/accounting/${transactionId}?error=books-locked`);
   if (await transactionSource(session.companyId, transactionId)) redirect(`/dashboard/accounting/${transactionId}?error=transaction-linked`);
 
   await db.transaction.delete({

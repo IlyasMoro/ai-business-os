@@ -10,12 +10,14 @@ import { TabBar } from "@/components/layout/tab-bar";
 export function SettingsShell({ role, children }: { role: Role; children: React.ReactNode }) {
   const pathname = usePathname();
   const tabs = navSettings.filter((t) => !t.roles || t.roles.includes(role));
-  if (!tabs.some((t) => t.href === pathname)) return <>{children}</>;
+  // Security has three views of its own under the same tab.
+  const at = pathname.startsWith("/dashboard/security/") ? "/dashboard/security" : pathname;
+  if (!tabs.some((t) => t.href === at)) return <>{children}</>;
   return (
     <>
       <div className="page-settings mb-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Settings</p>
-        <TabBar label="Settings" tabs={tabs} className="mt-2" />
+        <TabBar label="Settings" tabs={tabs} at={at} className="mt-2" />
       </div>
       <div key={pathname} className="page-swap">
         {children}
