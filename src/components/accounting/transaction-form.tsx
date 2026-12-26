@@ -1,5 +1,6 @@
 "use client";
 
+import { SuggestInput } from "@/components/ui-dark/suggest-input";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui-dark/button";
 import { Input, Label, Select, Textarea, FieldError } from "@/components/ui-dark/input";
@@ -83,14 +84,7 @@ export function TransactionForm({
         <div>
           <Label htmlFor="category">Category</Label>
           <div className="flex gap-2">
-            <Input
-              id="category"
-              name="category"
-              list="category-options"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-            />
+            <SuggestInput id="category" name="category" options={existingCategories} value={category} onValue={setCategory} required />
             <button
               type="button"
               onClick={handleSuggest}
@@ -101,11 +95,6 @@ export function TransactionForm({
               <Sparkles className="h-4 w-4" />
             </button>
           </div>
-          <datalist id="category-options">
-            {existingCategories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
           <FieldError messages={state?.errors?.category} />
         </div>
         <div>

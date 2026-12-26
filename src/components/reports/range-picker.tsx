@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui-dark/button";
-import { fieldStyles } from "@/components/ui-dark/input";
+import { Input } from "@/components/ui-dark/input";
 import { REPORT_PRESETS, type ReportRange } from "@/lib/report-range";
 import { cn, toDateInputValue } from "@/lib/utils";
 
@@ -31,9 +31,9 @@ export function RangePicker({ range }: { range: ReportRange }) {
       </nav>
       {/* The key puts the new period in the boxes after a preset is chosen. */}
       <form key={range.query} method="GET" className="flex flex-wrap items-center gap-2 text-sm text-slate-400 light:text-slate-500">
-        <input type="date" name="from" aria-label="From" defaultValue={dayValue(range.from)} required className={fieldStyles("w-auto")} />
+        <Input type="date" name="from" aria-label="From" defaultValue={dayValue(range.from)} required className="w-auto" />
         <span>to</span>
-        <input type="date" name="to" aria-label="To" defaultValue={dayValue(range.to)} required className={fieldStyles("w-auto")} />
+        <Input type="date" name="to" aria-label="To" defaultValue={dayValue(range.to)} required className="w-auto" />
         <Button type="submit" variant="secondary">
           Show
         </Button>

@@ -88,7 +88,7 @@ export function BranchSwitcher({
         <ul
           role="listbox"
           aria-label="Choose a branch"
-          className="absolute left-0 top-full z-50 mt-2 max-h-80 w-60 overflow-y-auto rounded-xl border border-white/[0.09] p-1 shadow-xl glass-strong light:border-white/80"
+          className="absolute left-0 top-full z-50 mt-2 max-h-80 w-60 overflow-y-auto rounded-xl border border-[var(--pop-line)] p-[5px] glass-strong"
         >
           {items.map((item) => {
             const selected = (currentId ?? "") === item.id;
@@ -100,13 +100,13 @@ export function BranchSwitcher({
                   className={cn(
                     "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                     selected
-                      ? "bg-blue-500/15 text-white light:text-blue-700"
-                      : "text-slate-200 hover:bg-white/[0.07] light:text-slate-700 light:hover:bg-slate-900/5"
+                      ? "bg-[var(--pop-on)] font-semibold text-white light:text-slate-900"
+                      : "text-slate-200 hover:bg-white/[0.06] light:text-slate-700 light:hover:bg-slate-900/5"
                   )}
                 >
                   <span className="flex-1 truncate">{item.label}</span>
                   {item.code && <span className="tabular-nums text-xs text-slate-500">{item.code}</span>}
-                  {selected && <Check className="h-3.5 w-3.5 shrink-0 text-blue-400 light:text-blue-700" />}
+                  {selected && <Check className="h-3.5 w-3.5 shrink-0 text-cyan-400 light:text-cyan-700" />}
                 </button>
               </li>
             );

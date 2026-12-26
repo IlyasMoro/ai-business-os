@@ -106,6 +106,7 @@ export default async function AccountingPage({
             <Search className="pointer-events-none absolute z-10 left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input aria-label="Search by category"
               type="search"
+              autoComplete="off"
               name="q"
               placeholder="Search by category..."
               defaultValue={q}

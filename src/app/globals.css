@@ -313,6 +313,90 @@ select option {
     transition: none;
   }
 }
+/* The panels AIBOS draws itself (calendar, suggestions) look like the open
+   list of a select. They are browser popovers, placed by usePopPlacement. */
+.pop-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 1px solid var(--pop-line);
+  border-radius: 12px;
+  background: var(--pop);
+  color: #e8eef8;
+  box-shadow: 0 24px 60px -14px rgb(0 0 0 / 0.7);
+}
+.light .pop-panel {
+  color: #0f172a;
+  box-shadow: 0 24px 60px -14px rgb(30 41 59 / 0.3);
+}
+.pop-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+li.pop-item {
+  justify-content: flex-start;
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.pop-item:hover,
+.pop-item[data-active] {
+  background: rgb(255 255 255 / 0.06);
+}
+.light .pop-item:hover,
+.light .pop-item[data-active] {
+  background: rgb(15 23 42 / 0.05);
+}
+.pop-item[data-on] {
+  background: var(--pop-on);
+  font-weight: 600;
+}
+.pop-item:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: -2px;
+}
+.pop-item:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+.pop-link {
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 500;
+  color: #67e8f9;
+}
+.pop-link:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+.pop-link:disabled {
+  opacity: 0.4;
+}
+.light .pop-link {
+  color: #0e7490;
+}
+.pop-select {
+  border: 1px solid var(--pop-line);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+/* With a mouse the system's calendar replaces the browser's. On a touch
+   screen the phone's own picker stays, and the extra button goes. */
+@media (hover: hover) and (pointer: fine) {
+  .date-field input {
+    padding-right: 2.25rem;
+  }
+  .date-field input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .date-open {
+    display: none;
+  }
+}
 /* Shortcut keys in the app's own type, not a typewriter one. */
 kbd {
   font-family: inherit;
@@ -733,16 +817,6 @@ select:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
-/* Native option lists follow the theme instead of white on white. */
-select option {
-  background-color: #0f172a;
-  color: #f8fafc;
-}
-.light select option {
-  background-color: #ffffff;
-  color: #0f172a;
-}
-
 /* Sign in panel: the made up dashboard comes alive once, on load. Tiles
    rise in one by one, the sales line draws itself, its fill fades in
    after it, and the assistant suggestion slides in last, as if it had just

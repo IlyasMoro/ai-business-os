@@ -69,6 +69,7 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
             <Search className="pointer-events-none absolute z-10 left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input aria-label="Search by number, branch or product"
               type="search"
+              autoComplete="off"
               name="q"
               placeholder="Number, branch or product..."
               defaultValue={q}

@@ -83,6 +83,7 @@ export default async function LotTracePage({ searchParams }: { searchParams: Pro
         <Search className="pointer-events-none absolute z-10 left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
         <input aria-label="Lot or serial number"
           type="search"
+              autoComplete="off"
           name="q"
           defaultValue={query}
           placeholder="Lot or serial number..."

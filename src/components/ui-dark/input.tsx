@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { DateField } from "./date-field";
 import type { ComponentPropsWithRef, LabelHTMLAttributes } from "react";
 
 const fieldBase =
@@ -11,8 +12,14 @@ export function fieldStyles(className?: string) {
   return cn(fieldBase, className);
 }
 
-export function Input({ className, ...props }: ComponentPropsWithRef<"input">) {
-  return <input className={cn(fieldBase, className)} {...props} />;
+/** Dates open the system's calendar. The browser's own list of earlier
+ * answers stays away (it has its own colours, and shows one customer's
+ * details on the next one's form); fields that want it say so. */
+export function Input({ className, type, autoComplete = type === "password" ? undefined : "off", ...props }: ComponentPropsWithRef<"input">) {
+  if (type === "date" || type === "datetime-local") {
+    return <DateField type={type as "date" | "datetime-local"} autoComplete={autoComplete} inputClassName={cn(fieldBase, className)} {...props} />;
+  }
+  return <input type={type} autoComplete={autoComplete} className={cn(fieldBase, className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentPropsWithRef<"textarea">) {
