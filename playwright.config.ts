@@ -20,10 +20,12 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: "npm run dev",
+        // On GitHub the tests run against the built app, the one customers
+        // use. The development server ran out of memory halfway through.
+        command: process.env.CI ? "npm run build && npm run start" : "npm run dev",
         url: "http://localhost:3000",
         reuseExistingServer: !process.env.CI,
-        timeout: 180_000,
+        timeout: 420_000,
       },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });
