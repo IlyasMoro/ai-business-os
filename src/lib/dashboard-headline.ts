@@ -4,7 +4,7 @@ import { APP_TIME_ZONE, formatCurrency } from "@/lib/utils";
    the business today. Counted from the records, never written by AI. No
    database access here, so the order and the wording can be tested. */
 
-export type HeadlineTopic = "invoices" | "stock" | "approvals" | "tickets";
+export type HeadlineTopic = "fraud" | "invoices" | "stock" | "approvals" | "tickets";
 export type Headline = {
   title: string;
   detail: string;
@@ -14,6 +14,8 @@ export type Headline = {
 };
 
 export type HeadlineFacts = {
+  /** Open serious warnings from Fraud watch; only given for an owner. */
+  warnings?: number;
   /** Late invoices, oldest first. Null when this person can't open invoices. */
   overdue: { customer: string; dueDate: Date; balance: number }[] | null;
   lowStock: { products: number; example: string } | null;
@@ -36,11 +38,20 @@ export function longDay(date: Date, now = new Date()) {
   });
 }
 
-/** The first of these that is true: money that is late, stock running out,
+/** The first of these that is true: possible fraud, money that is late, stock running out,
  * people waiting, then good news. */
 export function dashboardHeadline(facts: HeadlineFacts, now = new Date()): Headline {
   const { overdue, lowStock, approvals, tickets, receivedToday, ordersToday } = facts;
   const urgent = ((): Headline | null => {
+    if (facts.warnings) {
+      // No names or amounts: other people can see this screen too.
+      return {
+        title: facts.warnings === 1 ? "1 serious warning to check" : `${facts.warnings} serious warnings to check`,
+        detail: "Fraud watch found something that doesn't look right.",
+        href: "/dashboard/security",
+        topic: "fraud",
+      };
+    }
     const owed = overdue?.reduce((sum, i) => sum + i.balance, 0) ?? 0;
     if (overdue?.length && owed > 0) {
       const [oldest] = overdue;

@@ -109,7 +109,7 @@ export default async function DashboardOverviewPage({
 
       <Suspense fallback={<WidgetsSkeleton />}>
         {seesCompanyMoney ? (
-          <DashboardWidgets companyId={user.companyId} firstName={firstName} can={can} />
+          <DashboardWidgets companyId={user.companyId} firstName={firstName} can={can} isOwner={session.role === "OWNER"} />
         ) : (
           <MyWorkDashboard companyId={user.companyId} userId={user.id} email={user.email} firstName={firstName} can={can} />
         )}
@@ -129,10 +129,12 @@ async function DashboardWidgets({
   companyId,
   firstName,
   can,
+  isOwner,
 }: {
   companyId: string;
   firstName: string;
   can: (key: ModuleKey) => boolean;
+  isOwner: boolean;
 }) {
   const now = new Date();
   const todayStart = startOfToday(now);
@@ -172,6 +174,7 @@ async function DashboardWidgets({
     overdueInvoices,
     oldestTicket,
     productCount,
+    warningCount,
   ] = await Promise.all([
     db.customer.count({ where: { companyId } }),
     db.order.count({ where: { companyId, ...inBranch, status: { in: ["PENDING", "CONFIRMED"] } } }),
@@ -244,6 +247,7 @@ async function DashboardWidgets({
       ? db.ticket.findFirst({ where: { companyId, status: { in: ["OPEN", "IN_PROGRESS"] } }, orderBy: { createdAt: "asc" }, select: { subject: true } })
       : null,
     db.product.count({ where: { companyId } }),
+    isOwner ? db.fraudAlert.count({ where: { companyId, status: "OPEN", level: "HIGH" } }) : 0,
   ]);
 
   const lowStockCount = new Set(products.map((r) => r.productId)).size;
@@ -422,6 +426,7 @@ async function DashboardWidgets({
     ...(can("invoicing") ? [{ label: "Create an invoice", href: "/dashboard/invoicing/new", done: invoiceStatusGroups.length > 0 }] : []),
   ];
   const headline = dashboardHeadline({
+    warnings: warningCount,
     overdue: overdueInvoices?.map((i) => ({ customer: i.customer.name, dueDate: i.dueDate, balance: balanceDue(i) })) ?? null,
     lowStock: can("inventory") ? { products: lowStockCount, example: products[0] ? `${products[0].productName}: ${formatQty(products[0].quantity)} left at ${products[0].branchName}.` : "" } : null,
     approvals: pendingApprovalCount,

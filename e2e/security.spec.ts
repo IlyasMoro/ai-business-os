@@ -31,6 +31,10 @@ test("every change is kept, fraud is pointed out and closed books stay closed", 
     await page.goto("/dashboard/security");
     const warning = page.getByRole("listitem").filter({ hasText: "may be booked twice" });
     await expect(warning).toContainText("Serious");
+    // Home says so first, and leads back here.
+    await page.goto("/dashboard");
+    await page.getByRole("link", { name: "1 serious warning to check" }).click();
+    await page.waitForURL("**/dashboard/security", { timeout: 45000 });
     await warning.getByRole("link", { name: "Open" }).click();
     await page.waitForURL(/\/dashboard\/accounting\/[^/]+$/, { timeout: 45000 });
     await page.goto(`${page.url()}/edit`);

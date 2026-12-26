@@ -13,6 +13,11 @@ describe("dashboardHeadline", () => {
     expect(h.detail).toBe("2 invoices. The oldest is Salt River Catering, since 22 November.");
     expect(h.topic).toBe("invoices");
   });
+  it("puts a serious warning before everything, without details", () => {
+    const h = line({ warnings: 2, overdue: [late("Bellville Lodge", "2026-12-20", 500)] });
+    expect(h).toMatchObject({ title: "2 serious warnings to check", href: "/dashboard/security", topic: "fraud" });
+    expect(line({ warnings: 0 }).title).toBe("Everything is up to date");
+  });
   it("names the customer when only one owes, and the year when it is an old one", () => {
     const h = line({ overdue: [late("Bellville Lodge", "2025-12-20", 500)] });
     expect(h.title).toContain("overdue from Bellville Lodge");
