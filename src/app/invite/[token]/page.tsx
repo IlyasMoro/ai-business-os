@@ -1,7 +1,5 @@
 import { createHash } from "crypto";
 import Link from "next/link";
-import { GitBranch, Users } from "@/components/ui/icons";
-import { CopilotMark } from "@/components/brand/copilot-mark";
 import { db } from "@/lib/db";
 import { acceptInvite } from "@/lib/actions/team";
 import { AcceptInviteForm } from "@/components/team/accept-invite-form";
@@ -36,19 +34,9 @@ export default async function InvitePage({
     formData: FormData
   ) => Promise<AcceptInviteFormState>;
 
-  const panel = {
-    panelEyebrow: "You are invited",
-    panelTitle: "Your team already works here. Jump in.",
-    points: [
-      { icon: Users, text: "See exactly what your role lets you open" },
-      { icon: GitBranch, text: "Work in your own branch, alongside everyone else" },
-      { icon: CopilotMark, text: "Ask AIBOS anything about your work" },
-    ],
-  };
-
   if (!isValid) {
     return (
-      <AuthShell title="This invite no longer works" {...panel}>
+      <AuthShell title="This invite no longer works">
         <div className="space-y-6">
           <AuthAlert tone="error">
             The link is invalid, already used or expired. Ask whoever invited you to send a new one.
@@ -72,7 +60,6 @@ export default async function InvitePage({
         </>
       }
       topLink={{ lead: "Already joined?", label: "Sign in", href: "/login" }}
-      {...panel}
     >
       <AcceptInviteForm action={action} />
     </AuthShell>

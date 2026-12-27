@@ -1,17 +1,17 @@
 "use client";
 
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, type Icon } from "@/components/ui/icons";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, type Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /* Form parts for the public forms (sign in, sign up, password reset,
-   invites, contact), on the white side of AuthShell. */
+   invites, contact), on the card of AuthShell. */
 
 export const authLink = "font-semibold text-[#1b3fbf] transition hover:text-[#0b1f5e] hover:underline";
 
 const fieldBase =
-  "block w-full rounded-xl border border-slate-200 bg-slate-50/60 py-3 pl-11 pr-3 text-[0.95rem] text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#1b3fbf] focus:bg-white focus:ring-4 focus:ring-[#1b3fbf]/10 aria-[invalid=true]:border-red-400";
-/** A dark glass box without an icon (numbers, messages). */
+  "block w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-3 text-[0.95rem] text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-[#1b3fbf] focus:bg-white focus:ring-4 focus:ring-[#1b3fbf]/10 aria-[invalid=true]:border-red-400";
+/** A box without an icon (numbers, messages). */
 export const authPlainField = cn(fieldBase, "px-3.5");
 export const authLabel = "mb-1.5 block text-sm font-semibold text-[#0b1f5e]";
 const labelClass = authLabel;
@@ -174,26 +174,15 @@ export function AuthSubmit({ pending, pendingText, children }: { pending: boolea
     <button
       type="submit"
       disabled={pending}
-      // The brand cyan with dark ink, the same as the website's and the
-      // app's main buttons; a shine across the top half, a soft cyan glow,
-      // and on hover a light sweep runs across it.
-      className="group relative isolate flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-cyan-300 bg-[linear-gradient(180deg,#5ee4f5,#22d3ee)] px-5 py-3.5 text-[0.95rem] font-bold text-[#0a1428] shadow-[0_14px_32px_-14px_rgba(8,145,178,0.75),inset_0_1px_0_rgba(255,255,255,0.55)] transition hover:-translate-y-px hover:shadow-[0_18px_38px_-14px_rgba(8,145,178,0.85),inset_0_1px_0_rgba(255,255,255,0.6)] hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-400/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none"
+      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b1f5e] px-5 py-3.5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-[#1b3fbf] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1b3fbf]/30 disabled:cursor-not-allowed disabled:opacity-70"
     >
-      <span className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-1/2 bg-gradient-to-b from-white/25 to-white/0" aria-hidden />
-      <span
-        className="pointer-events-none absolute inset-y-0 -left-1/3 -z-10 w-1/3 -skew-x-12 bg-gradient-to-r from-white/0 via-white/40 to-white/0 opacity-0 transition-all duration-700 group-hover:left-[110%] group-hover:opacity-100 motion-reduce:hidden"
-        aria-hidden
-      />
       {pending ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           {pendingText}
         </>
       ) : (
-        <>
-          {children}
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-        </>
+        children
       )}
     </button>
   );

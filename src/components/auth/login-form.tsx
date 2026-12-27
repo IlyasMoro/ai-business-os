@@ -77,9 +77,9 @@ function PasskeyButton() {
         type="button"
         onClick={signIn}
         disabled={busy}
-        className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-5 py-3 text-[0.95rem] font-semibold text-[#0b1f5e] transition hover:border-[#0b1f5e] hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-400/30 disabled:cursor-not-allowed disabled:opacity-70"
+        className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-5 py-3 text-[0.95rem] font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1b3fbf]/20 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Fingerprint className="h-[1.1rem] w-[1.1rem] text-cyan-600" aria-hidden />}
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Fingerprint className="h-[1.1rem] w-[1.1rem] text-slate-500" aria-hidden />}
         {busy ? "Waiting for your device" : "Sign in with a passkey"}
       </button>
     </div>
@@ -278,7 +278,7 @@ export function LoginForm({ providers = [] }: { providers?: LoginProvider[] }) {
               />
               <span>
                 Keep me signed in for 30 days
-                <span className="block text-xs text-slate-400">Only on your own device.</span>
+                <span className="block text-xs text-slate-500">Only on your own device.</span>
               </span>
             </label>
 
@@ -289,7 +289,7 @@ export function LoginForm({ providers = [] }: { providers?: LoginProvider[] }) {
         )}
       </form>
       {step === "email" && <PasskeyButton />}
-      {/* Signing up is offered once, in the top corner of the page. */}
+      {/* Signing up is offered once, under the card. */}
     </div>
   );
 }
