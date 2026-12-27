@@ -16,7 +16,9 @@ async function sentInvoice(page: Page, customer: string, amount: string) {
   await expect(page.getByText(/^Total: /)).not.toHaveText(/Total: R\s0\.00/, { timeout: 45000 });
   await waitForHydration(page, 'select[name="status"]');
   await page.selectOption('select[name="status"]', "SENT");
-  await expect(page.getByRole("button", { name: "Record payment" })).toBeVisible({ timeout: 45000 });
+  // The page itself says so once it is saved; the first option is the saved status.
+  await expect(page.locator('select[name="status"] option').first()).toHaveAttribute("value", "SENT", { timeout: 45000 });
+  await expect(page.getByRole("button", { name: "Record payment" })).toBeVisible();
   return page.url();
 }
 

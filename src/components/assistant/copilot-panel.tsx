@@ -154,7 +154,9 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
 const iconButton =
   "flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-500 light:hover:bg-slate-900/5 light:hover:text-slate-900";
 
-/** "Ask AIBOS" in the top bar, on every page but its own. */
+/** The assistant's star in the top bar, on every page but its own. Only the
+ * mark: its name is in the label, the tooltip and the menu on the left. On a
+ * phone it is in the bar along the bottom. */
 export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
   const mac = useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.platform), () => false);
   // On its own page the assistant is already open.
@@ -165,13 +167,15 @@ export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
       type="button"
       onClick={() => window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT))}
       aria-label={`Ask AIBOS (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
-      title={`Ask AIBOS (${mac ? "⌘ J" : "Ctrl J"})`}
-      className="relative hidden h-10 items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3.5 text-sm font-medium text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/[0.18] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex light:border-cyan-600/35 light:bg-cyan-500/10 light:text-cyan-900 light:hover:bg-cyan-500/20 light:hover:text-cyan-950"
+      className="group relative hidden h-10 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex"
     >
-      <CopilotMark className="h-5 w-5" />
-      <span className="hidden whitespace-nowrap md:inline">Ask AIBOS</span>
+      <span aria-hidden className="absolute inset-1 rounded-full bg-cyan-400/40 opacity-0 blur-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 light:bg-cyan-500/40" />
+      <CopilotMark className="relative h-6 w-6 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none" />
+      <span aria-hidden className="pointer-events-none absolute right-0 top-full z-50 mt-1.5 hidden whitespace-nowrap rounded-md border border-white/10 bg-(--pop) px-2.5 py-1.5 text-xs font-medium text-slate-100 shadow-lg group-hover:block group-focus-visible:block light:border-slate-200 light:text-slate-900">
+        Ask AIBOS <span className="ml-1 text-slate-400 light:text-slate-500">{mac ? "⌘ J" : "Ctrl J"}</span>
+      </span>
       {waiting > 0 && (
-        <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-500 px-1 text-[11px] font-bold leading-none text-white">{waiting > 99 ? "99+" : waiting}</span>
+        <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-500 px-1 text-[11px] font-bold leading-none text-white">{waiting > 99 ? "99+" : waiting}</span>
       )}
     </button>
   );

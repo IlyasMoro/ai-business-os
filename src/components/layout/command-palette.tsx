@@ -453,7 +453,7 @@ export function SearchButton() {
       aria-label={`Search (${mac ? "Command" : "Ctrl"} K)`}
     >
       <Search className="h-[18px] w-[18px] shrink-0" />
-      <span className="hidden min-w-0 flex-1 truncate text-left md:block">Search customers, invoices, products</span>
+      <span className="hidden min-w-0 flex-1 truncate text-left md:block">Search anything</span>
       <kbd className="hidden shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-400 lg:inline light:border-slate-300 light:text-slate-500">{mac ? "⌘ K" : "Ctrl K"}</kbd>
     </button>
   );

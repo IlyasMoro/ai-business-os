@@ -20,7 +20,7 @@ import { ActivityTimeline, type TimelineItem } from "@/components/dash-viz/activ
 import { VIZ } from "@/components/dash-viz/colors";
 import { SpotlightCard } from "@/components/dash-viz/spotlight-card";
 import { AnimatedCounter } from "@/components/dash-viz/animated-counter";
-import { lastSevenDays, SetupSteps, WeekReceived, type SetupStep } from "@/components/dashboard/greeting-side";
+import { lastSevenDays, SetupLine, WeekReceived, type SetupStep } from "@/components/dashboard/greeting-side";
 import { dashboardHeadline } from "@/lib/dashboard-headline";
 import { markOverdueInvoices } from "@/lib/invoice-number";
 import { balanceDue } from "@/lib/invoice-rules";
@@ -102,7 +102,6 @@ export default async function DashboardOverviewPage({
   // Company revenue, costs and profit are only for people who can open the
   // books or the reports; everyone else gets their own work instead.
   const seesCompanyMoney = can("accounting") || can("reports");
-  const firstName = user.name.trim().split(" ")[0] || user.name;
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
@@ -110,9 +109,9 @@ export default async function DashboardOverviewPage({
 
       <Suspense fallback={<WidgetsSkeleton />}>
         {seesCompanyMoney ? (
-          <DashboardWidgets companyId={user.companyId} firstName={firstName} can={can} isOwner={session.role === "OWNER"} isManager={hasRole(session, ["OWNER", "ADMIN"])} />
+          <DashboardWidgets companyId={user.companyId} can={can} isOwner={session.role === "OWNER"} isManager={hasRole(session, ["OWNER", "ADMIN"])} />
         ) : (
-          <MyWorkDashboard companyId={user.companyId} userId={user.id} email={user.email} firstName={firstName} can={can} />
+          <MyWorkDashboard companyId={user.companyId} userId={user.id} email={user.email} can={can} />
         )}
       </Suspense>
     </div>
@@ -128,13 +127,11 @@ function startOfToday(now: Date) {
 
 async function DashboardWidgets({
   companyId,
-  firstName,
   can,
   isOwner,
   isManager,
 }: {
   companyId: string;
-  firstName: string;
   can: (key: ModuleKey) => boolean;
   isOwner: boolean;
   isManager: boolean;
@@ -439,9 +436,8 @@ async function DashboardWidgets({
   return (
     <>
       <GreetingStrip
-        firstName={firstName}
         headline={headline}
-        side={setup.some((step) => !step.done) ? <SetupSteps steps={setup} /> : <WeekReceived days={lastSevenDays(todayStart, incomeTx)} ordersToday={can("sales") ? todayOrderCount : null} />}
+        footer={setup.some((step) => !step.done) ? <SetupLine steps={setup} /> : <WeekReceived days={lastSevenDays(todayStart, incomeTx)} ordersToday={can("sales") ? todayOrderCount : null} />}
         attention={attention}
       />
 

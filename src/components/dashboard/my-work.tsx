@@ -24,13 +24,11 @@ export async function MyWorkDashboard({
   companyId,
   userId,
   email,
-  firstName,
   can,
 }: {
   companyId: string;
   userId: string;
   email: string;
-  firstName: string;
   can: (key: ModuleKey) => boolean;
 }) {
   const inBranch = await branchWhere();
@@ -115,7 +113,7 @@ export async function MyWorkDashboard({
 
   return (
     <>
-      <GreetingStrip firstName={firstName} headline={headline} side={actions.length > 0 && <QuickActions actions={actions} />} />
+      <GreetingStrip headline={headline} side={actions.length > 0 && <QuickActions actions={actions} />} />
 
       {tileCount > 0 && <div className={`mt-6 grid grid-cols-1 gap-4 ${tileGrid}`}>
         {ordersToday !== null && <KpiCard label="Orders today" value={ordersToday} icon={ShoppingCart} color={VIZ.blue} href="/dashboard/sales" hint="Taken at your branch" />}

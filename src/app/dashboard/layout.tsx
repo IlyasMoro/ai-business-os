@@ -24,6 +24,8 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { Topbar } from "@/components/layout/topbar";
 import { SubscriptionBlocked } from "@/components/billing/subscription-blocked";
 
+const currentMinute = () => Math.floor(Date.now() / 60_000);
+
 export default async function DashboardLayout({
   children,
 }: {
@@ -103,6 +105,8 @@ export default async function DashboardLayout({
           notifications={visibleNotifications}
           subscription={subscription}
           copilot={copilot}
+          now={currentMinute()}
+          agenda={!access.blocked && canOpenModule(session, "calendar")}
           branch={{
             options: branchCtx.branches.filter((b) => b.active || b.id === branchCtx.viewBranchId).map(({ id, name, code }) => ({ id, name, code })),
             currentId: branchCtx.viewBranchId,
