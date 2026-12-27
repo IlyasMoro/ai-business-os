@@ -8,7 +8,8 @@ export const NAV_START_EVENT = "aibos:nav-start";
 
 const internal = (e: Event) => {
   const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-  if (!a || a.target === "_blank" || a.hasAttribute("download") || a.origin !== location.origin || !a.pathname.startsWith("/dashboard")) return null;
+  // data-stays: a link that opens something over the page instead.
+  if (!a || a.dataset.stays || a.target === "_blank" || a.hasAttribute("download") || a.origin !== location.origin || !a.pathname.startsWith("/dashboard")) return null;
   return a.pathname === location.pathname && a.search === location.search ? null : a;
 };
 

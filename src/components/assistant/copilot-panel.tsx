@@ -15,6 +15,21 @@ export const TOGGLE_COPILOT_EVENT = "aibos:toggle-copilot";
 export const ASK_COPILOT_EVENT = "aibos:ask-copilot";
 const COPILOT_PAGE = "/dashboard/assistant";
 const noSubscribe = () => () => {};
+/** Just longer than the closing movement in globals.css (.copilot-shell). */
+const CLOSE_MS = 260;
+
+/* Whether the panel is open, for the star in the top bar. */
+let shown = false;
+const watchers = new Set<() => void>();
+const watchShown = (w: () => void) => {
+  watchers.add(w);
+  return () => void watchers.delete(w);
+};
+function tellShown(next: boolean) {
+  if (shown === next) return;
+  shown = next;
+  watchers.forEach((w) => w());
+}
 
 type Conversation = { messages: CopilotMessage[]; canDecide: boolean; error?: string | null };
 
@@ -26,6 +41,20 @@ async function call(body?: object): Promise<Conversation> {
   return res.json();
 }
 
+/* The conversation starts loading when the mouse reaches the star, so it is
+   mostly there by the time the panel is. Good for a few seconds only. */
+let early: { at: number; result: Promise<Conversation> } | null = null;
+function prepare() {
+  if (shown || (early && Date.now() - early.at < 8000)) return;
+  early = { at: Date.now(), result: call() };
+  early.result.catch(() => {});
+}
+function conversation() {
+  const ready = early && Date.now() - early.at < 8000 ? early.result.catch(() => call()) : call();
+  early = null;
+  return ready;
+}
+
 const messageOf = (e: unknown) => (e instanceof Error && !(e instanceof TypeError) ? e.message : "The assistant can't be reached. Check your connection and try again.");
 
 /** The assistant beside your work: it stays open while you move between pages
@@ -35,6 +64,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [wanted, setWanted] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [chat, setChat] = useState<Conversation | null>(null);
   const [ask, setAsk] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -46,8 +76,21 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
 
   const close = useCallback(() => {
     setWanted(false);
+    setClosing(true);
     cameFrom.current?.focus?.();
   }, []);
+
+  useEffect(() => {
+    tellShown(open);
+    return () => tellShown(false);
+  }, [open]);
+
+  // It stays for as long as it takes to slide away.
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(() => setClosing(false), CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
 
   useEffect(() => {
     const toggle = () => {
@@ -57,6 +100,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
       }
       if (open) return close();
       cameFrom.current = document.activeElement as HTMLElement | null;
+      setClosing(false);
       setWanted(true);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -77,6 +121,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
         return;
       }
       setAsk(question);
+      setClosing(false);
       setWanted(true);
     };
     window.addEventListener(ASK_COPILOT_EVENT, onAsk);
@@ -93,7 +138,7 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
   useEffect(() => {
     if (!open) return;
     let live = true;
-    call().then(
+    conversation().then(
       (c) => {
         if (!live) return;
         setLoadError(null);
@@ -123,31 +168,40 @@ export function CopilotPanel({ companyName }: { companyName: string }) {
     router.refresh();
   };
 
-  if (!open) return null;
+  if (!open && (!closing || onCopilotPage)) return null;
   return (
-    <aside
-      ref={panelRef}
-      aria-label="AIBOS Assistant"
-      className="copilot-panel fixed inset-0 z-50 flex flex-col border-l border-white/[0.09] bg-[#080d18] sm:left-auto sm:w-[400px] sm:shadow-2xl min-[1500px]:sticky min-[1500px]:top-0 min-[1500px]:z-20 min-[1500px]:h-screen min-[1500px]:shrink-0 min-[1500px]:shadow-none light:border-slate-200 light:bg-[#f7f9fc]"
-    >
-      <header className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/[0.09] pl-4 pr-2 light:border-slate-200">
-        <CopilotMark className="h-7 w-7" />
-        <h2 className="flex-1 text-base font-semibold text-slate-50 light:text-slate-900">AIBOS Assistant</h2>
-        <Link href={COPILOT_PAGE} aria-label="Open the full page" title="Open the full page" className={iconButton}>
-          <Maximize2 className="h-4 w-4" />
-        </Link>
-        <button type="button" onClick={close} aria-label="Close the assistant" title="Close (Ctrl J)" className={iconButton}>
-          <X className="h-5 w-5" />
-        </button>
-      </header>
-      {chat ? (
-        <CopilotChat messages={chat.messages} canDecide={chat.canDecide} companyName={companyName} panel={{ send, decide, prompts: promptsFor(pathname), ask, onAsked: () => setAsk(null) }} />
-      ) : (
-        <p role="status" className="p-6 text-sm text-slate-400 light:text-slate-500">
-          {loadError ?? "Opening your conversation..."}
-        </p>
-      )}
-    </aside>
+    <div className="copilot-shell min-[1500px]:sticky min-[1500px]:top-0 min-[1500px]:z-20 min-[1500px]:h-screen min-[1500px]:w-[400px] min-[1500px]:shrink-0 min-[1500px]:overflow-clip" data-closing={!open || undefined} inert={!open}>
+      <aside
+        ref={panelRef}
+        aria-label="AIBOS Assistant"
+        className="copilot-panel fixed inset-0 z-50 flex flex-col border-l border-white/[0.09] bg-[#080d18] sm:left-auto sm:w-[400px] sm:shadow-2xl min-[1500px]:static min-[1500px]:h-full min-[1500px]:shadow-none light:border-slate-200 light:bg-[#f7f9fc]"
+      >
+        <header className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/[0.09] pl-4 pr-2 light:border-slate-200">
+          <CopilotMark className="copilot-star h-7 w-7" />
+          <h2 className="flex-1 text-base font-semibold text-slate-50 light:text-slate-900">AIBOS Assistant</h2>
+          <Link href={COPILOT_PAGE} aria-label="Open the full page" title="Open the full page" className={iconButton}>
+            <Maximize2 className="h-4 w-4" />
+          </Link>
+          <button type="button" onClick={close} aria-label="Close the assistant" title="Close (Ctrl J)" className={iconButton}>
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+        {chat ? (
+          <CopilotChat messages={chat.messages} canDecide={chat.canDecide} companyName={companyName} panel={{ send, decide, prompts: promptsFor(pathname), ask, onAsked: () => setAsk(null) }} />
+        ) : loadError ? (
+          <p role="alert" className="p-6 text-sm text-slate-400 light:text-slate-500">
+            {loadError}
+          </p>
+        ) : (
+          <div role="status" className="copilot-wait flex flex-col gap-2.5 p-4">
+            <span className="sr-only">Opening your conversation...</span>
+            {["w-2/5", "w-4/5", "w-full", "w-full"].map((w, i) => (
+              <span key={i} aria-hidden className={`animate-pulse rounded-xl bg-white/[0.06] motion-reduce:animate-none light:bg-slate-200/70 ${w} ${i < 2 ? "h-4" : "h-10"}`} />
+            ))}
+          </div>
+        )}
+      </aside>
+    </div>
   );
 }
 
@@ -159,6 +213,7 @@ const iconButton =
  * phone it is in the bar along the bottom. */
 export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
   const mac = useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.platform), () => false);
+  const open = useSyncExternalStore(watchShown, () => shown, () => false);
   // On its own page the assistant is already open.
   const pathname = usePathname();
   if (pathname === COPILOT_PAGE) return null;
@@ -166,11 +221,14 @@ export function CopilotButton({ waiting = 0 }: { waiting?: number }) {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT))}
+      onPointerEnter={prepare}
+      onFocus={prepare}
+      aria-expanded={open}
       aria-label={`Ask AIBOS (Ctrl J)${waiting ? `, ${waiting} waiting for approval` : ""}`}
       className="group relative hidden h-10 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex"
     >
-      <span aria-hidden className="absolute inset-1 rounded-full bg-cyan-400/40 opacity-0 blur-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 light:bg-cyan-500/40" />
-      <CopilotMark className="relative h-6 w-6 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none" />
+      <span aria-hidden className="absolute inset-1 rounded-full bg-cyan-400/40 opacity-0 blur-md transition-opacity duration-200 group-hover:opacity-100 group-aria-expanded:opacity-80 group-focus-visible:opacity-100 light:bg-cyan-500/40" />
+      <CopilotMark className="relative h-6 w-6 transition-transform duration-500 ease-out group-hover:scale-110 group-aria-expanded:rotate-90 motion-reduce:transition-none" />
       <span aria-hidden className="pointer-events-none absolute right-0 top-full z-50 mt-1.5 hidden whitespace-nowrap rounded-md border border-white/10 bg-(--pop) px-2.5 py-1.5 text-xs font-medium text-slate-100 shadow-lg group-hover:block group-focus-visible:block light:border-slate-200 light:text-slate-900">
         Ask AIBOS <span className="ml-1 text-slate-400 light:text-slate-500">{mac ? "⌘ J" : "Ctrl J"}</span>
       </span>

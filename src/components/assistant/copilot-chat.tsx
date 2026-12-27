@@ -114,7 +114,7 @@ export function CopilotChat({
   // where the keyboard would cover the suggested questions.
   const inPanel = Boolean(panel);
   useEffect(() => {
-    if ((inPanel || opening) && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
+    if ((inPanel || opening) && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
   }, [inPanel, opening]);
 
   function resizeInput() {
@@ -344,7 +344,7 @@ const promptClass =
 /** The side panel before the first question: short, no big artwork. */
 function PanelWelcome({ prompts, onPick, disabled }: { prompts: string[]; onPick: (prompt: string) => void; disabled: boolean }) {
   return (
-    <div>
+    <div className="copilot-rise">
       <p className="text-base font-semibold text-slate-50 light:text-slate-900">What do you need?</p>
       <p className="mt-1 text-sm text-slate-400 light:text-slate-500">I can see which page you have open. I always ask before changing anything.</p>
       <div className="mt-5 flex flex-col gap-2">

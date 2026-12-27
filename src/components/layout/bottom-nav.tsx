@@ -31,6 +31,7 @@ export function BottomNav({ hiddenHrefs = [], badges = {}, copilot = false }: { 
         return (
           <Link key={href} href={href} aria-current={here ? "page" : undefined} className={cn(tile, here && "is-here")}
             // The assistant opens over the page instead of leaving it.
+            data-stays={(copilot && href === "/dashboard/assistant" && !here) || undefined}
             onClick={copilot && href === "/dashboard/assistant" && !here ? (e) => { e.preventDefault(); window.dispatchEvent(new Event(TOGGLE_COPILOT_EVENT)); } : undefined}>
             <span className="menu-gem">
               <Icon className="h-[28px] w-[28px]" />

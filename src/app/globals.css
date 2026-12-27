@@ -1074,3 +1074,104 @@ select:disabled {
 @media (prefers-reduced-motion: no-preference) {
   .alert-beat { animation: alert-beat 1.3s ease-in-out 0.6s 3; }
 }
+
+/* ---------- The assistant beside the page (assistant/copilot-panel.tsx) ----------
+   It slides in from the right, where its star is; on a phone it rises from the
+   bar along the bottom. On wide screens the page makes room at the same pace.
+   Closing is quicker than opening. */
+@media (prefers-reduced-motion: no-preference) {
+  .copilot-panel {
+    animation: copilot-up 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .copilot-shell[data-closing] .copilot-panel {
+    animation: copilot-down 220ms cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+  }
+  @media (min-width: 640px) {
+    .copilot-panel {
+      animation-name: copilot-in;
+    }
+    .copilot-shell[data-closing] .copilot-panel {
+      animation-name: copilot-out;
+    }
+  }
+  @media (min-width: 1500px) {
+    .copilot-shell {
+      animation: copilot-room 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .copilot-shell[data-closing] {
+      animation: copilot-leave 220ms cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+    }
+    .copilot-panel,
+    .copilot-shell[data-closing] .copilot-panel {
+      animation: none;
+    }
+  }
+  .copilot-star {
+    animation: copilot-star 520ms 60ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
+  /* The first words and each question, one after the other. */
+  .copilot-rise > :not(:last-child),
+  .copilot-rise > :last-child > * {
+    animation: copilot-rise 320ms 90ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .copilot-rise > :last-child > :nth-child(1) {
+    animation-delay: 140ms;
+  }
+  .copilot-rise > :last-child > :nth-child(2) {
+    animation-delay: 190ms;
+  }
+  .copilot-rise > :last-child > :nth-child(n + 3) {
+    animation-delay: 240ms;
+  }
+  /* A conversation that is there quickly never shows the grey bars. */
+  .copilot-wait {
+    animation: copilot-fade 200ms 260ms backwards;
+  }
+}
+@keyframes copilot-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes copilot-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes copilot-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes copilot-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes copilot-room {
+  from {
+    width: 0;
+  }
+}
+@keyframes copilot-leave {
+  to {
+    width: 0;
+  }
+}
+@keyframes copilot-star {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-120deg);
+  }
+}
+@keyframes copilot-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes copilot-fade {
+  from {
+    opacity: 0;
+  }
+}
