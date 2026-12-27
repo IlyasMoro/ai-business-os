@@ -14,8 +14,8 @@ export const metadata = {
   title: "Pricing",
 };
 
-/* The pricing page in the landing page's language: white page, capital
-   headings, white cards with one dark glass highlight, the same footer.
+/* The pricing page in the landing page's language: white page, white
+   cards with one navy highlight, the same footer.
    This is the only place the plans are shown in full. */
 
 function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {

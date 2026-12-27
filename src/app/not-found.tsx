@@ -31,7 +31,7 @@ export default function NotFound() {
               </Link>
             </span>
             <span>
-              <Link href="/pricing" className={cn(styles.btn, "px-[26px] py-2.5 text-[0.95rem]")}>
+              <Link href="/pricing" className={cn(styles.btnLine, "px-[26px] py-2.5 text-[0.95rem]")}>
                 See pricing
               </Link>
             </span>

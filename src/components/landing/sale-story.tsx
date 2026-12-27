@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BarChart3, Boxes, FileText, FolderKanban, Plug, Receipt, ShieldCheck, ShoppingCart, SlidersHorizontal, Truck, Users, UserSquare2, Wallet } from "@/components/ui/icons";
-import { CopilotMark } from "@/components/brand/copilot-mark";
+import { FileText, Receipt, ShieldCheck, ShoppingCart, Truck, Wallet } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /* "One sale, every department": what the system really does from a quote to
@@ -21,17 +20,6 @@ const STEPS: { icon: Icon; area: string; title: string; text: string; record: st
   { icon: Truck, area: "Operations", title: "Goods delivered", text: "Stock goes down at the branch that shipped it.", record: "SO0034", state: "Fulfilled", color: "#38bbf6" },
   { icon: Receipt, area: "Invoicing", title: "Invoice ready", text: "Made from the order in one click, with tax and totals.", record: "INV0031", state: "Sent", color: "#2dc8f2" },
   { icon: Wallet, area: "Finance", title: "Payment received", text: "It lands in your income and in that branch's profit.", record: "R 7,299.45", state: "Paid", color: "#22d3ee" },
-];
-
-const DEPARTMENTS: { name: string; icon: Icon }[] = [
-  { name: "Customers and Sales", icon: Users },
-  { name: "Operations", icon: Boxes },
-  { name: "Finance", icon: Wallet },
-  { name: "People", icon: UserSquare2 },
-  { name: "Work", icon: FolderKanban },
-  { name: "Insights", icon: BarChart3 },
-  { name: "Connectivity", icon: Plug },
-  { name: "Administration", icon: SlidersHorizontal },
 ];
 
 const LAST = STEPS.length - 1;
@@ -90,7 +78,7 @@ export function SaleStory() {
                 className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border transition-all duration-500"
                 style={{
                   borderColor: lit ? s.color : "rgb(255 255 255 / 0.16)",
-                  background: lit ? `linear-gradient(145deg, ${s.color}55, #0c1526 75%)` : "#0c1526",
+                  background: lit ? `linear-gradient(145deg, ${s.color}55, #0a1a50 75%)` : "#0a1a50",
                   color: lit ? "#fff" : "rgb(255 255 255 / 0.55)",
                   boxShadow: now ? `0 0 0 5px ${s.color}26, 0 0 26px -2px ${s.color}` : "none",
                 }}
@@ -115,25 +103,6 @@ export function SaleStory() {
           );
         })}
       </ol>
-
-      <div className="mt-9 flex items-start gap-4 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.07] p-4 sm:items-center sm:p-5">
-        <CopilotMark className="h-11 w-11" />
-        <p className="text-[0.95rem] leading-relaxed text-white/80">
-          <b className="font-bold text-white">The AI assistant helps you get paid.</b> Ask it which invoices are overdue. It prepares the reminder, and nothing is sent until you approve it.
-        </p>
-      </div>
-
-      <div className="mt-8 border-t border-white/10 pt-6">
-        <p className="text-sm text-white/60">Eight departments work from the same records</p>
-        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 xl:flex xl:justify-between xl:gap-x-2">
-          {DEPARTMENTS.map((d) => (
-            <li key={d.name} className="flex items-center gap-2 text-sm font-medium text-white/85">
-              <d.icon className="h-5 w-5 shrink-0 text-cyan-300" />
-              {d.name}
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

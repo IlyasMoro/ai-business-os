@@ -1,8 +1,8 @@
 import { Check } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 
-/* The AI assistant over the product shot, as an example. The figures are the
-   sample company's, the same as on the dashboard behind it (5 overdue
+/* The AI assistant beside its section, as an example. The figures are the
+   sample company's, the same as on the dashboard picture (6 overdue
    invoices), and the reminder waits for approval as it does in the app.
    Drawn as text, so it is sharp and readable on a phone. When the dashboard
    picture is retaken, update these figures with it. */
@@ -14,7 +14,7 @@ const OVERDUE = [
 
 export function AiTerminalPreview() {
   return (
-    <div className="mx-auto w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1322] text-left shadow-2xl shadow-black/50">
+    <div className="mx-auto w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0c1322] text-left shadow-[0_40px_70px_-40px_rgba(11,31,94,0.6)]">
       <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3 sm:px-5">
         <CopilotMark className="h-6 w-6" />
         <span className="font-display text-base font-bold text-white">AIBOS Assistant</span>
@@ -23,7 +23,7 @@ export function AiTerminalPreview() {
       <div className="space-y-3 px-4 py-4 text-sm leading-relaxed text-slate-200 sm:px-5">
         <p className="ml-auto w-fit rounded-2xl rounded-br-md border border-blue-400/25 bg-blue-500/20 px-3.5 py-2 text-white">Who owes me money?</p>
         <p>
-          5 invoices are overdue, <b className="font-bold text-white">R 11,380.67</b> in total. The oldest first:
+          6 invoices are overdue, <b className="font-bold text-white">R 14,950.80</b> in total. The oldest first:
         </p>
         <ul className="divide-y divide-white/[0.08] rounded-xl border border-white/10 bg-white/[0.03]">
           {OVERDUE.map((i) => (

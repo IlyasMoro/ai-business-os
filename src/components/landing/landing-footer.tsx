@@ -14,9 +14,9 @@ const COLUMNS = [
   {
     title: "Product",
     links: [
+      { href: "/#features", label: "Features" },
       { href: "/#copilot", label: "AI Assistant" },
       { href: "/#how", label: "How it works" },
-      { href: "/#features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
     ],
   },
@@ -49,10 +49,8 @@ export function LandingFooter({ className }: { className?: string }) {
       <div className={styles.footIn}>
         {/* The closing pitch. */}
         <div className={styles.footPitch}>
-          <h2 className={styles.footH}>Your whole business, one AI that asks first.</h2>
-          <p className={styles.footP}>
-            Start with every module and the AI assistant included. 14 days free, no credit card needed.
-          </p>
+          <h2 className={styles.footH}>See it with your own business</h2>
+          <p className={styles.footP}>14 days free with everything included. No credit card needed.</p>
           <div className={styles.footCta}>
             <Link href="/register" className={styles.btn}>
               Start free trial
@@ -74,7 +72,7 @@ export function LandingFooter({ className }: { className?: string }) {
             >
               <LogoBadge onDark />
             </Link>
-            <p className={styles.footTag}>Every department of your business in one place, with an AI that asks before it acts.</p>
+            <p className={styles.footTag}>Business software for South African companies.</p>
           </div>
 
           <nav aria-label="Footer" className={styles.footCols}>

@@ -11,20 +11,20 @@ import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
 
 /* Landing page sections, in page order. Each id is set on its <section> in
-   app/page.tsx. The desktop bar keeps the main ones (AI assistant, How it
-   works, Features, Pricing); FAQ and Contact live in the footer and the
+   app/page.tsx. The desktop bar keeps the main ones (Features, AI
+   assistant, How it works, Pricing); FAQ and Contact live in the footer and the
    phone menu. */
 const SECTIONS = [
+  { id: "features", label: "Features", icon: LayoutGrid, inBar: true, highlights: "features" },
   { id: "copilot", label: "AI Assistant", icon: Sparkles, inBar: true, highlights: "copilot" },
   { id: "how", label: "How it works", icon: Workflow, inBar: true, highlights: "how" },
-  { id: "features", label: "Features", icon: LayoutGrid, inBar: true, highlights: "features" },
   { id: "faq", label: "FAQ", icon: CircleHelp, inBar: false, highlights: "faq" },
 ];
 
 const CTA_CLASS =
   "rounded-full border-transparent bg-white text-[#0a1428] shadow-lg shadow-black/40 hover:bg-blue-50 hover:shadow-xl";
 
-/** `light`: the landing page's floating white pill bar with a glossy black
+/** `light`: the landing page's floating white bar with a navy
  * call to action. Other public pages keep the dark header. */
 export function SiteHeader({ light = false }: { light?: boolean }) {
   const pathname = usePathname();
@@ -81,8 +81,8 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
   if (light) {
     return (
       <header className="sticky top-0 z-50 h-0 px-3 sm:px-[4vw] xl:px-0">
-        {/* One floating white pill: the logo, the links in
-            the middle, the trial as a glossy black pill on the right. The
+        {/* One floating white bar: the logo, the links in
+            the middle, the trial on the right. The
             header takes no height, so the page runs up behind it. */}
         <div className={cn(styles.navBar, "mx-auto max-w-[1180px] translate-y-3")}>
           <Link
@@ -120,7 +120,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
               aria-expanded={menuOpen}
               aria-controls="site-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#0b0f17] transition-colors hover:bg-slate-100 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#0b1f5e] transition-colors hover:bg-slate-100 lg:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -131,7 +131,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
           <nav
             id="site-menu"
             aria-label="Main"
-            className="mx-auto mt-2 max-w-[1180px] translate-y-3 rounded-3xl border border-[#e6e9ee] bg-white p-2 shadow-[0_18px_40px_-20px_rgba(11,15,23,0.45)] lg:hidden"
+            className="mx-auto mt-2 max-w-[1180px] translate-y-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_18px_40px_-20px_rgba(11,15,23,0.45)] lg:hidden"
           >
             {menuLinks.map((link) => (
               <Link
@@ -139,8 +139,8 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl px-4 py-3 text-[0.95rem] font-medium",
-                  link.active ? "bg-cyan-50 text-cyan-700" : "text-[#0b0f17] hover:bg-slate-100"
+                  "flex items-center gap-3 rounded-xl px-4 py-3 text-[0.95rem] font-medium",
+                  link.active ? "bg-[#eef2fb] text-[#1b3fbf]" : "text-slate-700 hover:bg-slate-100"
                 )}
               >
                 <link.icon className="h-4 w-4 shrink-0 opacity-70" strokeWidth={2} />
