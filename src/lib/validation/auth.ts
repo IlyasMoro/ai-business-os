@@ -12,7 +12,8 @@ export const RegisterSchema = z.object({
   email: z.email({ error: "Please enter a valid email." }).trim().toLowerCase(),
   password: z
     .string()
-    .min(8, { error: "Password must be at least 8 characters." }),
+    // The full check, with the person's name and email, is lib/password-rules.ts.
+    .min(10, { error: "Password must be at least 10 characters." }),
 });
 
 export const LoginSchema = z.object({
@@ -51,7 +52,8 @@ export const ForgotPasswordSchema = z.object({
 export const ResetPasswordSchema = z.object({
   password: z
     .string()
-    .min(8, { error: "Password must be at least 8 characters." }),
+    // The full check, with the person's name and email, is lib/password-rules.ts.
+    .min(10, { error: "Password must be at least 10 characters." }),
 });
 
 export type ForgotPasswordFormState =

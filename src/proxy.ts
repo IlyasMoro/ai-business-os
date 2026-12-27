@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { contentRules } from "@/lib/csp";
 import { decrypt } from "@/lib/session";
 
 // The signed in app lives under /dashboard, so only that is gated here.
@@ -18,6 +19,13 @@ const authRoutes = ["/login", "/register", "/forgot-password"];
 
 export default async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
+  // Files and data: only told their own address, so nobody can claim to be
+  // on another page (lib/dal.ts decides by it). They guard themselves.
+  if (path.startsWith("/api/")) {
+    const headers = new Headers(req.headers);
+    headers.set("x-pathname", path);
+    return NextResponse.next({ request: { headers } });
+  }
   const isAuthRoute =
     authRoutes.includes(path) || path.startsWith("/reset-password/") || path.startsWith("/invite/");
 
@@ -36,11 +44,18 @@ export default async function proxy(req: NextRequest) {
   // path) can decide whether to apply path-specific logic, e.g. letting the
   // billing page render even when the rest of the dashboard is blocked for
   // an expired trial.
-  const res = NextResponse.next();
-  res.headers.set("x-pathname", path);
+  const headers = new Headers(req.headers);
+  headers.set("x-pathname", path);
+  headers.set("x-method", req.method);
+  const nonce = isPrivateRoute(path) ? btoa(crypto.randomUUID()) : null;
+  const rules = contentRules(path, nonce, process.env.NODE_ENV === "development");
+  // Next puts the nonce on its own scripts when it reads it here.
+  if (nonce) headers.set("Content-Security-Policy", rules);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("Content-Security-Policy", rules);
   return res;
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|svg|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpg|jpeg|svg|ico)$).*)"],
 };

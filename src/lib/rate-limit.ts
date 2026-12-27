@@ -30,3 +30,8 @@ export async function checkRateLimit(
   await db.rateLimitHit.create({ data: { key } });
   return true;
 }
+
+/** Whether the limit is reached, without counting this one. */
+export async function isLimited(key: string, { max, windowMs }: { max: number; windowMs: number }): Promise<boolean> {
+  return (await db.rateLimitHit.count({ where: { key, createdAt: { gte: new Date(Date.now() - windowMs) } } })) >= max;
+}

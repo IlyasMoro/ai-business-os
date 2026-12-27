@@ -80,6 +80,26 @@ export default async function ProtectionPage({ searchParams }: { searchParams: P
 
           <Card>
             <CardHeader>
+              <CardTitle>Two step sign in</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SettingToggle
+                name="requireTwoStep"
+                label="Owners and admins must use it"
+                description="A code from their phone after the password. They get a week to switch it on; after that AIBOS stays closed for them until they do."
+                defaultChecked={s?.requireTwoStep ?? true}
+              />
+              <p className="mt-4 text-sm text-slate-300 light:text-slate-700">
+                {open.length === 0
+                  ? "Everyone who can see money uses two steps to sign in."
+                  : `${open.map((m) => m.name).join(", ")} still ${open.length === 1 ? "signs" : "sign"} in with a password only. A stolen password is the easiest way in.`}
+              </p>
+              {open.length > 0 && <p className={hint}>Each person switches it on under My account.</p>}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
               <CardTitle>Working hours</CardTitle>
             </CardHeader>
             <CardContent>
@@ -108,24 +128,6 @@ export default async function ProtectionPage({ searchParams }: { searchParams: P
 
           <SubmitButton pendingText="Saving...">Save rules</SubmitButton>
         </form>
-
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Two step sign in</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {open.length === 0 ? (
-              <p className="text-sm text-slate-300 light:text-slate-700">Everyone who can see money uses two steps to sign in.</p>
-            ) : (
-              <>
-                <p className="text-sm text-slate-300 light:text-slate-700">
-                  {open.map((m) => m.name).join(", ")} {open.length === 1 ? "signs" : "sign"} in with a password only. A stolen password is the easiest way in.
-                </p>
-                <p className={hint}>Each person switches it on under My account.</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

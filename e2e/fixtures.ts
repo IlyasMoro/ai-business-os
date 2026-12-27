@@ -11,7 +11,7 @@ export async function registerCompany(
   const suffix = randomSuffix();
   const email = opts?.email ?? `e2e+${suffix}@example.com`;
   const companyName = opts?.companyName ?? `E2E Co ${suffix}`;
-  const password = opts?.password ?? "Password123!";
+  const password = opts?.password ?? "river-Lamp-49-carpet";
 
   await page.goto("/register");
   await page.fill('input[name="companyName"]', companyName);

@@ -199,6 +199,8 @@ model User {
   // The last 30 second step a code was accepted for, so one code cannot
   // be used twice.
   twoFactorLastStep      Int?
+  // The day by which an owner or admin has to have it on.
+  twoStepDueAt           DateTime?
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -523,6 +525,8 @@ model FraudSettings {
   // Outside these hours (South African time) money work is flagged.
   dayStart           Int       @default(5)
   dayEnd             Int       @default(22)
+  // Owners and admins must sign in with two steps (lib/two-step-rule.ts).
+  requireTwoStep     Boolean   @default(true)
 
   companyId  String  @unique
   companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)

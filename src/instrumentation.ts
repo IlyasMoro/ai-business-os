@@ -10,7 +10,13 @@ export async function register() {
 
   const { reportError } = await import("@/lib/error-alarm");
 
+  const { backupIfDue } = await import("@/lib/backup");
+
   const run = () => {
+    backupIfDue().catch((err) => {
+      console.error("[backup] failed:", err);
+      return reportError("background", err, { place: "Backup" });
+    });
     runAutomations().catch((err) => {
       console.error("[automations] scheduled run failed:", err);
       return reportError("background", err, { place: "Automations" });

@@ -45,7 +45,7 @@ describe("RegisterSchema", () => {
     if (result.success) expect(result.data.email).toBe("jane@acme.com");
   });
 
-  it("rejects a password shorter than 8 characters", () => {
+  it("rejects a password shorter than 10 characters", () => {
     expect(
       RegisterSchema.safeParse({
         companyName: "Acme Co",

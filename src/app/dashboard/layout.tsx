@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SettingsShell } from "@/components/settings/settings-shell";
 import { cookies, headers } from "next/headers";
+import { formatDate } from "@/lib/utils";
+import Link from "next/link";
 import { getCurrentUser, verifySession } from "@/lib/dal";
 import { hiddenByRole } from "@/lib/company-roles";
 import { canOpenModule, moduleOfPath } from "@/lib/role-access";
@@ -76,6 +78,8 @@ export default async function DashboardLayout({
   const onBillingPage = pathname.startsWith("/dashboard/billing");
   const access = onBillingPage ? { blocked: false as const } : await checkSubscriptionAccess(user.companyId);
 
+  // The week before two step sign in is needed: one line, not on the page it leads to.
+  const dueTwoStep = session.twoStep.kind === "tell" || session.twoStep.kind === "soon" ? session.twoStep.due : null;
   const copilot = !access.blocked && canOpenModule(session, "assistant");
 
   return (
@@ -116,6 +120,14 @@ export default async function DashboardLayout({
         <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6">
           {/* Every page sits in one centred frame, so wide screens keep equal
               space on both sides. See PAGE WIDTHS in globals.css. */}
+          {dueTwoStep && pathname !== "/dashboard/account" && (
+            <p role="status" className="page-frame mb-4 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-4 py-2.5 text-sm text-amber-100 light:border-amber-300 light:bg-amber-50 light:text-amber-900">
+              Switch on two step sign in before {formatDate(dueTwoStep)}, to keep your company&apos;s money and wages safe.{" "}
+              <Link href="/dashboard/account#two-factor" className="font-semibold underline underline-offset-2">
+                Set it up
+              </Link>
+            </p>
+          )}
           <div className="page-stage page-frame">{access.blocked ? <SubscriptionBlocked reason={access.reason} /> : <SettingsShell role={user.role}>{children}</SettingsShell>}</div>
         </main>
         <BottomNav hiddenHrefs={hiddenHrefs} badges={badges} copilot={copilot} />

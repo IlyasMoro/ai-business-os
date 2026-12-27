@@ -12,7 +12,7 @@ import { hashRecoveryCode, matchTotp } from "@/lib/totp";
  */
 export async function finishSignIn(
   user: { id: string; companyId: string; role: "OWNER" | "ADMIN" | "EMPLOYEE"; name: string; email: string; twoFactorEnabledAt: Date | null },
-  { remember, via }: { remember: boolean; via: SecondStepTicket["via"] }
+  { remember, via, weakPassword = false }: { remember: boolean; via: SecondStepTicket["via"]; weakPassword?: boolean }
 ): Promise<never> {
   if (user.twoFactorEnabledAt) {
     await startSecondStep({ userId: user.id, remember, via });
@@ -20,7 +20,7 @@ export async function finishSignIn(
   }
   await createSession({ userId: user.id, companyId: user.companyId, role: user.role, name: user.name, email: user.email, remember });
   await logEvent("LOGIN", user, via === "password" ? "Password" : via === "google" ? "Google" : "Microsoft");
-  redirect("/dashboard");
+  redirect(weakPassword ? "/dashboard/account?error=account-password-weak" : "/dashboard");
 }
 
 export type CodeCheck = { ok: true; usedRecoveryCode: boolean; recoveryCodesLeft: number } | { ok: false };

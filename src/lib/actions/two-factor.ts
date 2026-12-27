@@ -101,6 +101,8 @@ export async function disableTwoFactor(_state: TwoFactorFormState, formData: For
       twoFactorEnabledAt: null,
       twoFactorLastStep: null,
       twoFactorRecoveryCodes: [],
+      // Where it is required this is for changing phones: it has to go straight back on.
+      twoStepDueAt: new Date(),
     },
   });
   await logAudit(session.companyId, session.userId, "account.two_factor_disabled", "User", session.userId, {});

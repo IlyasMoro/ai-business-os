@@ -3,12 +3,13 @@
 import { randomBytes, createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { parseRoleChoice } from "@/lib/validation/roles";
 import { createSession } from "@/lib/session";
 import { hashPassword } from "@/lib/password";
+import { passwordProblem } from "@/lib/password-rules";
+import { appOrigin } from "@/lib/app-origin";
 import { sendEmailForCompany } from "@/lib/email-for-company";
 import { logAudit } from "@/lib/audit";
 import { getCompanyPlan, userRoom } from "@/lib/plan-limits";
@@ -25,13 +26,6 @@ const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
-}
-
-async function getAppOrigin() {
-  const headersList = await headers();
-  const host = headersList.get("host") ?? "localhost:3000";
-  const protocol = host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https";
-  return `${protocol}://${host}`;
 }
 
 export async function inviteTeamMember(
@@ -122,7 +116,7 @@ export async function inviteTeamMember(
     },
   });
 
-  const inviteUrl = `${await getAppOrigin()}/invite/${rawToken}`;
+  const inviteUrl = `${await appOrigin()}/invite/${rawToken}`;
 
   try {
     await sendEmailForCompany(session.companyId, {
@@ -217,6 +211,10 @@ export async function acceptInvite(
   if (existingUser) {
     return { message: "An account with this email already exists. Try signing in instead." };
   }
+
+  const company = await db.company.findUnique({ where: { id: invite.companyId }, select: { name: true } });
+  const problem = passwordProblem(validated.data.password, [validated.data.name, invite.email, company?.name]);
+  if (problem) return { errors: { password: [problem] } };
 
   // The invite already holds a seat, unless it was revoked and resent or
   // the plan changed since it was sent.

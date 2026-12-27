@@ -6,6 +6,7 @@ import { getSessionPayload, type SessionPayload } from "@/lib/session";
 import { db } from "@/lib/db";
 import { hasRole } from "@/lib/roles";
 import { canOpenModule, cleanAccess, decideAccess, type ModuleKey, type RoleAccess } from "@/lib/role-access";
+import { opensWithoutTwoSteps, twoStepState } from "@/lib/two-step-rule";
 import { cleanDisabledModules, isModuleOff } from "@/lib/company-modules";
 
 export { hasRole };
@@ -29,7 +30,9 @@ export const verifySessionAnywhere = cache(async () => {
       companyId: true,
       sessionsValidAfter: true,
       companyRole: { select: { access: true, baseRole: true } },
-      company: { select: { disabledModules: true } },
+      twoFactorEnabledAt: true,
+      twoStepDueAt: true,
+      company: { select: { disabledModules: true, fraudSettings: { select: { requireTwoStep: true } } } },
     },
   });
   const issuedMs = (session.iat ?? 0) * 1000;
@@ -41,7 +44,8 @@ export const verifySessionAnywhere = cache(async () => {
   // never limited. Null means the plain Admin or Employee access.
   const access: RoleAccess | null =
     user.role !== "OWNER" && user.companyRole ? cleanAccess(user.companyRole.access, user.companyRole.baseRole === "ADMIN" ? "ADMIN" : "EMPLOYEE") : null;
-  return { ...session, role: user.role, access, disabledModules: cleanDisabledModules(user.company.disabledModules) };
+  const twoStep = twoStepState(user, user.company.fraudSettings?.requireTwoStep ?? true, new Date());
+  return { ...session, role: user.role, access, twoStep, disabledModules: cleanDisabledModules(user.company.disabledModules) };
 });
 
 /**
@@ -54,6 +58,13 @@ export const verifySessionAnywhere = cache(async () => {
  */
 export const verifySession = cache(async () => {
   const session = await verifySessionAnywhere();
+  if (session.twoStep.kind === "tell") {
+    // The first time this owner or admin hears of it: the week starts now.
+    await db.user.updateMany({ where: { id: session.userId, twoStepDueAt: null }, data: { twoStepDueAt: session.twoStep.due } });
+  } else if (session.twoStep.kind === "now") {
+    const h = await headers();
+    if (!opensWithoutTwoSteps(h.get("x-pathname"), h.has("next-action") || h.get("x-method") === "POST")) redirect("/dashboard/account#two-factor");
+  }
   if (session.disabledModules.length > 0 || session.access) {
     const h = await headers();
     const path = h.get("x-pathname");

@@ -66,9 +66,9 @@ export function AuthField({ id, name, label, icon: Icon, errors, hint, labelAsid
 
 /** How strong a new password looks: 0 (too short) to 4. Length matters most. */
 export function passwordScore(password: string): number {
-  if (password.length < 8) return 0;
+  if (password.length < 10) return 0;
   let score = 1;
-  if (password.length >= 12) score++;
+  if (password.length >= 14) score++;
   if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
   if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
   else if (/\d|[^A-Za-z0-9]/.test(password)) score += 0.5;
@@ -127,7 +127,7 @@ export function PasswordField({
           autoComplete={autoComplete}
           placeholder={placeholder}
           required
-          minLength={showStrength ? 8 : undefined}
+          minLength={showStrength ? 10 : undefined}
           onChange={(e) => setValue(e.target.value)}
           onKeyUp={(e) => setCapsLock(e.getModifierState("CapsLock"))}
           onBlur={() => setCapsLock(false)}
@@ -160,7 +160,7 @@ export function PasswordField({
             </div>
             <p className="mt-1.5 text-xs text-slate-500">
               {value ? <span className={cn("font-semibold", STRENGTH[score].text)}>{STRENGTH[score].label}. </span> : null}
-              At least 8 characters. A longer phrase is stronger.
+              At least 10 characters. A few words that don&apos;t belong together work best.
             </p>
           </div>
         )}

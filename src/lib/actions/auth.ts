@@ -2,13 +2,14 @@
 
 import { randomBytes, createHash } from "crypto";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { logEvent } from "@/lib/audit";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword, needsRehash, pretendToVerify, verifyPassword } from "@/lib/password";
+import { passwordProblem } from "@/lib/password-rules";
+import { appOrigin } from "@/lib/app-origin";
 import { createSession, deleteSession, endSecondStep, readSecondStep, sessionCutoffNow } from "@/lib/session";
 import { checkSecondStepCode, finishSignIn } from "@/lib/two-factor";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp, isLimited } from "@/lib/rate-limit";
 import { sendEmail } from "@/lib/email";
 import {
   LoginSchema,
@@ -23,6 +24,8 @@ import {
 } from "@/lib/validation/auth";
 
 const MAX_LOGIN_ATTEMPTS = 5;
+/** Wrong sign ins from one address, over all accounts. An office shares one. */
+const WRONG_LOGINS = { max: 30, windowMs: 15 * 60 * 1000 };
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
@@ -34,12 +37,6 @@ export async function register(
   _state: RegisterFormState,
   formData: FormData
 ): Promise<RegisterFormState> {
-  const ip = await getClientIp();
-  const allowed = await checkRateLimit(`register:${ip}`, { max: 5, windowMs: 60 * 60 * 1000 });
-  if (!allowed) {
-    return { message: "Too many signup attempts. Please try again later." };
-  }
-
   const validated = RegisterSchema.safeParse({
     companyName: formData.get("companyName"),
     name: formData.get("name"),
@@ -52,6 +49,15 @@ export async function register(
   }
 
   const { companyName, name, email, password } = validated.data;
+  const problem = passwordProblem(password, [name, email, companyName]);
+  if (problem) return { errors: { password: [problem] } };
+
+  // Only complete tries count, not ones sent back for a better password.
+  const ip = await getClientIp();
+  const allowed = await checkRateLimit(`register:${ip}`, { max: 5, windowMs: 60 * 60 * 1000 });
+  if (!allowed) {
+    return { message: "Too many signup attempts. Please try again later." };
+  }
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
@@ -114,15 +120,18 @@ export async function login(
 
   const { email, password } = validated.data;
 
-  const user = await db.user.findUnique({ where: { email } });
+  // One address trying many accounts: each account locks by itself after five
+  // wrong passwords, this stops someone trying a few on every one of them.
+  const wrongKey = `login:${await getClientIp()}`;
+  if (await isLimited(wrongKey, WRONG_LOGINS)) {
+    return { message: "Too many attempts. Please try again later." };
+  }
+
+  const user = await db.user.findUnique({ where: { email }, include: { company: { select: { name: true } } } });
   if (!user) {
-    // Backstop for attempts against emails that don't exist, since there's no
-    // user row to attach a per-account lockout to.
-    const ip = await getClientIp();
-    const allowed = await checkRateLimit(`login:${ip}`, { max: 10, windowMs: 15 * 60 * 1000 });
-    if (!allowed) {
-      return { message: "Too many attempts. Please try again later." };
-    }
+    await checkRateLimit(wrongKey, WRONG_LOGINS);
+    // Takes as long as a real check, so the wait doesn't tell which emails exist.
+    await pretendToVerify(password);
     return { message: "Invalid email or password." };
   }
 
@@ -132,6 +141,7 @@ export async function login(
 
   const passwordMatches = await verifyPassword(password, user.passwordHash);
   if (!passwordMatches) {
+    await checkRateLimit(wrongKey, WRONG_LOGINS);
     const failedLoginAttempts = user.failedLoginAttempts + 1;
     const lockedUntil =
       failedLoginAttempts >= MAX_LOGIN_ATTEMPTS ? new Date(Date.now() + LOCKOUT_DURATION_MS) : null;
@@ -151,11 +161,11 @@ export async function login(
 
   await db.user.update({
     where: { id: user.id },
-    data: { failedLoginAttempts: 0, lockedUntil: null },
+    data: { failedLoginAttempts: 0, lockedUntil: null, ...(needsRehash(user.passwordHash) && { passwordHash: await hashPassword(password) }) },
   });
 
   // In, or on to /login/verify when two step sign in is on.
-  await finishSignIn(user, { remember: formData.get("remember") === "on", via: "password" });
+  await finishSignIn(user, { remember: formData.get("remember") === "on", via: "password", weakPassword: passwordProblem(password, [user.name, user.email, user.company.name]) !== null });
 }
 
 /**
@@ -207,13 +217,6 @@ export async function logout() {
   redirect("/login");
 }
 
-async function getAppOrigin() {
-  const headersList = await headers();
-  const host = headersList.get("host") ?? "localhost:3000";
-  const protocol = host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https";
-  return `${protocol}://${host}`;
-}
-
 export async function requestPasswordReset(
   _state: ForgotPasswordFormState,
   formData: FormData
@@ -250,7 +253,7 @@ export async function requestPasswordReset(
       },
     });
 
-    const resetUrl = `${await getAppOrigin()}/reset-password/${rawToken}`;
+    const resetUrl = `${await appOrigin()}/reset-password/${rawToken}`;
 
     try {
       await sendEmail({
@@ -282,12 +285,16 @@ export async function resetPassword(
 
   const resetToken = await db.passwordResetToken.findUnique({
     where: { tokenHash: hashToken(token) },
-    select: { id: true, userId: true, expiresAt: true, usedAt: true },
+    select: { id: true, userId: true, expiresAt: true, usedAt: true, user: { select: { name: true, email: true, company: { select: { name: true } } } } },
   });
 
   if (!resetToken || resetToken.usedAt || resetToken.expiresAt < new Date()) {
     return { message: "This reset link is invalid or has expired. Please request a new one." };
   }
+
+  const { user: person } = resetToken;
+  const problem = passwordProblem(validated.data.password, [person.name, person.email, person.company.name]);
+  if (problem) return { errors: { password: [problem] } };
 
   const passwordHash = await hashPassword(validated.data.password);
 

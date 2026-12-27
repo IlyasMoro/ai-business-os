@@ -30,6 +30,7 @@ export async function saveProtection(formData: FormData) {
     twoPersonPurchases: formData.get("twoPersonBuying") === "on" ? parseMoney(formData.get("twoPersonPurchases")) : null,
     dayStart: Number(formData.get("dayStart")),
     dayEnd: Number(formData.get("dayEnd")),
+    requireTwoStep: formData.get("requireTwoStep") === "on",
   };
   const team = await db.user.groupBy({ by: ["role"], where: { companyId: session.companyId }, _count: true });
   const count = (roles: string[]) => team.filter((t) => roles.includes(t.role)).reduce((n, t) => n + t._count, 0);

@@ -9,6 +9,7 @@ import { createSession, sessionCutoffNow } from "@/lib/session";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logAudit } from "@/lib/audit";
+import { MIN_PASSWORD, passwordProblem } from "@/lib/password-rules";
 
 /* The signed-in person's own account (/dashboard/account): their name and
    password. Company details live on Settings. */
@@ -19,7 +20,7 @@ const NameSchema = z.object({ name: z.string().trim().min(2).max(100) });
 
 const PasswordSchema = z.object({
   current: z.string().min(1),
-  next: z.string().min(8),
+  next: z.string().min(MIN_PASSWORD),
   confirm: z.string(),
 });
 
@@ -55,9 +56,10 @@ export async function changePassword(formData: FormData) {
   const { current, next, confirm } = parsed.data;
   if (next !== confirm) redirect(`${BASE}?error=account-password-mismatch`);
 
-  const user = await db.user.findUnique({ where: { id: session.userId }, select: { passwordHash: true } });
+  const user = await db.user.findUnique({ where: { id: session.userId }, select: { passwordHash: true, company: { select: { name: true } } } });
   if (!user || !(await verifyPassword(current, user.passwordHash))) redirect(`${BASE}?error=account-password-wrong`);
   if (await verifyPassword(next, user.passwordHash)) redirect(`${BASE}?error=account-password-same`);
+  if (passwordProblem(next, [session.name, session.email, user.company.name])) redirect(`${BASE}?error=account-password-easy`);
 
   await db.user.update({
     where: { id: session.userId },

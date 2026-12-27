@@ -20,7 +20,7 @@ export type InviteTeamMemberFormState =
 
 export const AcceptInviteSchema = z.object({
   name: z.string().min(2, { error: "Your name must be at least 2 characters." }).trim(),
-  password: z.string().min(8, { error: "Password must be at least 8 characters." }),
+  password: z.string().min(10, { error: "Password must be at least 10 characters." }),
 });
 
 export type AcceptInviteFormState =

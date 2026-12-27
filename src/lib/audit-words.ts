@@ -117,6 +117,8 @@ const LABELS: Record<string, string> = {
   twoFactorSecret: "Two step sign in key",
   logoData: "Logo",
   booksLockedUntil: "Books closed up to",
+  requireTwoStep: "Owners and admins must use two steps",
+  twoStepDueAt: "Two step sign in, needed from",
   twoPersonPayroll: "Two people for payroll",
   twoPersonPurchases: "Two people for orders from",
   dayStart: "Working day starts at",

@@ -1,7 +1,8 @@
 import { Fingerprint, KeyRound, LogIn, ShieldCheck, UserRound } from "@/components/ui/icons";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
-import { getCurrentUser } from "@/lib/dal";
+import { getCurrentUser, verifySessionAnywhere } from "@/lib/dal";
+import { formatDate } from "@/lib/utils";
 import { updateMyName, changePassword } from "@/lib/actions/account";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
@@ -41,6 +42,7 @@ export default async function AccountPage({
   searchParams: Promise<{ error?: string; saved?: string; left?: string; oauth?: string }>;
 }) {
   const user = await getCurrentUser();
+  const { twoStep } = await verifySessionAnywhere();
   const { error, saved, left, oauth } = await searchParams;
 
   const security = await db.user.findUniqueOrThrow({
@@ -87,6 +89,14 @@ export default async function AccountPage({
 
         <div className="mt-4 space-y-3">
           <ErrorBanner code={error} />
+          {twoStep.kind !== "fine" && (
+            <div role="status" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 light:border-amber-300 light:bg-amber-50 light:text-amber-900">
+              <p className="font-semibold">{twoStep.kind === "now" ? "Switch on two step sign in to go on" : `Switch on two step sign in before ${formatDate(twoStep.due)}`}</p>
+              <p className="mt-1">
+                Owners and admins can see money and wages, so a password alone isn&apos;t enough. It takes two minutes with an app like Google Authenticator. <a href="#two-factor" className="font-semibold underline underline-offset-2">Set it up</a>
+              </p>
+            </div>
+          )}
           {saved && (
             <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300 light:text-emerald-700">
               {savedText[saved] ?? "Saved."}
@@ -131,12 +141,12 @@ export default async function AccountPage({
             </div>
             <div>
               <Label htmlFor="next">New password</Label>
-              <Input id="next" name="next" type="password" minLength={8} required autoComplete="new-password" />
-              <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+              <Input id="next" name="next" type="password" minLength={10} required autoComplete="new-password" />
+              <p className="mt-1 text-xs text-slate-500">At least 10 characters. A few words that don&apos;t belong together work best.</p>
             </div>
             <div>
               <Label htmlFor="confirm">Confirm new password</Label>
-              <Input id="confirm" name="confirm" type="password" minLength={8} required autoComplete="new-password" />
+              <Input id="confirm" name="confirm" type="password" minLength={10} required autoComplete="new-password" />
             </div>
             <div>
               <SubmitButton pendingText="Changing...">Change password</SubmitButton>

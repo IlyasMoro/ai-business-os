@@ -15,7 +15,7 @@ export default async function globalSetup(config: FullConfig) {
   const suffix = Math.random().toString(36).slice(2, 10);
   const companyName = "E2E Suite Co " + suffix;
   const email = `e2e-suite+${suffix}@example.com`;
-  const password = "Password123!";
+  const password = "river-Lamp-49-carpet";
 
   const browser = await chromium.launch();
   const page = await browser.newPage();
