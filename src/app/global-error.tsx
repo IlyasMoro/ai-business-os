@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportBrowserError } from "@/components/layout/report-error";
 import { AuroraBackdrop } from "@/components/landing/aurora-backdrop";
 
 export default function GlobalError({
@@ -12,6 +13,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error(error);
+    reportBrowserError(error);
   }, [error]);
 
   return (

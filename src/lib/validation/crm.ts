@@ -6,6 +6,7 @@ export const CustomerSchema = z.object({
   email: z.union([z.email({ error: "Enter a valid email." }), z.literal("")]).optional(),
   phone: z.string().trim().optional(),
   company: z.string().trim().optional(),
+  address: z.string().trim().max(500).optional(),
   status: z.enum(["LEAD", "ACTIVE", "INACTIVE"]),
   notes: z.string().trim().optional(),
   campaignId: z.string().trim().optional(),

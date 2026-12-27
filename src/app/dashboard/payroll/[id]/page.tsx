@@ -10,11 +10,12 @@ import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { PayrollItemForm } from "@/components/payroll/payroll-item-form";
 import { PayrollRunStatusForm } from "@/components/payroll/payroll-run-status-form";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { deletePayrollRun, removePayrollItem, duplicatePayrollRun } from "@/lib/actions/payroll";
+import { deletePayrollRun, removePayrollItem, duplicatePayrollRun, splitDeductions } from "@/lib/actions/payroll";
 import { toDateInputValue, formatCurrency, formatDate } from "@/lib/utils";
 import { Download, Lock } from "@/components/ui/icons";
 import { getLeaveRules } from "@/lib/leave-data";
 import { unpaidLeaveInPeriod } from "@/lib/leave";
+import { payParts } from "@/lib/sars";
 import { nextPeriod } from "@/lib/payroll-math";
 import { BackButton } from "@/components/ui-dark/back-button";
 
@@ -110,13 +111,32 @@ export default async function PayrollRunDetailPage({
             {payrollRun.items.length > 0 && (
               <ul className="mb-4 divide-y divide-white/[0.06] light:divide-slate-200">
                 {payrollRun.items.map((item) => (
-                  <li key={item.id} className="flex items-center justify-between py-2 text-sm">
+                  <li key={item.id} className="flex items-start justify-between gap-3 py-2 text-sm">
                     <div>
                       <p className="font-semibold text-slate-50 light:text-slate-900">{item.employee.name}</p>
                       <p className="text-xs tabular-nums text-slate-500">
                         Gross {formatCurrency(item.grossPay)} − Deductions {formatCurrency(item.deductions)} =
                         Net {formatCurrency(item.netPay)}
                       </p>
+                      {item.paye !== null || item.uif !== null ? (
+                        <p className="text-xs tabular-nums text-slate-500">
+                          PAYE {formatCurrency(item.paye ?? 0)}, UIF {formatCurrency(item.uif ?? 0)}
+                          {payParts(item).other > 0 && `, other ${formatCurrency(payParts(item).other)}`}
+                        </p>
+                      ) : (
+                        item.deductions > 0 && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer list-none text-xs font-medium text-cyan-300 hover:text-cyan-200 light:text-cyan-800">Fill in PAYE and UIF for SARS</summary>
+                            <form action={splitDeductions.bind(null, payrollRun.id, item.id)} className="mt-2 flex flex-wrap items-end gap-2">
+                              <Input name="paye" type="number" min="0" max={item.deductions} step="0.01" required defaultValue={payParts(item).paye} aria-label={`PAYE of ${item.employee.name}`} className="w-28" />
+                              <Input name="uif" type="number" min="0" max={item.deductions} step="0.01" required defaultValue={payParts(item).uif} aria-label={`UIF of ${item.employee.name}`} className="w-28" />
+                              <Button type="submit" variant="secondary">
+                                Save
+                              </Button>
+                            </form>
+                          </details>
+                        )
+                      )}
                     </div>
                     <div className="flex items-center gap-1">
                       <LinkButton href={`/api/payroll-items/${item.id}/payslip`} variant="ghost" size="sm">

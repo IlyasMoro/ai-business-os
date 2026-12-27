@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { verifySession, hasRole } from "@/lib/dal";
+import { cleanBarcode } from "@/lib/barcode";
 import { db } from "@/lib/db";
 import { ProductEditSchema, ProductSchema, type ProductFormState, type StockAdjustState } from "@/lib/validation/inventory";
 import { resolveNewRecordBranch } from "@/lib/branches";
@@ -10,6 +11,12 @@ import { changeStock, setStockAt } from "@/lib/stock";
 import { logAudit } from "@/lib/audit";
 import { ADJUSTMENT_REASON_IDS, planAdjustment, productDeleteBlocker, type StockAdjustmentReason } from "@/lib/stock-history";
 import { isWeighed, quantityError, roundQty } from "@/lib/quantity";
+
+async function barcodeTaken(companyId: string, barcode: string | null, exceptId?: string): Promise<string | null> {
+  if (!barcode) return null;
+  const other = await db.product.findFirst({ where: { companyId, barcode, ...(exceptId && { id: { not: exceptId } }) }, select: { name: true } });
+  return other ? `${other.name} already has this barcode.` : null;
+}
 
 export async function createProduct(
   _state: ProductFormState,
@@ -20,6 +27,7 @@ export async function createProduct(
   const validated = ProductSchema.safeParse({
     sku: formData.get("sku"),
     name: formData.get("name"),
+    barcode: formData.get("barcode") ?? undefined,
     description: formData.get("description"),
     cost: formData.get("cost"),
     unitPrice: formData.get("unitPrice"),
@@ -32,7 +40,10 @@ export async function createProduct(
     return { errors: validated.error.flatten().fieldErrors };
   }
 
-  const { description, stockQty, ...rest } = validated.data;
+  const { description, stockQty, barcode: typed, ...rest } = validated.data;
+  const barcode = cleanBarcode(typed ?? "") || null;
+  const taken = await barcodeTaken(session.companyId, barcode);
+  if (taken) return { errors: { barcode: [taken] } };
   const stockError = quantityError(stockQty, rest.unit);
   if (stockError) return { errors: { stockQty: [stockError] } };
   const reorderError = quantityError(rest.reorderLevel, rest.unit);
@@ -51,7 +62,7 @@ export async function createProduct(
   if (!branchId) return { message: "Choose a branch for this product's stock." };
   const product = await db.$transaction(async (tx) => {
     const created = await tx.product.create({
-      data: { ...rest, stockQty: 0, description: description || undefined, companyId: session.companyId },
+      data: { ...rest, barcode, stockQty: 0, description: description || undefined, companyId: session.companyId },
     });
     await setStockAt(tx, {
       companyId: session.companyId,
@@ -77,6 +88,7 @@ export async function updateProduct(
   const validated = ProductEditSchema.safeParse({
     sku: formData.get("sku"),
     name: formData.get("name"),
+    barcode: formData.get("barcode") ?? undefined,
     description: formData.get("description"),
     cost: formData.get("cost"),
     unitPrice: formData.get("unitPrice"),
@@ -88,7 +100,10 @@ export async function updateProduct(
     return { errors: validated.error.flatten().fieldErrors };
   }
 
-  const { description, ...rest } = validated.data;
+  const { description, barcode: typed, ...rest } = validated.data;
+  const barcode = cleanBarcode(typed ?? "") || null;
+  const taken = await barcodeTaken(session.companyId, barcode, productId);
+  if (taken) return { errors: { barcode: [taken] } };
   const reorderError = quantityError(rest.reorderLevel, rest.unit);
   if (reorderError) return { errors: { reorderLevel: [reorderError] } };
 
@@ -119,7 +134,7 @@ export async function updateProduct(
   // records a reason, or through sales, receipts, transfers and builds.
   const { count } = await db.product.updateMany({
     where: { id: productId, companyId: session.companyId },
-    data: { ...rest, description: description || null },
+    data: { ...rest, ...(typed !== undefined && { barcode }), description: description || null },
   });
   if (count === 0) return { message: "Product not found." };
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { KpiCard } from "@/components/dash-viz/kpi-card";
 import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
@@ -78,9 +79,11 @@ export default async function PayrollPage({
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
       <ErrorBanner code={error} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Payroll</h1>
+      <SectionTabs section="Payroll" />
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Payroll runs</h1>
+          <h2 className="sr-only">Pay runs</h2>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
             {totalCount} payroll run{totalCount === 1 ? "" : "s"}
           </p>

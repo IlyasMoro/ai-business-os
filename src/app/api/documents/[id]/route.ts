@@ -12,6 +12,7 @@ const DOCUMENT_MODULE: Record<DocumentEntityType, ModuleKey> = {
   PROJECT: "projects",
   CAMPAIGN: "marketing",
   EMPLOYEE: "hr",
+  SUPPLIER_BILL: "accounting",
 };
 
 export async function GET(

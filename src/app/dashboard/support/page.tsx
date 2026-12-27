@@ -53,8 +53,8 @@ export default async function SupportPage({
     ...(q
       ? {
           OR: [
-            { subject: { contains: q } },
-            { customer: { name: { contains: q } } },
+            { subject: { contains: q, mode: "insensitive" as const } },
+            { customer: { name: { contains: q, mode: "insensitive" as const } } },
           ],
         }
       : {}),

@@ -11,6 +11,8 @@ type PayslipData = {
   periodEnd: Date;
   grossPay: number;
   deductions: number;
+  /** Each deduction by name; one line "Deductions" when they are not known apart. */
+  parts?: [string, number][];
   netPay: number;
   logoData?: Uint8Array;
   logoMimeType?: string | null;
@@ -18,12 +20,12 @@ type PayslipData = {
 
 export async function generatePayslipPdf(data: PayslipData): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  const page = doc.addPage([595, 400]);
+  const page = doc.addPage([595, 420]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
 
   const margin = 50;
-  let y = 350;
+  let y = 370;
   const black = rgb(0.1, 0.1, 0.1);
   const gray = rgb(0.45, 0.45, 0.45);
 
@@ -71,9 +73,11 @@ export async function generatePayslipPdf(data: PayslipData): Promise<Uint8Array>
 
   text("Gross pay", margin, 10, font, gray);
   textRight(`${formatCurrencyPlain(data.grossPay)}`, 10);
-  y -= 18;
-  text("Deductions", margin, 10, font, gray);
-  textRight(`-${formatCurrencyPlain(data.deductions)}`, 10);
+  for (const [label, amount] of data.parts?.length ? data.parts : [["Deductions", data.deductions] as const]) {
+    y -= 18;
+    text(label, margin, 10, font, gray);
+    textRight(`-${formatCurrencyPlain(amount)}`, 10);
+  }
   y -= 10;
   page.drawLine({ start: { x: margin, y }, end: { x: 545, y }, thickness: 0.5, color: gray });
   y -= 20;

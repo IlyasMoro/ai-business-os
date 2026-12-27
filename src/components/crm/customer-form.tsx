@@ -23,6 +23,7 @@ export function CustomerForm({
     email: string | null;
     phone: string | null;
     company: string | null;
+    address?: string | null;
     status: string;
     notes: string | null;
     campaignId?: string | null;
@@ -72,6 +73,10 @@ export function CustomerForm({
             <option value="INACTIVE">Inactive</option>
           </Select>
         </div>
+      </div>
+      <div>
+        <Label htmlFor="address">Address</Label>
+        <Textarea id="address" name="address" rows={2} maxLength={500} defaultValue={defaultValues?.address ?? ""} placeholder="Used on statements and delivery notes" />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>

@@ -75,6 +75,16 @@ export async function GET() {
     changeLog,
     fraudSettings,
     fraudAlerts,
+    supplierBills,
+    bankAccounts,
+    bankLines,
+    categoryAccounts,
+    openingBalances,
+    stockValueChanges,
+    repeatInvoices,
+    deliveryNotes,
+    employerTaxInfo,
+    sarsPayments,
   ] = await Promise.all([
     db.company.findUnique({ where: { id: companyId } }),
     db.user.findMany({
@@ -110,7 +120,7 @@ export async function GET() {
     db.order.findMany({ where: { companyId }, include: { items: true }, orderBy: { createdAt: "asc" } }),
     db.invoice.findMany({ where: { companyId }, include: { lineItems: true }, orderBy: { createdAt: "asc" } }),
     db.transaction.findMany({ where: { companyId }, orderBy: { date: "asc" } }),
-    db.employee.findMany({ where: { companyId }, orderBy: { hireDate: "asc" } }),
+    db.employee.findMany({ where: { companyId }, include: { taxInfo: true }, orderBy: { hireDate: "asc" } }),
     db.payrollRun.findMany({ where: { companyId }, include: { items: true }, orderBy: { periodStart: "asc" } }),
     db.project.findMany({
       where: { companyId },
@@ -183,6 +193,18 @@ export async function GET() {
     db.changeLog.findMany({ where: { companyId }, orderBy: { id: "asc" } }),
     db.fraudSettings.findUnique({ where: { companyId } }),
     db.fraudAlert.findMany({ where: { companyId }, orderBy: { createdAt: "asc" } }),
+    // Bills, bank statements, the reports' own settings, deliveries and SARS.
+    db.supplierBill.findMany({ where: { companyId }, include: { payments: true }, orderBy: { createdAt: "asc" } }),
+    db.bankAccount.findMany({ where: { companyId }, include: { imports: true } }),
+    db.bankLine.findMany({ where: { companyId }, include: { matches: true }, orderBy: { date: "asc" } }),
+    db.categoryAccount.findMany({ where: { companyId } }),
+    db.openingBalances.findUnique({ where: { companyId } }),
+    db.stockValueChange.findMany({ where: { companyId } }),
+    db.repeatInvoice.findMany({ where: { companyId }, include: { lines: true } }),
+    // The signature pictures stay behind like other files, and so does the driver's secret link.
+    db.deliveryNote.findMany({ where: { companyId }, omit: { signature: true, publicToken: true }, include: { items: true }, orderBy: { createdAt: "asc" } }),
+    db.employerTaxInfo.findUnique({ where: { companyId } }),
+    db.sarsPayment.findMany({ where: { companyId } }),
   ]);
 
   const backup = {
@@ -249,6 +271,16 @@ export async function GET() {
     changeLog,
     fraudSettings,
     fraudAlerts,
+    supplierBills,
+    bankAccounts,
+    bankLines,
+    categoryAccounts,
+    openingBalances,
+    stockValueChanges,
+    repeatInvoices,
+    deliveryNotes,
+    employerTaxInfo,
+    sarsPayments,
   };
 
   const json = JSON.stringify(backup, null, 2);

@@ -4,7 +4,7 @@ import { findFraud, riskByPerson, type Change, type FraudInput } from "./fraud-r
 const now = new Date("2026-12-20T10:00:00Z");
 const ago = (days: number, hours = 0) => new Date(now.getTime() - days * 86_400_000 - hours * 3_600_000);
 const input = (over: Partial<FraudInput> = {}): FraudInput => ({
-  now, changes: [], expenses: [], purchaseOrders: [], sales: [], writeOffs: [], stockValue: 0, payItems: [], employees: [], creditNotes: [], people: 3, hours: { start: 5, end: 22 }, ...over,
+  now, changes: [], expenses: [], purchaseOrders: [], sales: [], writeOffs: [], stockValue: 0, payItems: [], employees: [], creditNotes: [], bills: [], bank: { covered: null, missingIn: [], open: [] }, people: 3, hours: { start: 5, end: 22 }, ...over,
 });
 let id = 0;
 const change = (over: Partial<Change>): Change => ({ id: ++id, at: ago(1), userId: "u1", userName: "Thabo", ip: "1.1.1.1", device: "Chrome on Windows", action: "UPDATE", entity: "Product", entityId: "x", label: null, before: null, after: null, ...over });
@@ -137,4 +137,33 @@ describe("fraud rules", () => {
 it("ranks people by what is open or confirmed", () => {
   const a = (userId: string, level: string, status = "OPEN") => ({ userId, userName: userId, level, status });
   expect(riskByPerson([a("ann", "LOW"), a("bob", "HIGH"), a("cat", "HIGH", "CONFIRMED"), a("dan", "HIGH", "CLEARED")]).map((p) => p.name)).toEqual(["cat", "bob"]);
+});
+
+describe("bills and the bank", () => {
+  const supplier = { id: "s1", name: "Makro" };
+  const bill = (over: object) => ({ id: `b${++id}`, billNumber: `BILL${id}`, reference: null, total: 5000, issued: ago(4), supplier, order: null, ...over });
+  it("a bill above its order, not a rounding", () => {
+    expect(rules({ bills: [bill({ order: { poNumber: "PO1", total: 4000 } })] })).toEqual(["bill-over-order"]);
+    expect(rules({ bills: [bill({ order: { poNumber: "PO1", total: 4990 } })] })).toEqual([]);
+  });
+  it("the same bill twice, but not two invoices or next month's rent", () => {
+    expect(rules({ bills: [bill({ issued: ago(6) }), bill({})] })).toEqual(["double-bill"]);
+    expect(rules({ bills: [bill({ reference: "A1" }), bill({ reference: "A2" })] })).toEqual([]);
+    expect(rules({ bills: [bill({ issued: ago(34) }), bill({})] })).toEqual([]);
+  });
+  it("money that is missing on the bank statement", () => {
+    const payment = { id: "p1", amount: 1200, date: ago(12), invoiceId: "i1", invoiceNumber: "INV0001", userId: "u1", userName: "Thabo" };
+    const line = (amount: number, days = 10) => ({ id: `l${++id}`, date: ago(12), amount, description: "EFT 123", importedAt: ago(days) });
+    const covered = { from: ago(60), to: ago(1) };
+    expect(rules({ bank: { covered, missingIn: [payment], open: [] } })).toEqual(["not-on-bank"]);
+    expect(rules({ bank: { covered, missingIn: [payment], open: [line(1200)] } })).toEqual([]);
+    expect(rules({ bank: { covered, missingIn: [{ ...payment, date: ago(3) }], open: [] } })).toEqual([]);
+    expect(rules({ bank: { covered: null, missingIn: [payment], open: [line(-900)] } })).toEqual([]);
+    expect(rules({ bank: { covered, missingIn: [], open: [line(-900), line(-900, 2), line(-100)] } })).toEqual(["unknown-money-out"]);
+  });
+  it("a changed pay account, not the first one", () => {
+    const at = (before: string | null) => change({ entity: "EmployeeTaxInfo", label: "Lindiwe", before: { bankAccount: before }, after: { bankAccount: "(hidden)" } });
+    expect(rules({ changes: [at("(hidden)")] })).toEqual(["pay-account"]);
+    expect(rules({ changes: [at(null)] })).toEqual([]);
+  });
 });

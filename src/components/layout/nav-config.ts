@@ -18,6 +18,7 @@ import {
   InventoryIcon,
   InvoicingIcon,
   MarketingIcon,
+  ErrorsIcon,
   MessagesIcon,
   ModulesIcon,
   OperationsIcon,
@@ -154,6 +155,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/dashboard/admin", label: "Companies", icon: CompaniesIcon, platformAdminOnly: true, description: "Every company on the platform" },
       { href: "/dashboard/admin/messages", label: "Messages", icon: MessagesIcon, platformAdminOnly: true, description: "Messages sent through the contact form" },
+      { href: "/dashboard/admin/errors", label: "Errors", icon: ErrorsIcon, platformAdminOnly: true, description: "What broke, where and how often" },
       { href: "/dashboard/platform-settings", label: "Platform Settings", icon: PlatformSettingsIcon, platformAdminOnly: true, description: "Keys and settings for the whole platform" },
     ],
   },

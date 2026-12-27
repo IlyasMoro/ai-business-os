@@ -24,6 +24,8 @@ async function verifyEntityOwnership(
       return !!(await db.project.findUnique({ where: { id: entityId, companyId }, select: { id: true } }));
     case "CAMPAIGN":
       return !!(await db.campaign.findUnique({ where: { id: entityId, companyId }, select: { id: true } }));
+    case "SUPPLIER_BILL":
+      return !!(await db.supplierBill.findUnique({ where: { id: entityId, companyId }, select: { id: true } }));
     case "EMPLOYEE":
       return !!(await db.employee.findUnique({ where: { id: entityId, companyId }, select: { id: true } }));
   }

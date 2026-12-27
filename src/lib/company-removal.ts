@@ -24,6 +24,8 @@ export async function removeCompanies(tx: Prisma.TransactionClient, companyIds: 
   await tx.aiAction.deleteMany({ where });
   await tx.payrollItem.deleteMany({ where: { payrollRun: { companyId: { in: companyIds } } } });
 
+  await tx.deliveryNote.deleteMany({ where });
+  await tx.supplierBill.deleteMany({ where });
   await tx.purchaseOrder.deleteMany({ where });
   await tx.order.deleteMany({ where });
   await tx.transaction.deleteMany({ where });

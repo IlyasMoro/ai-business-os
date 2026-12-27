@@ -66,7 +66,8 @@ export async function deleteSupplier(supplierId: string) {
   // Purchase orders keep their supplier (the database refuses too), so
   // purchase and stock history never lose them.
   const inUse = await db.purchaseOrder.findFirst({ where: { supplierId, companyId: session.companyId }, select: { id: true } });
-  if (inUse) redirect("/dashboard/procurement/suppliers?error=supplier-in-use");
+  const billed = await db.supplierBill.findFirst({ where: { supplierId, companyId: session.companyId }, select: { id: true } });
+  if (inUse || billed) redirect("/dashboard/procurement/suppliers?error=supplier-in-use");
 
   await db.supplier.delete({
     where: { id: supplierId, companyId: session.companyId },
@@ -324,6 +325,8 @@ export async function undoPurchaseOrderReceipt(purchaseOrderId: string) {
   const expense = await db.transaction.findFirst({ where: { companyId: session.companyId, purchaseOrderId }, select: { date: true } });
   const locked = await booksLocked(session.companyId, expense?.date);
   if (locked) redirect(`${back}?why=${encodeURIComponent(locked)}`);
+  const paidBill = await db.supplierBill.findFirst({ where: { companyId: session.companyId, purchaseOrderId, amountPaid: { gt: 0 } }, select: { billNumber: true } });
+  if (paidBill) redirect(`${back}?why=${encodeURIComponent(`Can't undo the receipt. Money was already paid on ${paidBill.billNumber}; remove that payment first.`)}`);
   const blocker = await blockerFor(db);
   if (blocker) redirect(`${back}?why=${encodeURIComponent(`Can't undo the receipt. ${blocker}`)}`);
 
@@ -411,13 +414,14 @@ export async function updateSupplier(supplierId: string, formData: FormData) {
     email: formData.get("email"),
     phone: formData.get("phone"),
     notes: formData.get("notes"),
+    paymentDays: formData.get("paymentDays") || undefined,
   });
   if (!validated.success) redirect(`${back}?error=invalid`);
 
-  const { email, phone, notes, name } = validated.data;
+  const { email, phone, notes, name, paymentDays } = validated.data;
   const { count } = await db.supplier.updateMany({
     where: { id: supplierId, companyId: session.companyId },
-    data: { name, email: email || null, phone: phone || null, notes: notes || null },
+    data: { name, email: email || null, phone: phone || null, notes: notes || null, paymentDays },
   });
   if (count === 0) redirect("/dashboard/procurement/suppliers");
   revalidatePath(back);

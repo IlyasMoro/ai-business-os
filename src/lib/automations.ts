@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/error-alarm";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import "server-only";
 import { getLateOrders, getLotAlerts } from "@/lib/alerts-data";
@@ -23,6 +24,7 @@ import { runSequences } from "@/lib/sequence-runner";
 import { runMailSync } from "@/lib/mail-sync";
 import { refreshLeadScores } from "@/lib/lead-score-data";
 import { runQuietRules } from "@/lib/crm-rules-runner";
+import { runDueRepeatInvoices } from "@/lib/repeat-runner";
 import { sealAuditLog } from "@/lib/audit-seal";
 import { scanActiveCompanies } from "@/lib/fraud-scan";
 import { runAutoSteps } from "@/lib/crm-auto";
@@ -430,6 +432,7 @@ async function runDailyLeadScores() {
       await refreshLeadScores(id);
     } catch (err) {
       console.error(`[automations] lead scores failed for company ${id}:`, err);
+      await reportError("background", err, { place: "Automations, lead scores" });
     }
   }
   return companies.length;
@@ -444,26 +447,31 @@ async function runCrmJobs() {
     out.sequences = await runSequences();
   } catch (err) {
     console.error("[automations] sequences failed:", err);
+    await reportError("background", err, { place: "Automations, sequences" });
   }
   try {
     out.autoSteps = await runAutoSteps();
   } catch (err) {
     console.error("[automations] automatic steps failed:", err);
+    await reportError("background", err, { place: "Automations, automatic steps" });
   }
   try {
     out.quietRules = await runQuietRules();
   } catch (err) {
     console.error("[automations] quiet rules failed:", err);
+    await reportError("background", err, { place: "Automations, quiet rules" });
   }
   try {
     out.mailSync = await runMailSync();
   } catch (err) {
     console.error("[automations] mail sync failed:", err);
+    await reportError("background", err, { place: "Automations, mail sync" });
   }
   try {
     out.leadScoreCompanies = await runDailyLeadScores();
   } catch (err) {
     console.error("[automations] lead scores failed:", err);
+    await reportError("background", err, { place: "Automations, lead scores" });
   }
   return out;
 }
@@ -484,6 +492,7 @@ export async function runAutomations() {
       await markOverdueInvoices();
     } catch (err) {
       console.error("[automations] overdue sweep failed:", err);
+      await reportError("background", err, { place: "Automations, overdue sweep" });
     }
 
     const companies = await db.automationSettings.findMany({
@@ -517,7 +526,15 @@ export async function runAutomations() {
         }
       } catch (err) {
         console.error(`[automations] run failed for company ${settings.companyId}:`, err);
+        await reportError("background", err, { place: "Automations, run" });
       }
+    }
+
+    try {
+      await runDueRepeatInvoices();
+    } catch (err) {
+      console.error("[automations] repeat invoices failed:", err);
+      await reportError("background", err, { place: "Automations, repeat invoices" });
     }
 
     // For every plan: seal the audit log and look for fraud.
@@ -526,6 +543,7 @@ export async function runAutomations() {
       await scanActiveCompanies();
     } catch (err) {
       console.error("[automations] audit and fraud check failed:", err);
+      await reportError("background", err, { place: "Automations, audit and fraud check" });
     }
 
     const crm = await runCrmJobs();

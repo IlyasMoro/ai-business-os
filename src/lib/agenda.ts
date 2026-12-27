@@ -19,15 +19,18 @@ export type AgendaItem = {
  * reminders, the expected close dates of open deals and approved leave.
  * Shared by the Calendar page (shows everything) and the dashboard
  * Overview page (filters to what's coming up soon). */
-export async function getAgendaItems(companyId: string): Promise<AgendaItem[]> {
+export async function getAgendaItems(companyId: string, invoicesDue: { from?: Date; to: Date; take?: number }): Promise<AgendaItem[]> {
   const [events, invoices, tasks, projects, payrollRuns, reminders, deals, leave] = await Promise.all([
     db.calendarEvent.findMany({
       where: { companyId },
       orderBy: { startAt: "asc" },
     }),
     db.invoice.findMany({
-      where: { companyId, status: { in: ["SENT", "OVERDUE"] } },
-      include: { customer: { select: { name: true } } },
+      // There can be thousands of these, so only the days that are shown.
+      where: { companyId, status: { in: ["SENT", "OVERDUE"] }, dueDate: { gte: invoicesDue.from, lte: invoicesDue.to } },
+      orderBy: { dueDate: "asc" },
+      take: invoicesDue.take,
+      select: { id: true, invoiceNumber: true, dueDate: true, totalAmount: true, customer: { select: { name: true } } },
     }),
     db.task.findMany({
       where: {

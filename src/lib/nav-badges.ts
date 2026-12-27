@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { lowStockAt } from "@/lib/stock";
+import { openErrors } from "@/lib/error-alarm";
 import type { NavBadges } from "@/components/layout/nav-config";
 
 /**
@@ -10,15 +11,16 @@ import type { NavBadges } from "@/components/layout/nav-config";
  * bar branch switcher where the records belong to a branch. Zero counts
  * are left out so the menu only shows what needs attention.
  */
-export async function getNavBadges(companyId: string, viewBranchId: string | null): Promise<NavBadges> {
+export async function getNavBadges(companyId: string, viewBranchId: string | null, platformAdmin = false): Promise<NavBadges> {
   const inBranch = viewBranchId ? { branchId: viewBranchId } : {};
-  const [overdue, pending, awaiting, tickets, proposals, lowRows] = await Promise.all([
+  const [overdue, pending, awaiting, tickets, proposals, lowRows, errors] = await Promise.all([
     db.invoice.count({ where: { companyId, ...inBranch, OR: [{ status: "OVERDUE" }, { status: "SENT", dueDate: { lt: new Date() } }] } }),
     db.order.count({ where: { companyId, ...inBranch, status: "PENDING" } }),
     db.purchaseOrder.count({ where: { companyId, ...inBranch, status: "ORDERED" } }),
     db.ticket.count({ where: { companyId, status: { in: ["OPEN", "IN_PROGRESS"] } } }),
     db.aiAction.count({ where: { companyId, status: "PENDING" } }),
     lowStockAt(companyId, viewBranchId),
+    platformAdmin ? openErrors() : 0,
   ]);
 
   const badges: NavBadges = {};
@@ -31,5 +33,6 @@ export async function getNavBadges(companyId: string, viewBranchId: string | nul
   add("/dashboard/procurement", awaiting, "blue");
   add("/dashboard/support", tickets, "blue");
   add("/dashboard/assistant", proposals, "blue");
+  add("/dashboard/admin/errors", errors, "red");
   return badges;
 }

@@ -9,6 +9,7 @@ import { TransactionSchema, type TransactionFormState } from "@/lib/validation/a
 import { suggestTransactionCategory } from "@/lib/ai-categorize";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { takeAiRequest } from "@/lib/plan-limits";
+import { bankMatchBlocker } from "@/lib/bank-data";
 import { booksLocked } from "@/lib/fraud-guard";
 import { transactionSource } from "@/lib/transaction-source";
 import { checkCostObject, getControllingSettings } from "@/lib/controlling";
@@ -210,6 +211,10 @@ export async function updateTransaction(
   if (source && (rest.type !== existing.type || rest.amount !== existing.amount || !sameDay)) {
     return { message: `The type, amount and date come from ${source.label}, so they can't change here. ${source.undo}` };
   }
+  if (rest.type !== existing.type || rest.amount !== existing.amount) {
+    const matched = await bankMatchBlocker(session.companyId, "TRANSACTION", transactionId);
+    if (matched) return { message: matched };
+  }
   const branchId = await transactionBranch(session.companyId, formData.get("branchId"), control.costCenterId, existing.branchId);
   if (branchId === "invalid") return { message: "Choose an active branch, or company wide." };
 
@@ -239,6 +244,7 @@ export async function deleteTransaction(transactionId: string) {
 
   const doomed = await db.transaction.findFirst({ where: { id: transactionId, companyId: session.companyId }, select: { date: true } });
   if (await booksLocked(session.companyId, doomed?.date)) redirect(`/dashboard/accounting/${transactionId}?error=books-locked`);
+  if (await bankMatchBlocker(session.companyId, "TRANSACTION", transactionId)) redirect(`/dashboard/accounting/${transactionId}?error=bank-matched`);
   if (await transactionSource(session.companyId, transactionId)) redirect(`/dashboard/accounting/${transactionId}?error=transaction-linked`);
 
   await db.transaction.delete({

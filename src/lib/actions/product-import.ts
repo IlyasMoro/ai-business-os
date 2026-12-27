@@ -18,8 +18,8 @@ export type ProductImportPreviewState =
   | undefined;
 
 async function planFor(companyId: string, csv: string) {
-  const products = await db.product.findMany({ where: { companyId }, select: { sku: true } });
-  return planProductImport(parseCsv(csv), { existingSkus: new Set(products.map((p) => p.sku.toLowerCase())) });
+  const products = await db.product.findMany({ where: { companyId }, select: { sku: true, barcode: true } });
+  return planProductImport(parseCsv(csv), { existingSkus: new Set(products.map((p) => p.sku.toLowerCase())), existingBarcodes: new Set(products.flatMap((p) => p.barcode ?? [])) });
 }
 
 export async function previewProductImport(_state: ProductImportPreviewState, formData: FormData): Promise<ProductImportPreviewState> {
@@ -56,6 +56,7 @@ export async function importProducts(formData: FormData) {
         const created = await tx.product.create({
           data: {
             sku: p.sku,
+            barcode: p.barcode,
             name: p.name,
             description: p.description,
             cost: p.cost,

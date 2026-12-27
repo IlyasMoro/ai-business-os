@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireModuleApi } from "@/lib/dal";
 import { db } from "@/lib/db";
+import { payParts } from "@/lib/sars";
 import { generatePayslipPdf } from "@/lib/payslip-pdf";
 
 export async function GET(
@@ -29,6 +30,7 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
+  const parts = payParts(item);
   const pdfBytes = await generatePayslipPdf({
     companyName: item.payrollRun.companyRef.name,
     employeeName: item.employee.name,
@@ -37,6 +39,7 @@ export async function GET(
     periodEnd: item.payrollRun.periodEnd,
     grossPay: item.grossPay,
     deductions: item.deductions,
+    parts: parts.guessed ? undefined : ([["PAYE", parts.paye], ["UIF", parts.uif], ["Other deductions", parts.other]] as [string, number][]).filter(([, n]) => n > 0),
     netPay: item.netPay,
     logoData: item.payrollRun.companyRef.logoData ? new Uint8Array(item.payrollRun.companyRef.logoData) : undefined,
     logoMimeType: item.payrollRun.companyRef.logoMimeType,

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { billForReceipt } from "@/lib/supplier-bills";
 import { computePurchaseOrderTotal } from "@/lib/procurement-math";
 import { costAfterReceipt, type CostMethod } from "@/lib/cost-math";
 
@@ -14,7 +15,7 @@ export const PURCHASE_EXPENSE_CATEGORY = "Stock purchases";
  * - books one expense in Accounting for the order total, at the order's
  *   branch and linked to the order, so the profit and loss shows what stock cost;
  * - updates each product's cost by the company's cost method.
- * Undoing the receipt removes the expense (removePurchaseExpense).
+ * Undoing the receipt removes the expense and the bill (removePurchaseExpense).
  */
 export async function bookPurchaseReceipt(
   tx: Tx,
@@ -29,7 +30,7 @@ export async function bookPurchaseReceipt(
 ) {
   const total = computePurchaseOrderTotal(po.items);
   if (total > 0) {
-    await tx.transaction.create({
+    const expense = await tx.transaction.create({
       data: {
         companyId: po.companyId,
         type: "EXPENSE",
@@ -39,7 +40,10 @@ export async function bookPurchaseReceipt(
         purchaseOrderId: po.purchaseOrderId,
         branchId: po.branchId,
       },
+      select: { id: true },
     });
+    // What the supplier is now owed for it.
+    await billForReceipt(tx, { ...po, transactionId: expense.id, total, category: PURCHASE_EXPENSE_CATEGORY });
   }
 
   const settings = await tx.inventorySettings.findUnique({ where: { companyId: po.companyId }, select: { costMethod: true } });
@@ -59,6 +63,7 @@ export async function bookPurchaseReceipt(
 /** Undoing a receipt takes its expense back out of Accounting. Product cost
  * isn't rolled back: later receipts may already have averaged it. */
 export async function removePurchaseExpense(tx: Tx, companyId: string, purchaseOrderId: string) {
+  await tx.supplierBill.deleteMany({ where: { companyId, purchaseOrderId } });
   await tx.transaction.deleteMany({
     where: { companyId, purchaseOrderId, type: "EXPENSE", category: PURCHASE_EXPENSE_CATEGORY },
   });

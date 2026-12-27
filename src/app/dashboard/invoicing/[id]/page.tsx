@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { lockedWhere } from "@/lib/branches";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-dark/card";
 import { StatusBadge } from "@/components/ui-dark/badge";
-import { Button, LinkButton } from "@/components/ui-dark/button";
+import { Button, buttonStyles, LinkButton } from "@/components/ui-dark/button";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { InvoiceLineItemForm } from "@/components/invoicing/invoice-line-item-form";
@@ -119,6 +119,9 @@ export default async function InvoiceDetailPage({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/dashboard/invoicing/repeat/new?from=${invoice.id}`} className={buttonStyles("ghost", "sm")}>
+              Repeat
+            </Link>
             <form action={sendInvoiceEmail.bind(null, invoice.id)}>
               <Button type="submit" variant="secondary" size="sm">
                 <Send className="h-4 w-4" />

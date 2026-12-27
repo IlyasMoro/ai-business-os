@@ -16,6 +16,7 @@ import { getControllingSettings } from "@/lib/controlling";
 import { getBranchContext } from "@/lib/branches";
 import { getCompanyPlan } from "@/lib/plan-limits";
 import { FEATURE_MIN_PLAN, planAllows, type PlanFeature } from "@/lib/plans";
+import { AppReady } from "@/components/offline/app-ready";
 import { Sidebar, SIDEBAR_COOKIE } from "@/components/layout/sidebar";
 import { getNavBadges } from "@/lib/nav-badges";
 import { CopilotPanel } from "@/components/assistant/copilot-panel";
@@ -65,7 +66,7 @@ export default async function DashboardLayout({
     .filter((feature) => !planAllows(plan, feature))
     .map((feature) => `/dashboard/${feature}`);
   const platformAdmin = isPlatformAdmin(user.email);
-  const [badges, cookieStore] = await Promise.all([getNavBadges(user.companyId, branchCtx.viewBranchId), cookies()]);
+  const [badges, cookieStore] = await Promise.all([getNavBadges(user.companyId, branchCtx.viewBranchId, platformAdmin), cookies()]);
   const sidebarCollapsed = cookieStore.get(SIDEBAR_COOKIE)?.value === "collapsed";
 
   const headersList = await headers();
@@ -77,6 +78,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="app-text flex min-h-screen">
+      <AppReady />
       <Sidebar
         role={user.role}
         isPlatformAdmin={platformAdmin}

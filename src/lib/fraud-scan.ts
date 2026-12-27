@@ -8,12 +8,12 @@ const DAY = 86_400_000;
 /** How far back the checks look. Older findings stay in the list. */
 const LOOK_BACK = 90 * DAY;
 /** The parts of the audit log the rules read; deletes count everywhere. */
-const READ = ["Product", "Invoice", "InvoicePayment", "Transaction", "Employee", "Supplier", "PayrollRun", "PayrollItem", "PurchaseOrder", "CreditNote", "User", "Export"];
+const READ = ["Product", "Invoice", "InvoicePayment", "Transaction", "Employee", "Supplier", "PayrollRun", "PayrollItem", "PurchaseOrder", "CreditNote", "SupplierBill", "BillPayment", "SarsPayment", "EmployeeTaxInfo", "User", "Export"];
 
 export async function fraudInput(companyId: string, now = new Date()): Promise<FraudInput> {
   const since = new Date(now.getTime() - LOOK_BACK);
   const inOrder = { orderBy: { createdAt: "asc" as const } };
-  const [changes, transactions, payments, purchaseOrders, orders, writeOffs, products, payItems, employees, creditNotes, users, settings] = await Promise.all([
+  const [changes, transactions, payments, purchaseOrders, orders, writeOffs, products, payItems, employees, creditNotes, users, settings, bills, bank] = await Promise.all([
     db.changeLog.findMany({ where: { companyId, at: { gte: since }, OR: [{ entity: { in: READ } }, { action: "DELETE" }] }, orderBy: { id: "desc" }, take: 30_000 }),
     db.transaction.findMany({ where: { companyId, type: "EXPENSE", date: { gte: new Date(now.getTime() - 365 * DAY) } }, select: { id: true, category: true, amount: true, description: true, date: true, purchaseOrderId: true, invoiceId: true } }),
     db.invoicePayment.findMany({ where: { companyId, createdAt: { gte: since } }, select: { invoiceId: true, userId: true } }),
@@ -26,7 +26,10 @@ export async function fraudInput(companyId: string, now = new Date()): Promise<F
     db.creditNote.findMany({ where: { companyId, createdAt: { gte: since } }, select: { id: true, creditNumber: true, amount: true, createdAt: true, userId: true, invoiceId: true } }),
     db.user.findMany({ where: { companyId }, select: { id: true, name: true } }),
     db.fraudSettings.findUnique({ where: { companyId }, select: { dayStart: true, dayEnd: true } }),
+    db.supplierBill.findMany({ where: { companyId, createdAt: { gte: since } }, select: { id: true, billNumber: true, reference: true, totalAmount: true, issueDate: true, transactionId: true, supplier: { select: { id: true, name: true } }, purchaseOrder: { select: { poNumber: true, totalAmount: true } } } }),
+    bankPicture(companyId, since),
   ]);
+  const billed = new Set(bills.map((b) => b.transactionId));
   const names = new Map(users.map((u) => [u.id, u.name]));
   const credited = creditNotes.length ? await db.invoice.findMany({ where: { companyId, id: { in: creditNotes.map((n) => n.invoiceId) } }, select: { id: true, invoiceNumber: true } }) : [];
   const invoiceNumber = new Map(credited.map((i) => [i.id, i.invoiceNumber]));
@@ -35,7 +38,9 @@ export async function fraudInput(companyId: string, now = new Date()): Promise<F
   return {
     now,
     changes: changes.reverse() as unknown as Change[],
-    expenses: transactions.map((t) => ({ ...t, createdBySystem: Boolean(t.purchaseOrderId || t.invoiceId || t.id.startsWith("payroll-")) })),
+    expenses: transactions.map((t) => ({ ...t, createdBySystem: Boolean(t.purchaseOrderId || t.invoiceId || t.id.startsWith("payroll-") || t.id.startsWith("sars-") || billed.has(t.id)) })),
+    bills: bills.map((b) => ({ id: b.id, billNumber: b.billNumber, reference: b.reference, total: b.totalAmount, issued: b.issueDate, supplier: b.supplier, order: b.purchaseOrder && { poNumber: b.purchaseOrder.poNumber, total: b.purchaseOrder.totalAmount } })),
+    bank: { ...bank, missingIn: bank.missingIn.map((p) => ({ ...p, userName: (p.userId && names.get(p.userId)) || null })) },
     purchaseOrders: purchaseOrders.map((p) => ({ ...p, total: p.totalAmount })),
     sales: orders.map((o) => ({ orderId: o.id, orderNumber: o.orderNumber, at: o.createdAt, cancelled: o.status === "CANCELLED", lines: o.items.map((i) => ({ productId: i.productId, product: i.product.name, quantity: i.quantity, unitPrice: i.unitPrice, cost: i.product.cost })) })),
     writeOffs: writeOffs.map((w) => ({ id: w.id, at: w.createdAt, userId: w.userId, userName: w.user?.name ?? null, product: w.product.name, value: -w.delta * w.product.cost, reason: w.reason })),
@@ -55,6 +60,28 @@ export async function fraudInput(companyId: string, now = new Date()): Promise<F
     creditNotes: creditNotes.map((n) => ({ id: n.id, creditNumber: n.creditNumber, amount: n.amount, at: n.createdAt, userId: n.userId, userName: (n.userId && names.get(n.userId)) || null, invoiceId: n.invoiceId, invoiceNumber: invoiceNumber.get(n.invoiceId) ?? "an invoice", paymentUserIds: payments.filter((p) => p.invoiceId === n.invoiceId && p.userId).map((p) => p.userId!) })),
     people: users.length,
     hours: { start: settings?.dayStart ?? 5, end: settings?.dayEnd ?? 22 },
+  };
+}
+
+/** What the bank statements cover, and what is on one side only. */
+async function bankPicture(companyId: string, since: Date) {
+  const [range, matched] = await Promise.all([
+    db.bankLine.aggregate({ where: { companyId }, _min: { date: true }, _max: { date: true } }),
+    db.bankMatch.findMany({ where: { kind: "INVOICE_PAYMENT", line: { companyId } }, select: { recordId: true } }),
+  ]);
+  // Nothing matched yet means nobody did the matching, not that money is gone.
+  if (!range._min.date || !range._max.date || matched.length === 0) return { covered: null, missingIn: [], open: [] };
+  const seen = new Set(matched.map((m) => m.recordId));
+  // Transfers only: card machines pay out a whole day at once, so one card
+  // payment can't be found by its amount.
+  const [payments, open] = await Promise.all([
+    db.invoicePayment.findMany({ where: { companyId, paidAt: { gte: since }, method: "BANK_TRANSFER" }, select: { id: true, amount: true, paidAt: true, userId: true, invoice: { select: { id: true, invoiceNumber: true } } } }),
+    db.bankLine.findMany({ where: { companyId, status: "NEW", date: { gte: since } }, select: { id: true, date: true, amount: true, description: true, import: { select: { createdAt: true } } } }),
+  ]);
+  return {
+    covered: { from: range._min.date, to: range._max.date },
+    missingIn: payments.filter((p) => !seen.has(p.id)).map((p) => ({ id: p.id, amount: p.amount, date: p.paidAt, invoiceId: p.invoice.id, invoiceNumber: p.invoice.invoiceNumber, userId: p.userId })),
+    open: open.map((l) => ({ id: l.id, date: l.date, amount: l.amount, description: l.description, importedAt: l.import?.createdAt ?? l.date })),
   };
 }
 

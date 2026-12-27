@@ -11,5 +11,6 @@ export function computeInvoiceTotal(
   taxRate = 0
 ): number {
   const subtotal = computeInvoiceSubtotal(items);
-  return subtotal + computeInvoiceTax(subtotal, taxRate);
+  // To the cent: what the customer pays is what the books hold.
+  return Math.round((subtotal + computeInvoiceTax(subtotal, taxRate) + Number.EPSILON) * 100) / 100;
 }

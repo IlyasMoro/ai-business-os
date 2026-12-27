@@ -25,6 +25,11 @@ model Company {
   purchaseOrderSeq Int      @default(0)
   // Last credit note number handed out (CN-0001 = 1).
   creditNoteSeq    Int      @default(0)
+  // Last supplier bill (BILL0001) and delivery note (DN0001) numbers.
+  supplierBillSeq  Int      @default(0)
+  startSkipped     String[] @default([])
+  startClosedAt    DateTime?
+  deliveryNoteSeq  Int      @default(0)
   // Modules the company switched off on Settings > Modules, by module key
   // (marketing, quotes...). Returns, Planning, EDI and Controlling keep
   // their own on/off in their settings rows.
@@ -67,6 +72,15 @@ model Company {
   leaveSettings       LeaveSettings?
   fraudSettings       FraudSettings?
   fraudAlerts         FraudAlert[]
+  supplierBills       SupplierBill[]
+  bankAccounts        BankAccount[]
+  bankLines           BankLine[]
+  repeatInvoices      RepeatInvoice[]
+  deliveryNotes       DeliveryNote[]
+  sarsPayments        SarsPayment[]
+  employerTaxInfo     EmployerTaxInfo?
+  openingBalances     OpeningBalances?
+  categoryAccounts    CategoryAccount[]
   projects            Project[]
   tickets             Ticket[]
   chatMessages        AiChatMessage[]
@@ -112,8 +126,8 @@ model Company {
   customUsers      Int?
   customBranches   Int?
   customAiRequests Int?
-  customEdi        Boolean @default(false)
-  companyRoles CompanyRole[]
+  customEdi        Boolean       @default(false)
+  companyRoles     CompanyRole[]
 }
 
 enum CompanyPlan {
@@ -224,16 +238,18 @@ model User {
 }
 
 model TeamInvite {
-  id         String    @id @default(cuid())
-  email      String
-  role       UserRole  @default(EMPLOYEE)
-  tokenHash  String    @unique
-  /** The company role given on joining, if any (else plain `role`). */
+  id            String       @id @default(cuid())
+  email         String
+  role          UserRole     @default(EMPLOYEE)
+  tokenHash     String       @unique
+  /**
+   * The company role given on joining, if any (else plain `role`).
+   */
   companyRoleId String?
   companyRole   CompanyRole? @relation(fields: [companyRoleId], references: [id], onDelete: SetNull)
-  expiresAt  DateTime
-  acceptedAt DateTime?
-  createdAt  DateTime  @default(now())
+  expiresAt     DateTime
+  acceptedAt    DateTime?
+  createdAt     DateTime     @default(now())
 
   companyId  String
   companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -273,6 +289,9 @@ model Branch {
   lots           StockLot[]
   transfersOut   StockTransfer[] @relation("TransferFrom")
   transactions   Transaction[]   @relation("TransactionBranch")
+  supplierBills  SupplierBill[]  @relation("SupplierBillBranch")
+  repeatInvoices RepeatInvoice[] @relation("RepeatInvoiceBranch")
+  deliveryNotes  DeliveryNote[]  @relation("DeliveryNoteBranch")
   transfersIn    StockTransfer[] @relation("TransferTo")
 
   @@unique([companyId, code])
@@ -550,6 +569,8 @@ model Customer {
   name                String
   email               String?
   phone               String?
+  // Where goods go, printed on delivery notes and statements.
+  address             String?
   company             String?
   status              CustomerStatus @default(LEAD)
   notes               String?
@@ -585,12 +606,13 @@ model Customer {
   campaignId String?
   campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
 
-  contacts    Contact[]
-  orders      Order[]
-  invoices    Invoice[]
-  tickets     Ticket[]
-  projects    Project[]
-  ediPartners EdiPartner[]
+  contacts       Contact[]
+  orders         Order[]
+  invoices       Invoice[]
+  repeatInvoices RepeatInvoice[]
+  tickets        Ticket[]
+  projects       Project[]
+  ediPartners    EdiPartner[]
 
   @@index([companyId])
   @@index([campaignId])
@@ -735,19 +757,21 @@ model Contact {
 // ---------- Inventory ----------
 
 model Product {
-  id           String   @id @default(cuid())
+  id           String        @id @default(cuid())
   sku          String
   name         String
+  // The code printed on the product (EAN, UPC or your own), for scanning.
+  barcode      String?
   description  String?
-  cost         Float    @default(0)
+  cost         Float         @default(0)
   unitPrice    Float
   // How the product is counted. EACH stays whole numbers; KG and L are
   // sold by weight or volume, to three decimals (1.350 kg). Every quantity
   // column is a Float so weighed stock fits; see src/lib/quantity.ts.
   unit         UnitOfMeasure @default(EACH)
-  stockQty     Float    @default(0)
-  reorderLevel Float    @default(5)
-  createdAt    DateTime @default(now())
+  stockQty     Float         @default(0)
+  reorderLevel Float         @default(5)
+  createdAt    DateTime      @default(now())
 
   // MRP planning inputs. Lead time is how long it takes to buy (or make)
   // one batch; lot size rounds planned quantities up to whole batches.
@@ -776,28 +800,34 @@ model Product {
   invoiceLineItems   InvoiceLineItem[]
   purchaseOrderItems PurchaseOrderItem[]
   returnItems        ReturnItem[]
+  deliveryNoteItems  DeliveryNoteItem[]
+  repeatInvoiceLines RepeatInvoiceLine[]
   bomComponents      BomLine[]           @relation("BomParent")
   usedInBoms         BomLine[]           @relation("BomComponent")
   workOrders         WorkOrder[]
 
   @@unique([companyId, sku])
+  @@unique([companyId, barcode])
   @@index([companyId])
 }
 
 // ---------- Procurement ----------
 
 model Supplier {
-  id        String   @id @default(cuid())
-  name      String
-  email     String?
-  phone     String?
-  notes     String?
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  notes       String?
+  // Days from their invoice until payment is due.
+  paymentDays Int      @default(30)
+  createdAt   DateTime @default(now())
 
   companyId  String
   companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   purchaseOrders    PurchaseOrder[]
+  bills             SupplierBill[]
   preferredProducts Product[]
   ediPartners       EdiPartner[]
 
@@ -840,6 +870,7 @@ model PurchaseOrder {
 
   items        PurchaseOrderItem[]
   transactions Transaction[]
+  bill         SupplierBill?
 
   @@unique([companyId, poNumber])
   @@index([companyId])
@@ -895,16 +926,18 @@ model Order {
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  items   OrderItem[]
-  invoice Invoice?
-  returns ReturnAuthorization[]
+  items      OrderItem[]
+  invoice    Invoice?
+  returns    ReturnAuthorization[]
+  deliveries DeliveryNote[]
   // The accepted quote this order was made from, if any.
-  quote   Quote?
+  quote      Quote?
 
   @@unique([companyId, orderNumber])
-  @@index([companyId])
   @@index([customerId])
   @@index([branchId])
+  @@index([companyId, status, createdAt])
+  @@index([companyId, createdAt])
 }
 
 model OrderItem {
@@ -921,6 +954,7 @@ model OrderItem {
   returnItems ReturnItem[]
 
   @@index([orderId])
+  @@index([productId])
 }
 
 // ---------- Quotes ----------
@@ -1134,14 +1168,19 @@ model Invoice {
   orderId String? @unique
   order   Order?  @relation(fields: [orderId], references: [id])
 
-  lineItems    InvoiceLineItem[]
-  payments     InvoicePayment[]
-  creditNotes  CreditNote[]
-  transactions Transaction[]
+  lineItems       InvoiceLineItem[]
+  payments        InvoicePayment[]
+  creditNotes     CreditNote[]
+  // Set when a repeat invoice made this one.
+  repeatInvoiceId String?
+  repeatInvoice   RepeatInvoice?    @relation(fields: [repeatInvoiceId], references: [id], onDelete: SetNull)
+  transactions    Transaction[]
 
   @@unique([companyId, invoiceNumber])
-  @@index([companyId])
   @@index([branchId])
+  @@index([companyId, status, dueDate])
+  @@index([companyId, createdAt])
+  @@index([customerId])
 }
 
 model InvoiceLineItem {
@@ -1157,6 +1196,7 @@ model InvoiceLineItem {
   product   Product? @relation(fields: [productId], references: [id])
 
   @@index([invoiceId])
+  @@index([productId])
 }
 
 // ---------- Accounting ----------
@@ -1198,12 +1238,13 @@ model Transaction {
   branchId String?
   branch   Branch? @relation("TransactionBranch", fields: [branchId], references: [id], onDelete: SetNull)
 
-  @@index([companyId])
   @@index([projectId])
   @@index([costCenterId])
   @@index([internalOrderId])
   @@index([branchId])
   @@index([purchaseOrderId])
+  @@index([companyId, date])
+  @@index([invoiceId])
 }
 
 // ---------- HR & Payroll ----------
@@ -1236,6 +1277,7 @@ model Employee {
   branch   Branch? @relation("EmployeeBranch", fields: [branchId], references: [id], onDelete: SetNull)
 
   payrollItems PayrollItem[]
+  taxInfo      EmployeeTaxInfo?
   leave        LeaveRequest[]
   tasks        Task[]
   tickets      Ticket[]
@@ -1324,6 +1366,9 @@ model PayrollItem {
   id         String @id @default(cuid())
   grossPay   Float
   deductions Float  @default(0)
+  // The parts of the deductions SARS needs apart. Null on older runs.
+  paye       Float?
+  uif        Float?
   netPay     Float
 
   payrollRunId String
@@ -1546,6 +1591,7 @@ enum DocumentEntityType {
   PROJECT
   CAMPAIGN
   EMPLOYEE
+  SUPPLIER_BILL
 }
 
 model Document {
@@ -2463,6 +2509,8 @@ model StockMovement {
   delta         Float
   // The branch's quantity right after this movement.
   quantityAfter Float
+  // What one unit cost at that moment; filled in by the database itself.
+  unitCost      Float?
   reason        StockAdjustmentReason?
   note          String?
   createdAt     DateTime               @default(now())
@@ -2486,7 +2534,7 @@ model StockMovement {
 
   @@index([productId, createdAt])
   @@index([branchId])
-  @@index([companyId])
+  @@index([companyId, createdAt])
 }
 
 // ---------- Invoice payments and credit notes ----------
@@ -2516,7 +2564,7 @@ model InvoicePayment {
   transactionId String? @unique
 
   @@index([invoiceId])
-  @@index([companyId])
+  @@index([companyId, paidAt])
 }
 
 // Reduces what a customer owes on an invoice without money changing hands
@@ -2591,4 +2639,390 @@ model CompanyRole {
 
   @@unique([companyId, name])
   @@index([companyId])
+}
+
+// ---------- Supplier bills ----------
+
+/// What the company owes a supplier. Receiving a purchase order makes one;
+/// others (rent, electricity) are typed in. The expense is booked when the
+/// bill is made, so paying it only moves money (lib/supplier-bills.ts).
+model SupplierBill {
+  id          String   @id @default(cuid())
+  billNumber  String
+  /// The number on the supplier's own invoice.
+  reference   String?
+  issueDate   DateTime
+  dueDate     DateTime
+  category    String
+  note        String?
+  /// VAT inside totalAmount.
+  taxAmount   Float    @default(0)
+  totalAmount Float
+  amountPaid  Float    @default(0)
+  createdAt   DateTime @default(now())
+
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+
+  purchaseOrderId String?        @unique
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+
+  /// The expense it booked in Accounting.
+  transactionId String? @unique
+
+  branchId String?
+  branch   Branch? @relation("SupplierBillBranch", fields: [branchId], references: [id], onDelete: SetNull)
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  payments BillPayment[]
+
+  @@unique([companyId, billNumber])
+  @@index([companyId, dueDate])
+  @@index([supplierId])
+}
+
+model BillPayment {
+  id        String        @id @default(cuid())
+  amount    Float
+  paidAt    DateTime
+  method    PaymentMethod @default(BANK_TRANSFER)
+  reference String?
+  createdAt DateTime      @default(now())
+
+  billId    String
+  bill      SupplierBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  companyId String
+  userId    String?
+
+  @@index([billId])
+  @@index([companyId])
+}
+
+// ---------- Bank ----------
+
+model BankAccount {
+  id             String   @id @default(cuid())
+  name           String
+  /// Balance just before the first line that was imported.
+  openingBalance Float    @default(0)
+  createdAt      DateTime @default(now())
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  imports BankImport[]
+  lines   BankLine[]
+
+  @@unique([companyId, name])
+}
+
+model BankImport {
+  id        String   @id @default(cuid())
+  filename  String
+  createdAt DateTime @default(now())
+  userId    String?
+
+  accountId String
+  account   BankAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  lines BankLine[]
+
+  @@index([accountId])
+}
+
+enum BankLineStatus {
+  NEW
+  MATCHED
+  IGNORED
+}
+
+/// One line of the bank's own statement. The amounts never change here;
+/// matching only says what in AIBOS it belongs to.
+model BankLine {
+  id          String         @id @default(cuid())
+  date        DateTime
+  description String
+  /// Money in is positive, money out negative.
+  amount      Float
+  balance     Float?
+  /// Same line in two files counts once (lib/bank-file.ts).
+  hash        String
+  status      BankLineStatus @default(NEW)
+  note        String?
+  matchedAt   DateTime?
+  matchedBy   String?
+
+  accountId String
+  account   BankAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  importId String?
+  import   BankImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  matches BankMatch[]
+
+  @@unique([accountId, hash])
+  @@index([companyId, status])
+  @@index([accountId, date])
+}
+
+/// What a bank line belongs to. A record can only be matched once.
+model BankMatch {
+  id       String  @id @default(cuid())
+  kind     String
+  recordId String
+  amount   Float
+  /// Made from the bank line, so undoing the match removes it again.
+  created  Boolean @default(false)
+
+  lineId String
+  line   BankLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+
+  @@unique([kind, recordId])
+  @@index([lineId])
+}
+
+// ---------- Reports for the accountant ----------
+
+/// Which account a category from Accounting belongs to, when it isn't a
+/// normal income or cost (equipment, a loan, money from the owner).
+model CategoryAccount {
+  id       String          @id @default(cuid())
+  type     TransactionType
+  category String
+  account  String
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, type, category])
+}
+
+/// What the company had and owed on the day it started with AIBOS.
+model OpeningBalances {
+  id      String   @id @default(cuid())
+  date    DateTime
+  /// Account key to amount, debit positive (lib/ledger.ts).
+  amounts Json     @default("{}")
+
+  companyId  String  @unique
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+/// A changed product cost revalues the stock on hand. Written by the
+/// database, so the stock value in the reports is right on any day.
+model StockValueChange {
+  id        Int      @id @default(autoincrement())
+  at        DateTime @default(now())
+  amount    Float
+  productId String
+  companyId String
+
+  @@index([companyId, at])
+}
+
+// ---------- Repeat invoices ----------
+
+enum RepeatEvery {
+  WEEK
+  MONTH
+  QUARTER
+  YEAR
+}
+
+model RepeatInvoice {
+  id        String      @id @default(cuid())
+  every     RepeatEvery @default(MONTH)
+  /// Day of the month it was meant for, so the 31st comes back after February.
+  anchorDay Int
+  nextDate  DateTime
+  endDate   DateTime?
+  dueDays   Int         @default(30)
+  taxRate   Float       @default(0)
+  /// Email it at once; otherwise it waits as a draft.
+  autoSend  Boolean     @default(false)
+  active    Boolean     @default(true)
+  note      String?
+  lastError String?
+  createdAt DateTime    @default(now())
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  branchId String?
+  branch   Branch? @relation("RepeatInvoiceBranch", fields: [branchId], references: [id], onDelete: SetNull)
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  lines    RepeatInvoiceLine[]
+  invoices Invoice[]
+
+  @@index([companyId])
+  @@index([active, nextDate])
+}
+
+model RepeatInvoiceLine {
+  id          String @id @default(cuid())
+  description String
+  quantity    Float
+  unitPrice   Float
+
+  repeatInvoiceId String
+  repeatInvoice   RepeatInvoice @relation(fields: [repeatInvoiceId], references: [id], onDelete: Cascade)
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([repeatInvoiceId])
+}
+
+// ---------- Delivery notes ----------
+
+enum DeliveryStatus {
+  READY
+  ON_ROAD
+  DELIVERED
+  FAILED
+}
+
+model DeliveryNote {
+  id          String         @id @default(cuid())
+  noteNumber  String
+  status      DeliveryStatus @default(READY)
+  address     String?
+  phone       String?
+  driverName  String?
+  note        String?
+  /// Opens the note on the driver's phone without signing in.
+  publicToken String         @unique
+  createdAt   DateTime       @default(now())
+
+  signedBy     String?
+  /// The signature as a PNG picture.
+  signature    Bytes?
+  signedAt     DateTime?
+  signedIp     String?
+  signedDevice String?
+  /// Why it could not be delivered, or what was wrong.
+  remark       String?
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  branchId String?
+  branch   Branch? @relation("DeliveryNoteBranch", fields: [branchId], references: [id], onDelete: SetNull)
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  items DeliveryNoteItem[]
+
+  @@unique([companyId, noteNumber])
+  @@index([orderId])
+  @@index([companyId, status])
+}
+
+model DeliveryNoteItem {
+  id        String @id @default(cuid())
+  quantity  Float
+  /// What the customer really took; null until signed.
+  delivered Float?
+
+  noteId String
+  note   DeliveryNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([noteId])
+}
+
+// ---------- SARS ----------
+
+/// What SARS wants to know about the employer (EMP201, IRP5 files).
+model EmployerTaxInfo {
+  id           String  @id @default(cuid())
+  payeNumber   String?
+  sdlNumber    String?
+  uifNumber    String?
+  /// Off while the yearly pay stays under the SDL limit.
+  paysSdl      Boolean @default(false)
+  sicCode      String?
+  contactFirst String?
+  contactLast  String?
+  phone        String?
+  email        String?
+  street       String?
+  suburb       String?
+  city         String?
+  postalCode   String?
+
+  companyId  String  @unique
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+/// Personal details for the IRP5. The id, passport and bank account numbers
+/// are encrypted (lib/secret-box.ts) and hidden in the audit log.
+model EmployeeTaxInfo {
+  id              String    @id @default(cuid())
+  firstNames      String?
+  surname         String?
+  idNumber        String?
+  passportNumber  String?
+  passportCountry String?
+  birthDate       DateTime?
+  taxNumber       String?
+  phone           String?
+  street          String?
+  suburb          String?
+  city            String?
+  postalCode      String?
+  /// SARS's own numbers: 0 not paid into a bank account, 1 current, 2 savings, 3 transmission.
+  bankType        Int       @default(0)
+  bankAccount     String?
+  bankBranch      String?
+
+  employeeId String   @unique
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+/// PAYE, UIF and SDL paid to SARS for one month ("2026-12").
+model SarsPayment {
+  id        String   @id @default(cuid())
+  month     String
+  amount    Float
+  paidAt    DateTime
+  reference String?
+  createdAt DateTime @default(now())
+  userId    String?
+
+  companyId  String
+  companyRef Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, month])
+}
+
+/// The error alarm: one row per kind of error, for the platform operator.
+model ErrorReport {
+  id          String    @id @default(cuid())
+  fingerprint String    @unique
+  /// "server", "browser" or "background".
+  source      String
+  message     String
+  place       String
+  stack       String?
+  digest      String?
+  count       Int       @default(1)
+  firstAt     DateTime  @default(now())
+  lastAt      DateTime  @default(now())
+  lastCompany String?
+  toldAt      DateTime?
+  solvedAt    DateTime?
+
+  @@index([solvedAt, lastAt])
 }

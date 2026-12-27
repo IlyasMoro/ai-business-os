@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -24,7 +24,10 @@ const geistMono = Geist_Mono({
 const description = "AIBOS is the ERP system from Synmart: sales, stock, finance, payroll and an AI assistant in one place.";
 const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
 
+export const viewport: Viewport = { themeColor: "#03050b" };
+
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: "AIBOS", statusBarStyle: "black-translucent" },
   metadataBase: new URL(baseUrl),
   title: { default: "AIBOS by Synmart", template: "%s · AIBOS" },
   description,

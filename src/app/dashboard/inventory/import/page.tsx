@@ -8,10 +8,10 @@ import { PRODUCT_IMPORT_FIELD_LABELS } from "@/lib/product-import";
 
 export const metadata = { title: "Import products" };
 
-export default async function ImportProductsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function ImportProductsPage({ searchParams }: { searchParams: Promise<{ error?: string; from?: string }> }) {
   const session = await verifySession();
   if (!hasRole(session, ["OWNER", "ADMIN"])) redirect("/dashboard/inventory?error=forbidden");
-  const { error } = await searchParams;
+  const { error, from } = await searchParams;
   const branches = await db.branch.findMany({
     where: { companyId: session.companyId, active: true },
     orderBy: [{ isMain: "desc" }, { name: "asc" }],
@@ -21,7 +21,7 @@ export default async function ImportProductsPage({ searchParams }: { searchParam
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
       <div className="page-settings">
-        <BackButton href="/dashboard/inventory" label="Back to inventory" />
+        {from === "start" ? <BackButton href="/dashboard/start" label="Back to your first steps" /> : <BackButton href="/dashboard/inventory" label="Back to inventory" />}
         <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Import products</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-400 light:text-slate-500">
           Bring products over from a spreadsheet or another system. Nothing is saved until you have checked the file and confirmed.

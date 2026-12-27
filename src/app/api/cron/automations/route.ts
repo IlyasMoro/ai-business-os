@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { reportError, tellAboutErrors } from "@/lib/error-alarm";
 import { runAutomations } from "@/lib/automations";
 
 /** Called on a schedule by .github/workflows/automations.yml — nothing
@@ -16,6 +17,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const result = await runAutomations();
-  return NextResponse.json(result);
+  try {
+    const result = await runAutomations();
+    // An answer that isn't a success makes the job fail, and then GitHub
+    // emails you. Each new error does that once.
+    const errors = await tellAboutErrors();
+    return NextResponse.json({ ...result, ...(errors.length > 0 && { errors }) }, { status: errors.length > 0 ? 500 : 200 });
+  } catch (err) {
+    console.error("[automations] cron run failed:", err);
+    await reportError("background", err, { place: "Automations" });
+    return NextResponse.json({ error: "The automations did not finish." }, { status: 500 });
+  }
 }

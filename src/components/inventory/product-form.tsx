@@ -18,10 +18,12 @@ export function ProductForm({
   submitLabel = "Save product",
   branches,
   editing = false,
+  barcode,
 }: {
   action: Action;
   defaultValues?: {
     sku: string;
+    barcode?: string | null;
     name: string;
     description: string | null;
     cost: number;
@@ -35,6 +37,8 @@ export function ProductForm({
   /** Editing an existing product: no stock field, since stock changes
    * through a recorded adjustment on the product page. */
   editing?: boolean;
+  /** Already scanned, for a new product. */
+  barcode?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   // Stock and reorder fields take decimals once the product is weighed.
@@ -55,6 +59,14 @@ export function ProductForm({
           <Input id="name" name="name" defaultValue={defaultValues?.name} required />
           <FieldError messages={state?.errors?.name} />
         </div>
+      </div>
+      <div>
+        <Label htmlFor="barcode">Barcode</Label>
+        <Input id="barcode" name="barcode" maxLength={64} defaultValue={defaultValues?.barcode ?? barcode ?? ""} placeholder="The number under the bars" />
+        <p className="mt-1.5 text-xs text-slate-500">
+          {unit === "EACH" ? "Leave it empty for products without one: you can print labels with your own SKU." : "For labels from your scale, fill in the first 7 digits. The weight is read from the rest."}
+        </p>
+        <FieldError messages={state?.errors?.barcode} />
       </div>
       <div>
         <Label htmlFor="description">Description</Label>

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { addMonths, format } from "date-fns";
-import { cn, formatDate, formatWeekdayDate } from "@/lib/utils";
+import { addDays, addMonths, format } from "date-fns";
+import { db } from "@/lib/db";
+import { cn, formatCurrency, formatDate, formatWeekdayDate } from "@/lib/utils";
 import { dayKey, monthKey, monthWeeks, parseMonth, todayInSouthAfrica } from "@/lib/month-grid";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { verifySession } from "@/lib/dal";
@@ -49,6 +50,8 @@ const KIND_COLOR = {
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** Most entries shown on one day of the grid; the rest are in the list. */
 const PER_DAY = 3;
+/** Most late items listed on top. */
+const LATE_SHOWN = 50;
 
 const tab = (on: boolean) =>
   cn(
@@ -64,10 +67,15 @@ const tab = (on: boolean) =>
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ error?: string; month?: string; view?: string }> }) {
   const { error, month: monthParam, view } = await searchParams;
   const session = await verifySession();
-  const items = await getAgendaItems(session.companyId);
-
   const today = todayInSouthAfrica();
   const month = parseMonth(monthParam, today);
+  const [from, to] = [addDays(month, -8), addDays(addMonths(month, 1), 8)];
+  const overdue = { companyId: session.companyId, status: { in: ["SENT" as const, "OVERDUE" as const] }, dueDate: { lt: from } };
+  const [items, older, olderCount] = await Promise.all([
+    getAgendaItems(session.companyId, { from, to }),
+    db.invoice.findMany({ where: overdue, orderBy: { dueDate: "asc" }, take: LATE_SHOWN, select: { id: true, invoiceNumber: true, dueDate: true, totalAmount: true, customer: { select: { name: true } } } }),
+    db.invoice.count({ where: overdue }),
+  ]);
   const listView = view === "list";
   const href = (m: Date, list = listView) => `/dashboard/calendar?month=${monthKey(m)}${list ? "&view=list" : ""}`;
 
@@ -84,7 +92,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   };
   const monthDays = [...byDay.entries()].filter(([key]) => key.startsWith(monthKey(month)));
   // An own event or leave that has passed isn't late; an invoice or a task is.
-  const late = monthKey(month) === monthKey(today) ? items.filter((i) => i.kind !== "event" && i.kind !== "leave" && dayKey(i.date) < dayKey(today)) : [];
+  const thisMonth = monthKey(month) === monthKey(today);
+  const recentlyLate = thisMonth ? items.filter((i) => i.kind !== "event" && i.kind !== "leave" && dayKey(i.date) < dayKey(today)) : [];
+  const late: AgendaItem[] = [
+    ...(thisMonth ? older.map((i) => ({ id: i.id, date: i.dueDate, title: `${i.invoiceNumber} · ${i.customer.name}`, subtitle: formatCurrency(i.totalAmount), kind: "invoice" as const, href: `/dashboard/invoicing/${i.id}` })) : []),
+    ...recentlyLate,
+  ];
+  const lateCount = recentlyLate.length + (thisMonth ? olderCount : 0);
   const kinds = [...new Set(monthDays.flatMap(([, list]) => list.map((i) => i.kind)))];
 
   return (
@@ -103,13 +117,22 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       {late.length > 0 && (
         <details className="group mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06]">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-medium text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 light:text-amber-800 [&::-webkit-details-marker]:hidden">
-            {late.length} past {late.length === 1 ? "its" : "their"} date and still open
+            {lateCount} past {lateCount === 1 ? "its" : "their"} date and still open
             <ChevronDown className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
           <ul className="space-y-2 px-5 pb-4">
-            {late.map((item) => (
+            {late.slice(0, LATE_SHOWN).map((item) => (
               <AgendaRow key={`${item.kind}-${item.id}`} item={item} showDate />
             ))}
+            {lateCount > LATE_SHOWN && (
+              <li className="pt-1 text-sm text-slate-400 light:text-slate-600">
+                The {LATE_SHOWN} oldest are shown. All late invoices are under{" "}
+                <Link href="/dashboard/invoicing/owed" className="text-cyan-300 light:text-cyan-800">
+                  Who owes you
+                </Link>
+                .
+              </li>
+            )}
           </ul>
         </details>
       )}

@@ -46,8 +46,20 @@ export type FraudInput = {
   payItems: { id: string; runId: string; run: string; paid: boolean; paidAt: Date | null; start: Date; end: Date; gross: number; employee: { id: string; name: string; email: string | null; salary: number; active: boolean } }[];
   employees: { id: string; name: string; email: string | null; active: boolean }[];
   creditNotes: { id: string; creditNumber: string; amount: number; at: Date; userId: string | null; userName: string | null; invoiceId: string; invoiceNumber: string; paymentUserIds: string[] }[];
+  bills: { id: string; billNumber: string; reference: string | null; total: number; issued: Date; supplier: { id: string; name: string }; order: { poNumber: string; total: number } | null }[];
+  bank: BankPicture;
   people: number;
   hours: { start: number; end: number };
+};
+
+/** What the imported bank statements say. Quiet until they are imported and matched. */
+export type BankPicture = {
+  /** Days the statements cover; null when nothing was matched yet. */
+  covered: { from: Date; to: Date } | null;
+  /** Payments from customers recorded as paid into the bank, but on no bank line. */
+  missingIn: { id: string; amount: number; date: Date; invoiceId: string; invoiceNumber: string; userId: string | null; userName: string | null }[];
+  /** Lines nobody explained yet. */
+  open: { id: string; date: Date; amount: number; description: string; importedAt: Date }[];
 };
 
 const DAY = 86_400_000;
@@ -439,9 +451,102 @@ export function buyingProblems({ purchaseOrders, changes, people }: FraudInput):
   return out;
 }
 
+/* ---------- Supplier bills ---------- */
+
+export function billProblems({ bills }: FraudInput): Finding[] {
+  const out: Finding[] = [];
+  const href = (id: string) => `/dashboard/accounting/bills/${id}`;
+  for (const b of bills) {
+    const over = b.order ? b.total - b.order.total : 0;
+    if (b.order && over >= 50 && b.total > b.order.total * 1.02) {
+      out.push({
+        rule: "bill-over-order",
+        key: `bill-over-order:${b.id}:${b.total}`,
+        level: over >= 1000 || b.total > b.order.total * 1.2 ? "HIGH" : "MEDIUM",
+        title: `${b.billNumber} is ${rand(over)} higher than the order`,
+        detail: `${b.supplier.name} bills ${rand(b.total)}, while ${b.order.poNumber} was for ${rand(b.order.total)}. Ask why before you pay.`,
+        href: href(b.id),
+        amount: over,
+      });
+    }
+  }
+  for (const list of groupBy([...bills].sort((a, b) => a.issued.getTime() - b.issued.getTime()), (b) => `${b.supplier.id}|${b.total.toFixed(2)}`).values()) {
+    for (let i = 1; i < list.length; i++) {
+      const [a, b] = [list[i - 1], list[i]];
+      // Two orders, or two invoice numbers, are two bills. Rent comes every month.
+      if (b.issued.getTime() - a.issued.getTime() > 20 * DAY || (a.order && b.order) || (a.reference && b.reference)) continue;
+      out.push({
+        rule: "double-bill",
+        key: `double-bill:${b.id}`,
+        level: "HIGH",
+        title: `${b.billNumber} may be the same bill as ${a.billNumber}`,
+        detail: `Both are ${rand(b.total)} from ${b.supplier.name}, on ${day(a.issued)} and ${day(b.issued)}. Fill in the supplier's invoice number on both to tell them apart.`,
+        href: href(b.id),
+        amount: b.total,
+      });
+    }
+  }
+  return out;
+}
+
+/* ---------- Against the bank statement ---------- */
+
+export function bankProblems({ bank, now }: FraudInput): Finding[] {
+  if (!bank.covered) return [];
+  const { from, to } = bank.covered;
+  const out: Finding[] = [];
+  const cents = (n: number) => Math.round(Math.abs(n) * 100);
+  const waitingIn = new Set(bank.open.filter((l) => l.amount > 0).map((l) => cents(l.amount)));
+  for (const p of bank.missingIn) {
+    // A payment can take days to arrive, and an open line of the same amount
+    // only has to be matched.
+    if (p.date < from || p.date.getTime() > to.getTime() - 5 * DAY || waitingIn.has(cents(p.amount))) continue;
+    out.push({
+      rule: "not-on-bank",
+      key: `not-on-bank:${p.id}`,
+      level: p.amount >= 1000 ? "HIGH" : "MEDIUM",
+      title: `${rand(p.amount)} for ${p.invoiceNumber} never reached the bank`,
+      detail: `${by(p)} recorded it as paid into the bank on ${day(p.date)}, but it is not on your bank statement. Ask the customer for proof of payment.`,
+      href: `/dashboard/invoicing/${p.invoiceId}`,
+      amount: p.amount,
+      userId: p.userId,
+      userName: p.userName,
+    });
+  }
+  for (const l of bank.open) {
+    if (l.amount > -500 || now.getTime() - l.importedAt.getTime() < 7 * DAY) continue;
+    out.push({
+      rule: "unknown-money-out",
+      key: `unknown-money-out:${l.id}`,
+      level: l.amount <= -5000 ? "HIGH" : "MEDIUM",
+      title: `${rand(-l.amount)} left the bank and nobody said what for`,
+      detail: `"${l.description.slice(0, 80)}" on ${day(l.date)}. It has been open for more than a week.`,
+      href: "/dashboard/accounting/bank",
+      amount: -l.amount,
+    });
+  }
+  return out;
+}
+
+/** Changing where someone's pay goes is how salaries get stolen. */
+export function payAccountChanged({ changes }: FraudInput): Finding[] {
+  return changes
+    .filter((c) => c.entity === "EmployeeTaxInfo" && c.action === "UPDATE" && c.before?.bankAccount && c.after && "bankAccount" in c.after)
+    .map((c) => ({
+      rule: "pay-account",
+      key: `pay-account:${c.id}`,
+      level: "MEDIUM" as const,
+      title: `The bank account of ${c.label ?? "an employee"} was changed`,
+      detail: `${by(c)} did this on ${day(c.at)} at ${clock(c.at)}. Ask the employee in person before the next pay day.`,
+      href: "/dashboard/hr",
+      userId: c.userId,
+      userName: c.userName,
+    }));
+}
+
 /* ---------- People and sign ins ---------- */
 
-const MONEY = new Set(["Transaction", "InvoicePayment", "CreditNote", "PayrollRun", "PayrollItem", "Employee", "Supplier", "User"]);
+const MONEY = new Set(["Transaction", "InvoicePayment", "CreditNote", "PayrollRun", "PayrollItem", "Employee", "EmployeeTaxInfo", "Supplier", "SupplierBill", "BillPayment", "SarsPayment", "User"]);
 
 export function unusualBehaviour({ changes, hours }: FraudInput): Finding[] {
   const out: Finding[] = [];
@@ -505,7 +610,7 @@ function dedupe(list: Finding[]): Finding[] {
   return [...new Map(list.map((f) => [f.key, f])).values()];
 }
 
-export const RULES = [doubleExpenses, doublePurchases, unusualExpenses, belowCost, priceDip, changedAfterwards, ownCreditNotes, stockLosses, payrollProblems, buyingProblems, unusualBehaviour];
+export const RULES = [doubleExpenses, doublePurchases, unusualExpenses, belowCost, priceDip, changedAfterwards, ownCreditNotes, stockLosses, payrollProblems, buyingProblems, billProblems, bankProblems, payAccountChanged, unusualBehaviour];
 
 export function findFraud(input: FraudInput): Finding[] {
   const found = dedupe(RULES.flatMap((rule) => rule(input)));
@@ -535,6 +640,7 @@ export function riskByPerson(alerts: { userId: string | null; userName: string |
 /** The checks in plain words, for the page. */
 export const CHECKS: { title: string; items: string[] }[] = [
   { title: "Money", items: ["The same expense or purchase order entered twice", "An expense far above what is normal for its category", "Payments taken back out, and sent invoices deleted", "Credit notes by the person who took the money", "Expenses added long after their date"] },
+  { title: "Bills and bank", items: ["A supplier bill higher than its order", "The same bill entered twice", "Payments recorded but not on the bank statement", "Money out of the bank that nobody explained", "The bank account of an employee changed"] },
   { title: "Sales and stock", items: ["Sales below cost", "A price lowered for one sale and put back", "A lot of stock written off by one person", "Big orders at a supplier added days before", "Orders made and received by one person"] },
   { title: "Payroll", items: ["People who left but are still paid", "Someone paid twice for the same days", "Pay far above the salary, and big raises", "Two employees who may be one person", "New employees added and paid by one person"] },
   { title: "Sign ins", items: ["Wrong passwords, then a successful sign in", "A new device followed by money changes", "Money changes outside working hours", "Many records deleted or lists downloaded at once", "New admins, and two step sign in switched off"] },

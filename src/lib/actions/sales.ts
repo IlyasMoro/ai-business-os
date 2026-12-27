@@ -96,7 +96,7 @@ export async function updateOrderStatus(
       customerId: true,
       branchId: true,
       invoice: { select: { id: true } },
-      _count: { select: { returns: true } },
+      _count: { select: { returns: true, deliveries: { where: { status: { not: "FAILED" } } } } },
       customer: { select: { name: true, creditLimit: true } },
       items: {
         select: {
@@ -116,6 +116,9 @@ export async function updateOrderStatus(
         order.status === "FULFILLED" ? " Use a return for goods coming back, or cancel the order to put all its stock back." : ""
       }`,
     };
+  }
+  if (order._count.deliveries > 0 && (nextStatus === "PENDING" || nextStatus === "CANCELLED")) {
+    return { message: "This order has a delivery note, so its goods are on the way or at the customer. Delete the note first. If the customer signed it, use a return instead." };
   }
   if (nextStatus === "CANCELLED") {
     const blocker = cancelBlocker({ status: order.status, hasInvoice: Boolean(order.invoice), returnCount: order._count.returns });
@@ -296,10 +299,10 @@ export async function deleteOrder(orderId: string) {
   // and shipped goods are dealt with; deleting it would lose them.
   const existing = await db.order.findUnique({
     where: { id: orderId, companyId: session.companyId, ...(await lockedWhere()) },
-    select: { status: true },
+    select: { status: true, _count: { select: { deliveries: { where: { status: "DELIVERED" } } } } },
   });
   if (!existing) redirect("/dashboard/sales");
-  if (!canDelete(existing.status)) redirect(`/dashboard/sales/${orderId}?error=order-delete-blocked`);
+  if (!canDelete(existing.status) || existing._count.deliveries > 0) redirect(`/dashboard/sales/${orderId}?error=order-delete-blocked`);
 
   await db.order.delete({
     where: { id: orderId, companyId: session.companyId, ...(await lockedWhere()) },

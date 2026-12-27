@@ -75,7 +75,8 @@ export function SetupSteps({ steps }: { steps: SetupStep[] }) {
         Set up your company, {steps.filter((s) => s.done).length} of {steps.length} done
       </p>
       <ol className="mt-1.5">
-        {steps.map((step, i) => (
+        {/* The next three; the page has them all. */}
+        {steps.map((step, i) => ({ step, i })).filter(({ step }) => !step.done).slice(0, 3).map(({ step, i }) => (
           <li key={step.href}>
             <Link href={step.href} className={row}>
               <span
@@ -92,6 +93,9 @@ export function SetupSteps({ steps }: { steps: SetupStep[] }) {
           </li>
         ))}
       </ol>
+      <Link href="/dashboard/start" className="mt-1.5 inline-block text-sm font-medium text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
+        All steps
+      </Link>
     </div>
   );
 }

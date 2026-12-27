@@ -27,8 +27,8 @@ test("download a payslip and copy a run's items into a new period", async ({ pag
   await page.selectOption('select[name="employeeId"]', { label: employeeName });
   // The employee's salary is filled in, and PAYE and UIF come from it.
   await expect(page.locator('input[name="grossPay"]')).toHaveValue("60000");
-  await page.getByRole("button", { name: "Use this amount" }).click();
-  await expect(page.locator('input[name="deductions"]')).not.toHaveValue("0");
+  await page.getByRole("button", { name: "Use these amounts" }).click();
+  await expect(page.locator('input[name="paye"]')).not.toHaveValue("0");
   await page.getByRole("button", { name: "Add item" }).click();
   await expect(page.getByText(employeeName).first()).toBeVisible({ timeout: 45000 });
 

@@ -33,7 +33,7 @@ export default async function SupplierPage({
 
   const supplier = await db.supplier.findFirst({
     where: { id, companyId: session.companyId },
-    select: { id: true, name: true, email: true, phone: true, notes: true },
+    select: { id: true, name: true, email: true, phone: true, notes: true, paymentDays: true },
   });
   if (!supplier) notFound();
 
@@ -98,6 +98,11 @@ export default async function SupplierPage({
                     <Label htmlFor="phone">Phone</Label>
                     <Input id="phone" name="phone" defaultValue={supplier.phone ?? ""} />
                   </div>
+                </div>
+                <div>
+                  <Label htmlFor="paymentDays">Days to pay their bills</Label>
+                  <Input id="paymentDays" name="paymentDays" type="number" min="0" max="365" step="1" defaultValue={supplier.paymentDays} className="sm:w-40" />
+                  <p className="mt-1 text-xs text-slate-500">New bills are due this many days after the goods arrive.</p>
                 </div>
                 <div>
                   <Label htmlFor="notes">Notes</Label>

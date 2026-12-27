@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { stockBranchFor } from "@/lib/stock";
 import { lockedWhere } from "@/lib/branches";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui-dark/card";
-import { StatusBadge } from "@/components/ui-dark/badge";
+import { Badge, StatusBadge } from "@/components/ui-dark/badge";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { OrderItemForm } from "@/components/sales/order-item-form";
 import { OrderStatusForm } from "@/components/sales/order-status-form";
@@ -24,6 +24,7 @@ import { isWithinReturnWindow, returnDeadline } from "@/lib/returns-math";
 import { BackButton } from "@/components/ui-dark/back-button";
 import { BranchTag } from "@/components/layout/branch-tag";
 import { formatQty, qtyStep } from "@/lib/quantity";
+import { DELIVERY_LABEL, DELIVERY_TONE, leftToDeliver } from "@/lib/delivery-rules";
 
 export const metadata = { title: "Sales order" };
 
@@ -61,6 +62,7 @@ export default async function OrderDetailPage({
       items: { include: { product: true } },
       invoice: { select: { id: true, invoiceNumber: true, status: true } },
       quote: { select: { id: true, quoteNumber: true } },
+      deliveries: { select: { id: true, noteNumber: true, status: true, createdAt: true, signedBy: true, items: { select: { productId: true, quantity: true, delivered: true } } }, orderBy: { createdAt: "desc" } },
       returns: {
         select: { id: true, rmaNumber: true, status: true, refundAmount: true, createdAt: true },
         orderBy: { createdAt: "desc" },
@@ -80,6 +82,9 @@ export default async function OrderDetailPage({
   const canOpenReturn =
     returnPolicy.enabled && order.status === "FULFILLED" && isWithinReturnWindow(fulfilledAt, returnPolicy.windowDays);
 
+  const left = leftToDeliver(order.items, order.deliveries);
+  const canDeliver = (order.status === "CONFIRMED" || order.status === "FULFILLED") && [...left.values()].some((n) => n > 0);
+  const allDelivered = order.items.length > 0 && !canDeliver && order.deliveries.every((d) => d.status === "DELIVERED" || d.status === "FAILED");
   const editable = canEditLines(order.status);
   const canPrice = hasRole(session, ["OWNER", "ADMIN"]);
   const canInvoice = invoiceBlocker({ status: order.status, hasInvoice: Boolean(order.invoice), itemCount: order.items.length }) === null;
@@ -252,6 +257,39 @@ export default async function OrderDetailPage({
             </p>
           </CardContent>
         </Card>
+
+        {(order.status === "CONFIRMED" || order.status === "FULFILLED" || order.deliveries.length > 0) && (
+          <Card className="mt-6">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Deliveries</CardTitle>
+              {canDeliver && (
+                <Link href={`/dashboard/sales/deliveries/new?order=${order.id}`} className={buttonStyles("secondary", "sm")}>
+                  New delivery note
+                </Link>
+              )}
+            </CardHeader>
+            <CardContent>
+              {order.deliveries.length > 0 ? (
+                <ul className="divide-y divide-white/[0.06] light:divide-slate-200">
+                  {order.deliveries.map((d) => (
+                    <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                      <Link href={`/dashboard/sales/deliveries/${d.id}`} className="font-semibold tabular-nums text-slate-50 hover:text-blue-400 light:text-slate-900">
+                        {d.noteNumber}
+                      </Link>
+                      <span className="flex items-center gap-3">
+                        <span className="text-slate-500">{d.signedBy ? `Signed by ${d.signedBy}` : formatDate(d.createdAt)}</span>
+                        <Badge tone={DELIVERY_TONE[d.status]}>{DELIVERY_LABEL[d.status]}</Badge>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-500">Make a delivery note and the customer signs for the goods on the driver&apos;s phone.</p>
+              )}
+              {order.status === "CONFIRMED" && allDelivered && <p className="mt-3 text-sm text-emerald-300 light:text-emerald-700">Everything is delivered. Move the order to Fulfilled, so its goods leave your stock.</p>}
+            </CardContent>
+          </Card>
+        )}
 
         {order.status === "FULFILLED" && (returnPolicy.enabled || order.returns.length > 0) && (
           <Card className="mt-6">

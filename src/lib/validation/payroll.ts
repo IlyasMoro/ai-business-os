@@ -27,9 +27,9 @@ export const PayrollItemSchema = z.object({
   grossPay: z.coerce
     .number({ error: "Enter a valid gross pay." })
     .min(0, { error: "Gross pay cannot be negative." }),
-  deductions: z.coerce
-    .number({ error: "Enter a valid deduction amount." })
-    .min(0, { error: "Deductions cannot be negative." }),
+  paye: z.coerce.number({ error: "Enter a valid amount." }).min(0, { error: "PAYE cannot be negative." }),
+  uif: z.coerce.number({ error: "Enter a valid amount." }).min(0, { error: "UIF cannot be negative." }),
+  other: z.coerce.number({ error: "Enter a valid amount." }).min(0, { error: "Deductions cannot be negative." }),
 });
 
 export type PayrollItemFormState =
@@ -37,7 +37,9 @@ export type PayrollItemFormState =
       errors?: {
         employeeId?: string[];
         grossPay?: string[];
-        deductions?: string[];
+        paye?: string[];
+        uif?: string[];
+        other?: string[];
       };
       message?: string;
     }

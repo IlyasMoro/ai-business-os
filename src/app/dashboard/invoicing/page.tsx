@@ -16,6 +16,7 @@ import { parsePage, PAGE_SIZE } from "@/lib/pagination";
 import { Plus, Search, ChevronLeft, ChevronRight, Download, Receipt, Wallet, AlertTriangle, CheckCircle2 } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { fieldStyles } from "@/components/ui-dark/input";
 
 export const metadata = { title: "Invoices" };
@@ -57,8 +58,8 @@ export default async function InvoicingPage({
     ...(q
       ? {
           OR: [
-            { invoiceNumber: { contains: q } },
-            { customer: { name: { contains: q } } },
+            { invoiceNumber: { contains: q, mode: "insensitive" as const } },
+            { customer: { name: { contains: q, mode: "insensitive" as const } } },
           ],
         }
       : {}),
@@ -106,9 +107,11 @@ export default async function InvoicingPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Invoicing</h1>
+      <SectionTabs section="Invoicing" />
+      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Invoices</h1>
+          <h2 className="sr-only">Invoices</h2>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
             {totalCount} {overdueOnly ? "overdue " : ""}invoice{totalCount === 1 ? "" : "s"}
           </p>

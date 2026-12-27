@@ -53,6 +53,20 @@ const ENTITIES: Record<string, [name: string, path?: string]> = {
   FraudSettings: ["Protection rules", "/dashboard/security/protection"],
   FraudAlert: ["Fraud watch warning"],
   Export: ["Download"],
+  SupplierBill: ["Supplier bill", "/dashboard/accounting/bills/$"],
+  BillPayment: ["Payment to a supplier"],
+  BankAccount: ["Bank account", "/dashboard/accounting/bank"],
+  BankLine: ["Bank statement line", "/dashboard/accounting/bank"],
+  BankMatch: ["Bank match", "/dashboard/accounting/bank"],
+  CategoryAccount: ["Account of a category", "/dashboard/accounting/statements/setup"],
+  OpeningBalances: ["Opening balances", "/dashboard/accounting/statements/setup"],
+  RepeatInvoice: ["Repeat invoice", "/dashboard/invoicing/repeat/$"],
+  RepeatInvoiceLine: ["Repeat invoice line"],
+  DeliveryNote: ["Delivery note", "/dashboard/sales/deliveries/$"],
+  DeliveryNoteItem: ["Delivery note line"],
+  EmployerTaxInfo: ["Company details for SARS", "/dashboard/payroll/sars/company"],
+  EmployeeTaxInfo: ["Tax details of an employee"],
+  SarsPayment: ["Payment to SARS", "/dashboard/payroll/sars"],
 };
 
 /** "costCenter" and "CostCenter" to "Cost center". */
@@ -109,6 +123,14 @@ const LABELS: Record<string, string> = {
   dayEnd: "Working day ends at",
   companyRoleId: "Role",
   sku: "SKU",
+  paye: "PAYE",
+  uif: "UIF",
+  payeNumber: "PAYE number",
+  sdlNumber: "SDL number",
+  uifNumber: "UIF number",
+  paysSdl: "Pays SDL",
+  sicCode: "Industry code",
+  idNumber: "Id number",
   vatNumber: "VAT number",
 };
 const MONEY = /(amount|price|cost|total|salary|pay|deduction|deductions|budget|refund|creditlimit|purchases|paye|uif|value)$/i;

@@ -24,6 +24,9 @@ const LEVEL: Record<string, { label: string; tone: Tone; order: number }> = {
 
 const row = "flex flex-col gap-3 border-b border-white/[0.06] py-4 first:pt-0 last:border-0 last:pb-0 light:border-slate-200 lg:flex-row lg:items-start lg:justify-between lg:gap-6";
 
+/** Most warnings listed at once. */
+const SHOWN = 50;
+
 /** What looks wrong, for the owner to decide on. */
 export default async function SecurityPage() {
   const session = await requireRole(["OWNER"]);
@@ -31,14 +34,18 @@ export default async function SecurityPage() {
   // Always up to date when opened; between visits a timer does the same.
   await scanCompany(companyId);
 
-  const [open, confirmed, cleared, recent] = await Promise.all([
-    db.fraudAlert.findMany({ where: { companyId, status: "OPEN" }, orderBy: { createdAt: "desc" }, take: 200 }),
+  const isOpen = { companyId, status: "OPEN" as const };
+  const [seriousOpen, otherOpen, openCount, serious, confirmed, cleared, recent] = await Promise.all([
+    db.fraudAlert.findMany({ where: { ...isOpen, level: "HIGH" }, orderBy: { createdAt: "desc" }, take: SHOWN }),
+    db.fraudAlert.findMany({ where: { ...isOpen, level: { not: "HIGH" } }, orderBy: [{ level: "desc" }, { createdAt: "desc" }], take: SHOWN }),
+    db.fraudAlert.count({ where: isOpen }),
+    db.fraudAlert.count({ where: { ...isOpen, level: "HIGH" } }),
     db.fraudAlert.findMany({ where: { companyId, status: "CONFIRMED" }, orderBy: { decidedAt: "desc" }, take: 50 }),
     db.fraudAlert.findMany({ where: { companyId, status: "CLEARED" }, orderBy: { decidedAt: "desc" }, take: 20 }),
     db.fraudAlert.findMany({ where: { companyId, status: { not: "CLEARED" } }, select: { userId: true, userName: true, level: true, status: true } }),
   ]);
-  open.sort((a, b) => (LEVEL[a.level]?.order ?? 3) - (LEVEL[b.level]?.order ?? 3));
-  const serious = open.filter((a) => a.level === "HIGH").length;
+  // The worst first; "MEDIUM" sorts after "LOW", so descending puts it on top.
+  const open = [...seriousOpen, ...otherOpen].slice(0, SHOWN);
   const people = riskByPerson(recent);
 
   return (
@@ -51,7 +58,7 @@ export default async function SecurityPage() {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle>
-              {open.length === 0 ? "To look at" : `To look at (${open.length}${serious > 0 ? `, ${serious} serious` : ""})`}
+              {open.length === 0 ? "To look at" : `To look at (${openCount}${serious > 0 ? `, ${serious} serious` : ""})`}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -88,6 +95,7 @@ export default async function SecurityPage() {
                     </div>
                   </li>
                 ))}
+                {openCount > open.length && <li className="pt-4 text-sm text-slate-500">{openCount - open.length} more. They move up when you decide on these.</li>}
               </ul>
             )}
           </CardContent>

@@ -8,6 +8,7 @@ export const SupplierSchema = z.object({
   email: z.union([z.email({ error: "Enter a valid email." }), z.literal("")]).optional(),
   phone: z.string().trim().optional(),
   notes: z.string().trim().optional(),
+  paymentDays: z.coerce.number().int().min(0).max(365).optional(),
 });
 
 export const PurchaseOrderSchema = z.object({

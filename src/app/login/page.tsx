@@ -1,3 +1,4 @@
+import { ForgetPages } from "@/components/offline/app-ready";
 import { GitBranch, LayoutDashboard, ShieldCheck } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
 import { LoginForm } from "@/components/auth/login-form";
@@ -31,6 +32,7 @@ export default function LoginPage() {
         </span>
       }
     >
+      <ForgetPages />
       <LoginForm providers={providers} />
     </AuthShell>
   );

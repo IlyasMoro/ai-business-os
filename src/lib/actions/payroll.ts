@@ -27,6 +27,28 @@ async function recomputePayrollRunTotal(payrollRunId: string) {
   await db.payrollRun.update({ where: { id: payrollRunId }, data: { totalAmount } });
 }
 
+/** Pay that was found on the bank statement really left the bank. */
+async function runMatchedWithBank(companyId: string, payrollRunId: string) {
+  const items = await db.payrollItem.findMany({ where: { payrollRunId, payrollRun: { companyId } }, select: { id: true } });
+  const m = await db.bankMatch.findFirst({ where: { line: { companyId }, OR: [{ kind: "PAYROLL_RUN", recordId: payrollRunId }, { kind: "PAYROLL_ITEM", recordId: { in: items.map((i) => i.id) } }] }, select: { id: true } });
+  return m ? "This pay is matched with your bank statement, so the run stays paid. Undo the match under Accounting, Bank first." : null;
+}
+
+/** Tells PAYE and UIF apart on pay from before AIBOS kept them apart. The
+ * total deducted stays the same, so this also works on a paid run. */
+export async function splitDeductions(payrollRunId: string, itemId: string, formData: FormData) {
+  const session = await requireRole(["OWNER", "ADMIN"]);
+  const back = `/dashboard/payroll/${payrollRunId}`;
+  const [paye, uif] = ["paye", "uif"].map((k) => Math.round(Number(formData.get(k) || 0) * 100) / 100);
+  const item = await db.payrollItem.findFirst({ where: { id: itemId, payrollRunId, payrollRun: { companyId: session.companyId } }, select: { deductions: true } });
+  if (!item) redirect(back);
+  if (!(paye >= 0 && uif >= 0)) redirect(`${back}?error=invalid`);
+  if (paye + uif > item.deductions + 0.004) redirect(`${back}?why=${encodeURIComponent("PAYE and UIF together can't be more than what was deducted.")}`);
+  await db.payrollItem.update({ where: { id: itemId }, data: { paye, uif } });
+  revalidatePath(back);
+  redirect(back);
+}
+
 export async function createPayrollRun(
   _state: PayrollRunFormState,
   formData: FormData
@@ -75,6 +97,10 @@ export async function updatePayrollRunStatus(payrollRunId: string, formData: For
   if (status === "PAID") {
     const second = await payRunNeedsSecondPerson(session.companyId, payrollRunId, session.userId);
     if (second) redirect(`${back}?why=${encodeURIComponent(second)}`);
+  }
+  if (run.status === "PAID") {
+    const onBank = await runMatchedWithBank(session.companyId, payrollRunId);
+    if (onBank) redirect(`${back}?why=${encodeURIComponent(onBank)}`);
   }
   if (status === "PAID" || run.status === "PAID") {
     const booked = await db.transaction.findFirst({ where: { companyId: session.companyId, id: { startsWith: `payroll-${payrollRunId}-` } }, select: { date: true } });
@@ -141,6 +167,8 @@ export async function duplicatePayrollRun(payrollRunId: string, formData: FormDa
         employeeId: item.employeeId,
         grossPay: item.grossPay,
         deductions: item.deductions,
+        paye: item.paye,
+        uif: item.uif,
         netPay: item.netPay,
       })),
     });
@@ -173,7 +201,9 @@ export async function addPayrollItem(
   const validated = PayrollItemSchema.safeParse({
     employeeId: formData.get("employeeId"),
     grossPay: formData.get("grossPay"),
-    deductions: formData.get("deductions"),
+    paye: formData.get("paye") || 0,
+    uif: formData.get("uif") || 0,
+    other: formData.get("other") || 0,
   });
 
   if (!validated.success) {
@@ -199,9 +229,10 @@ export async function addPayrollItem(
     return { errors: { employeeId: ["Select a valid employee."] } };
   }
 
-  const { grossPay, deductions } = validated.data;
+  const { grossPay, paye, uif, other } = validated.data;
+  const deductions = Math.round((paye + uif + other) * 100) / 100;
   if (deductions > grossPay) {
-    return { errors: { deductions: ["Deductions cannot exceed gross pay."] } };
+    return { errors: { other: ["Deductions cannot exceed gross pay."] } };
   }
 
   await db.payrollItem.create({
@@ -210,6 +241,8 @@ export async function addPayrollItem(
       employeeId: employee.id,
       grossPay,
       deductions,
+      paye,
+      uif,
       netPay: computeNetPay(grossPay, deductions),
     },
   });

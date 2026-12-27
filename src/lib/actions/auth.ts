@@ -96,7 +96,7 @@ export async function register(
     email: user.email,
   });
 
-  redirect("/dashboard");
+  redirect("/dashboard/start");
 }
 
 export async function login(

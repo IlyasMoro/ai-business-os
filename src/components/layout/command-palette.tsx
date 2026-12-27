@@ -38,7 +38,7 @@ const KIND_HREF: Record<SearchHit["kind"], string> = {
 
 /** Things to create from anywhere: "new" lists them all. Each shows only
  * when its module is in the menu for this user and on the company's plan. */
-const ACTIONS: { title: string; href: string; module: string; icon: Icon; words: string }[] = [
+const ACTIONS: { title: string; href: string; module: string; icon: Icon; words: string; page?: boolean }[] = [
   { title: "New order", href: "/dashboard/sales/new", module: "/dashboard/sales", icon: ShoppingCart, words: "sale create" },
   { title: "New invoice", href: "/dashboard/invoicing/new", module: "/dashboard/invoicing", icon: Receipt, words: "bill create" },
   { title: "New quote", href: "/dashboard/quotes/new", module: "/dashboard/quotes", icon: FileText, words: "offer price create" },
@@ -51,6 +51,19 @@ const ACTIONS: { title: string; href: string; module: string; icon: Icon; words:
   { title: "New project", href: "/dashboard/projects/new", module: "/dashboard/projects", icon: FileText, words: "create" },
   { title: "New employee", href: "/dashboard/hr/new", module: "/dashboard/hr", icon: UserSquare2, words: "staff hire create" },
   { title: "New transaction", href: "/dashboard/accounting/new", module: "/dashboard/accounting", icon: Receipt, words: "income expense create" },
+  { title: "New supplier bill", href: "/dashboard/accounting/bills/new", module: "/dashboard/accounting", icon: Receipt, words: "invoice pay create" },
+  { title: "New repeat invoice", href: "/dashboard/invoicing/repeat/new", module: "/dashboard/invoicing", icon: Receipt, words: "recurring monthly create" },
+  { title: "First steps", href: "/dashboard/start", module: "/dashboard/settings", icon: FileText, words: "setup start guide onboarding install app phone", page: true },
+  { title: "Supplier bills", href: "/dashboard/accounting/bills", module: "/dashboard/accounting", icon: Receipt, words: "owe pay creditors payable", page: true },
+  { title: "Bank", href: "/dashboard/accounting/bank", module: "/dashboard/accounting", icon: Receipt, words: "statement import match reconcile", page: true },
+  { title: "Profit and loss, balance sheet", href: "/dashboard/accounting/statements", module: "/dashboard/accounting", icon: FileText, words: "trial balance reports financial accountant", page: true },
+  { title: "Who owes you", href: "/dashboard/invoicing/owed", module: "/dashboard/invoicing", icon: Users, words: "debtors ageing aging statement 30 60 90 days", page: true },
+  { title: "Repeat invoices", href: "/dashboard/invoicing/repeat", module: "/dashboard/invoicing", icon: Receipt, words: "recurring monthly", page: true },
+  { title: "Deliveries", href: "/dashboard/sales/deliveries", module: "/dashboard/sales", icon: Truck, words: "delivery notes driver sign signature", page: true },
+  { title: "SARS: EMP201 and IRP5", href: "/dashboard/payroll/sars", module: "/dashboard/payroll", icon: FileText, words: "tax paye uif sdl it3 certificate", page: true },
+  { title: "Scan barcodes", href: "/dashboard/inventory/scan", module: "/dashboard/inventory", icon: Boxes, words: "count camera stock", page: true },
+  { title: "Scan an order", href: "/dashboard/sales/scan", module: "/dashboard/sales", icon: ShoppingCart, words: "barcode sell camera", page: true },
+  { title: "Print labels", href: "/dashboard/inventory/labels", module: "/dashboard/inventory", icon: Boxes, words: "barcode stickers", page: true },
 ];
 
 const KIND_ICON: Record<SearchHit["kind"], NavIcon> = {
@@ -217,8 +230,12 @@ function SearchDialog({
       .slice(0, words.length === 0 ? 8 : 4)
       .map((p) => ({ key: p.href, group: "Pages", title: p.label, detail: p.description, href: p.href, icon: p.icon, color: sectionColor(p.href) }));
 
+    // Pages inside a section have no menu entry, so they only come up here.
+    const inside = actions.filter((a) => a.page && words.length > 0 && fits(`${a.title} ${a.words}`));
+    pageRows.push(...inside.slice(0, 4).map((a) => ({ key: a.href, group: "Pages", title: a.title, detail: undefined, href: a.href, icon: a.icon, color: sectionColor(a.module) })));
+
     const actionRows = actions
-      .filter((a) => words.length > 0 && fits(`${a.title} ${a.words}`))
+      .filter((a) => !a.page && words.length > 0 && fits(`${a.title} ${a.words}`))
       .slice(0, 6)
       .map((a) => ({ key: a.href, group: "Create", title: a.title, href: a.href, icon: a.icon, color: sectionColor(a.module) }));
 

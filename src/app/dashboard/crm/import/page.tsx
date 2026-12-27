@@ -10,10 +10,10 @@ import { IMPORT_FIELD_LABELS } from "@/lib/customer-import";
 
 export const metadata = { title: "Import customers" };
 
-export default async function ImportCustomersPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function ImportCustomersPage({ searchParams }: { searchParams: Promise<{ error?: string; from?: string }> }) {
   const session = await verifySession();
   if (!hasRole(session, ["OWNER", "ADMIN"])) redirect("/dashboard/crm?error=forbidden");
-  const { error } = await searchParams;
+  const { error, from } = await searchParams;
   const campaigns = await db.campaign.findMany({
     where: { companyId: session.companyId, status: { not: "COMPLETED" } },
     select: { id: true, name: true },
@@ -23,7 +23,7 @@ export default async function ImportCustomersPage({ searchParams }: { searchPara
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
       <div className="page-settings">
-        <BackButton href="/dashboard/crm" label="Back to customers" />
+        {from === "start" ? <BackButton href="/dashboard/start" label="Back to your first steps" /> : <BackButton href="/dashboard/crm" label="Back to customers" />}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Import customers</h1>

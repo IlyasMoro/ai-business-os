@@ -83,6 +83,9 @@ export default async function EmployeeDetailPage({
               <Pencil className="h-4 w-4" />
               Edit
             </LinkButton>
+            <LinkButton href={`/dashboard/hr/${employee.id}/tax`} variant="secondary" size="sm">
+              Tax details
+            </LinkButton>
             <DeleteButton action={deleteEmployee.bind(null, employee.id)} />
           </div>
         </div>

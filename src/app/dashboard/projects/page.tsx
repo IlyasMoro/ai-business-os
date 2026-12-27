@@ -41,7 +41,7 @@ export default async function ProjectsPage({
 
   const where: Prisma.ProjectWhereInput = {
     companyId: session.companyId,
-    ...(q ? { name: { contains: q } } : {}),
+    ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
   };
 
   const [projects, totalCount, statusGroups] = await Promise.all([

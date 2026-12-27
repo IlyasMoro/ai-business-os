@@ -46,9 +46,9 @@ export default async function HrPage({
     ...(q
       ? {
           OR: [
-            { name: { contains: q } },
-            { position: { contains: q } },
-            { department: { contains: q } },
+            { name: { contains: q, mode: "insensitive" as const } },
+            { position: { contains: q, mode: "insensitive" as const } },
+            { department: { contains: q, mode: "insensitive" as const } },
           ],
         }
       : {}),

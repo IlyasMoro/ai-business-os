@@ -8,7 +8,7 @@ import type { PayrollItemFormState } from "@/lib/validation/payroll";
 import { estimateDeductions, taxYearFor, type AgeGroup } from "@/lib/payroll-tax";
 import { formatCurrency } from "@/lib/utils";
 
-const EMPTY = { employeeId: "", gross: "", deductions: "0", age: "under65" as AgeGroup, medical: "0", other: "0" };
+const EMPTY = { employeeId: "", gross: "", paye: "0", uif: "0", age: "under65" as AgeGroup, medical: "0", other: "0" };
 
 /** Adds one person to a pay run. Picking the employee fills in their monthly
  * salary; PAYE and UIF are worked out under the form and only used when
@@ -41,7 +41,7 @@ export function PayrollItemForm({
   const year = taxYearFor(periodEnd);
   const gross = Number(form.gross) || 0;
   const estimate = year && gross > 0 ? estimateDeductions(year, gross, form.age, Number(form.medical) || 0) : null;
-  const total = estimate ? Math.round((estimate.paye + estimate.uif + (Number(form.other) || 0)) * 100) / 100 : 0;
+  const total = Math.round(((Number(form.paye) || 0) + (Number(form.uif) || 0) + (Number(form.other) || 0)) * 100) / 100;
 
   return (
     <form
@@ -55,8 +55,8 @@ export function PayrollItemForm({
       }}
       className="mt-4"
     >
-      <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-5">
-        <div className="col-span-2">
+      <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-3">
           <Label htmlFor="item-employee">Employee</Label>
           <Select
             id="item-employee"
@@ -85,13 +85,28 @@ export function PayrollItemForm({
           <FieldError messages={state?.errors?.grossPay} />
         </div>
         <div>
-          <Label htmlFor="item-deductions">Deductions (R)</Label>
-          <Input id="item-deductions" name="deductions" type="number" min="0" step="0.01" value={form.deductions} onChange={(e) => set({ deductions: e.target.value })} required />
-          <FieldError messages={state?.errors?.deductions} />
+          <Label htmlFor="item-paye">PAYE (R)</Label>
+          <Input id="item-paye" name="paye" type="number" min="0" step="0.01" value={form.paye} onChange={(e) => set({ paye: e.target.value })} required />
+          <FieldError messages={state?.errors?.paye} />
+        </div>
+        <div>
+          <Label htmlFor="item-uif">UIF (R)</Label>
+          <Input id="item-uif" name="uif" type="number" min="0" step="0.01" value={form.uif} onChange={(e) => set({ uif: e.target.value })} required />
+          <FieldError messages={state?.errors?.uif} />
+        </div>
+        <div>
+          <Label htmlFor="item-other">Other (R)</Label>
+          <Input id="item-other" name="other" type="number" min="0" step="0.01" value={form.other} onChange={(e) => set({ other: e.target.value })} />
+          <FieldError messages={state?.errors?.other} />
         </div>
         <Button type="submit" variant="secondary" disabled={pending}>
           {pending ? "Adding..." : "Add item"}
         </Button>
+        {gross > 0 && (
+          <p className="col-span-full text-sm tabular-nums text-slate-400 light:text-slate-500">
+            Deductions {formatCurrency(total)}, net pay <b className="text-slate-50 light:text-slate-900">{formatCurrency(gross - total)}</b>
+          </p>
+        )}
         {state?.message && <p className="col-span-full text-sm text-red-400 light:text-red-700">{state.message}</p>}
       </div>
 
@@ -111,7 +126,7 @@ export function PayrollItemForm({
       {estimate && year && (
         <div className="mt-3 rounded-xl border border-white/[0.09] bg-white/[0.03] p-4 light:border-slate-200 light:bg-slate-50">
           <p className="text-sm font-semibold text-slate-100 light:text-slate-800">PAYE and UIF estimate, tax year {year.label}</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="tax-age">Age</Label>
               <Select id="tax-age" value={form.age} onChange={(e) => set({ age: e.target.value as AgeGroup })}>
@@ -124,20 +139,13 @@ export function PayrollItemForm({
               <Label htmlFor="tax-medical">People on medical aid</Label>
               <Input id="tax-medical" type="number" min="0" max="20" step="1" value={form.medical} onChange={(e) => set({ medical: e.target.value })} />
             </div>
-            <div>
-              <Label htmlFor="tax-other">Other deductions (R)</Label>
-              <Input id="tax-other" type="number" min="0" step="0.01" value={form.other} onChange={(e) => set({ other: e.target.value })} />
-            </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm tabular-nums text-slate-300 light:text-slate-600">
               PAYE {formatCurrency(estimate.paye)} + UIF {formatCurrency(estimate.uif)}
-              {Number(form.other) > 0 && ` + other ${formatCurrency(Number(form.other))}`} ={" "}
-              <b className="text-slate-50 light:text-slate-900">{formatCurrency(total)}</b>
-              <span className="text-slate-400 light:text-slate-500">, net pay {formatCurrency(gross - total)}</span>
             </p>
-            <Button type="button" variant="secondary" onClick={() => set({ deductions: String(total) })}>
-              Use this amount
+            <Button type="button" variant="secondary" onClick={() => set({ paye: String(estimate.paye), uif: String(estimate.uif) })}>
+              Use these amounts
             </Button>
           </div>
           <p className="mt-3 text-xs text-slate-400 light:text-slate-500">

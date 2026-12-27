@@ -6,6 +6,7 @@ export const UnitValues = ["EACH", "KG", "L"] as const;
 export const ProductSchema = z.object({
   sku: z.string().min(1, { error: "SKU is required." }).trim(),
   name: z.string().min(1, { error: "Name is required." }).trim(),
+  barcode: z.string().trim().max(64, { error: "A barcode has at most 64 characters." }).optional(),
   description: z.string().trim().optional(),
   cost: z.coerce.number({ error: "Enter a valid cost." }).min(0, { error: "Cost cannot be negative." }),
   unitPrice: z.coerce
@@ -28,6 +29,7 @@ export type ProductFormState =
       errors?: {
         sku?: string[];
         name?: string[];
+        barcode?: string[];
         description?: string[];
         cost?: string[];
         unitPrice?: string[];

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { branchWhere } from "@/lib/branches";
@@ -108,9 +109,11 @@ export default async function SalesPage({
 
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Sales</h1>
+      <SectionTabs section="Sales" />
+      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Orders</h1>
+          <h2 className="sr-only">Orders</h2>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
             {totalCount} order{totalCount === 1 ? "" : "s"}
           </p>
@@ -134,6 +137,9 @@ export default async function SalesPage({
             <Download className="h-4 w-4" />
             Export CSV
           </a>
+          <Link href="/dashboard/sales/scan" className={buttonStyles("secondary")}>
+            Scan
+          </Link>
           <Link
             href="/dashboard/sales/new"
             className={buttonStyles("primary")}

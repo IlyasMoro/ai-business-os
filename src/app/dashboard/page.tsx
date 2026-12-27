@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { APP_TIME_ZONE, CURRENCY_PREFIX, formatDayMonth } from "@/lib/utils";
 import { Suspense } from "react";
-import { getCurrentUser, verifySession } from "@/lib/dal";
+import { getCurrentUser, hasRole, verifySession } from "@/lib/dal";
 import { canOpenModule, type ModuleKey } from "@/lib/role-access";
 import { MyWorkDashboard } from "@/components/dashboard/my-work";
 import { CopilotMark } from "@/components/brand/copilot-mark";
@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { branchWhere, getCompanyBranches } from "@/lib/branches";
 import { auditHref, formatAuditAction, formatAuditDetails } from "@/lib/audit-format";
 import { lowStockAt } from "@/lib/stock";
+import { startSteps } from "@/lib/start-steps";
 import { getAgendaItems } from "@/lib/agenda";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { KpiCard, type KpiChange } from "@/components/dash-viz/kpi-card";
@@ -109,7 +110,7 @@ export default async function DashboardOverviewPage({
 
       <Suspense fallback={<WidgetsSkeleton />}>
         {seesCompanyMoney ? (
-          <DashboardWidgets companyId={user.companyId} firstName={firstName} can={can} isOwner={session.role === "OWNER"} />
+          <DashboardWidgets companyId={user.companyId} firstName={firstName} can={can} isOwner={session.role === "OWNER"} isManager={hasRole(session, ["OWNER", "ADMIN"])} />
         ) : (
           <MyWorkDashboard companyId={user.companyId} userId={user.id} email={user.email} firstName={firstName} can={can} />
         )}
@@ -130,11 +131,13 @@ async function DashboardWidgets({
   firstName,
   can,
   isOwner,
+  isManager,
 }: {
   companyId: string;
   firstName: string;
   can: (key: ModuleKey) => boolean;
   isOwner: boolean;
+  isManager: boolean;
 }) {
   const now = new Date();
   const todayStart = startOfToday(now);
@@ -233,7 +236,7 @@ async function DashboardWidgets({
         user: { select: { name: true } },
       },
     }),
-    getAgendaItems(companyId),
+    getAgendaItems(companyId, { to: sevenDaysFromNow, take: 10 }),
     db.order.count({ where: { companyId, ...inBranch, createdAt: { gte: todayStart } } }),
     db.aiAction.count({ where: { companyId, status: "PENDING" } }),
     can("invoicing")
@@ -420,11 +423,8 @@ async function DashboardWidgets({
     can("support") && { topic: "tickets", label: openTicketCount === 1 ? "open ticket" : "open tickets", count: openTicketCount, href: "/dashboard/support", icon: LifeBuoy, tone: "amber" as const },
   ] as (AttentionItem | false)[]).filter((item): item is AttentionItem => Boolean(item));
   // Until the basics are in, the card shows what to enter next.
-  const setup: SetupStep[] = [
-    ...(can("crm") ? [{ label: "Add a customer", href: "/dashboard/crm/new", done: customerCount > 0 }] : []),
-    ...(can("inventory") ? [{ label: "Add a product", href: "/dashboard/inventory/new", done: productCount > 0 }] : []),
-    ...(can("invoicing") ? [{ label: "Create an invoice", href: "/dashboard/invoicing/new", done: invoiceStatusGroups.length > 0 }] : []),
-  ];
+  const guided = isManager ? await startSteps(companyId, can) : null;
+  const setup: SetupStep[] = guided?.isNew ? guided.steps.filter((s) => !s.skipped).map((s) => ({ label: s.title, href: s.actions[0].href, done: s.done })) : [];
   const headline = dashboardHeadline({
     warnings: warningCount,
     overdue: overdueInvoices?.map((i) => ({ customer: i.customer.name, dueDate: i.dueDate, balance: balanceDue(i) })) ?? null,

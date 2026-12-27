@@ -8,6 +8,7 @@ const LEFT_OUT: Record<string, string> = {
   AiTopUp: "billing, kept by Stripe",
   GoogleIntegration: "a live sign-in to a Google account",
   AuditSeal: "only means something inside this database",
+  BillPayment: "saved inside its supplier bill",
   DuplicateDismissal: "hidden suggestions, not a business record",
 };
 

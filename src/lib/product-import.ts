@@ -5,10 +5,11 @@
 import { MAX_IMPORT_ROWS } from "@/lib/customer-import";
 import { isWeighed, roundQty, type Unit } from "@/lib/quantity";
 
-export type ProductImportField = "sku" | "name" | "description" | "cost" | "price" | "stock" | "reorderLevel" | "unit";
+export type ProductImportField = "sku" | "barcode" | "name" | "description" | "cost" | "price" | "stock" | "reorderLevel" | "unit";
 
 export const PRODUCT_IMPORT_FIELD_LABELS: Record<ProductImportField, string> = {
   sku: "SKU",
+  barcode: "Barcode",
   name: "Name",
   description: "Description",
   cost: "Cost",
@@ -21,6 +22,7 @@ export const PRODUCT_IMPORT_FIELD_LABELS: Record<ProductImportField, string> = {
 // Headings from most spreadsheets and other systems, lower case.
 const ALIASES: Record<ProductImportField, string[]> = {
   sku: ["sku", "code", "item code", "product code", "article", "article number", "part number"],
+  barcode: ["barcode", "bar code", "ean", "ean13", "ean 13", "upc", "gtin"],
   name: ["name", "product", "product name", "item", "item name", "title"],
   description: ["description", "details", "notes"],
   cost: ["cost", "cost price", "unit cost", "buy price", "purchase price"],
@@ -69,6 +71,7 @@ export function parseAmount(raw: string | undefined): number | null | "invalid" 
 export type ImportProduct = {
   line: number;
   sku: string;
+  barcode: string | null;
   name: string;
   description: string | null;
   cost: number;
@@ -89,7 +92,7 @@ export type ProductImportPlan = {
 
 /** Checks every row. New SKUs are imported; SKUs already in Inventory, or
  * repeated in the file, are skipped so importing twice is safe. */
-export function planProductImport(rows: string[][], ctx: { existingSkus: Set<string> }): ProductImportPlan {
+export function planProductImport(rows: string[][], ctx: { existingSkus: Set<string>; existingBarcodes?: Set<string> }): ProductImportPlan {
   const empty: ProductImportPlan = { ready: [], duplicates: [], problems: [], warnings: [], ignoredColumns: [] };
   const [header, ...body] = rows.filter((r) => r.some((c) => c.trim() !== ""));
   if (!header) return { ...empty, fatal: "The file is empty." };
@@ -101,6 +104,7 @@ export function planProductImport(rows: string[][], ctx: { existingSkus: Set<str
 
   const plan: ProductImportPlan = { ...empty, ignoredColumns: ignored };
   const seen = new Set<string>();
+  const codes = new Set(ctx.existingBarcodes);
   const cell = (row: string[], f: ProductImportField) => (columns[f] === undefined ? "" : (row[columns[f]!] ?? "").trim());
 
   body.forEach((row, i) => {
@@ -132,10 +136,22 @@ export function planProductImport(rows: string[][], ctx: { existingSkus: Set<str
     const reorderRaw = (reorder as number | null) ?? 5;
     if (price === null) plan.warnings.push({ line, message: `${name} has no price, so it starts at R 0.` });
 
+    // Excel turns long numbers into 6.00123E+12, which is no barcode any more.
+    let barcode: string | null = cell(row, "barcode").slice(0, 64) || null;
+    if (barcode && /^\d[.,]\d+E\+\d+$/i.test(barcode)) {
+      plan.warnings.push({ line, message: `The barcode of ${name} was shortened by Excel, so it is left out. Set the column to Text and import it again, or scan it later.` });
+      barcode = null;
+    } else if (barcode && codes.has(barcode)) {
+      plan.warnings.push({ line, message: `${name} has the same barcode as another product, so its barcode is left out.` });
+      barcode = null;
+    }
+    if (barcode) codes.add(barcode);
+
     seen.add(key);
     plan.ready.push({
       line,
       sku: sku.slice(0, 64),
+      barcode,
       name: name.slice(0, 200),
       description: cell(row, "description").slice(0, 2000) || null,
       cost: (cost as number | null) ?? 0,

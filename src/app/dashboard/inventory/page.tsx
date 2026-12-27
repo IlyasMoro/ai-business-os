@@ -37,7 +37,7 @@ export default async function InventoryPage({
   const where: Prisma.ProductWhereInput = {
     companyId: session.companyId,
     ...(q
-      ? { OR: [{ name: { contains: q } }, { sku: { contains: q } }] }
+      ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { sku: { contains: q, mode: "insensitive" as const } }, { barcode: { contains: q, mode: "insensitive" as const } }] }
       : {}),
   };
 
@@ -109,6 +109,12 @@ export default async function InventoryPage({
               className={fieldStyles("pl-9")}
             />
           </form>
+          <Link href="/dashboard/inventory/scan" className={buttonStyles("secondary", "md", "whitespace-nowrap")}>
+            Scan
+          </Link>
+          <Link href="/dashboard/inventory/labels" className={buttonStyles("secondary", "md", "whitespace-nowrap")}>
+            Labels
+          </Link>
           {hasRole(session, ["OWNER", "ADMIN"]) && (
             <>
               <Link href="/dashboard/inventory/count" className={buttonStyles("secondary", "md", "whitespace-nowrap")}>

@@ -85,7 +85,7 @@ export async function searchRecords(session: Awaited<ReturnType<typeof verifySes
       take, orderBy: p.words.length ? { name: "asc" } : newest,
     }),
     !wants("Product") ? none : db.product.findMany({
-      where: { companyId, ...(low ? { id: { in: lowOrder } } : {}), ...all((like) => [{ name: like }, { sku: like }]) },
+      where: { companyId, ...(low ? { id: { in: lowOrder } } : {}), ...all((like) => [{ name: like }, { sku: like }, { barcode: like }]) },
       select: { id: true, name: true, sku: true, stockQty: true, unit: true, unitPrice: true },
       take, orderBy: { name: "asc" },
     }),

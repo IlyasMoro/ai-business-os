@@ -15,6 +15,7 @@ import { parsePage, PAGE_SIZE } from "@/lib/pagination";
 import { Plus, Search, ChevronLeft, ChevronRight, Download, Wallet, TrendingDown, TrendingUp } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui-dark/empty-state";
 import { buttonStyles } from "@/components/ui-dark/button";
+import { SectionTabs } from "@/components/layout/section-tabs";
 import { fieldStyles } from "@/components/ui-dark/input";
 
 export const metadata = { title: "Accounting" };
@@ -42,7 +43,7 @@ export default async function AccountingPage({
   const where: Prisma.TransactionWhereInput = {
     companyId: session.companyId,
     ...inBranch,
-    ...(q ? { category: { contains: q } } : {}),
+    ...(q ? { OR: [{ category: { contains: q, mode: "insensitive" as const } }, { description: { contains: q, mode: "insensitive" as const } }] } : {}),
   };
 
   const [transactions, totalCount, allForTotals] = await Promise.all([
@@ -94,9 +95,11 @@ export default async function AccountingPage({
   return (
     <div className="-m-4 min-h-[calc(100%+2rem)] p-4 sm:-m-6 sm:p-6">
       <ErrorBanner code={error} />
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Accounting</h1>
+      <SectionTabs section="Accounting" />
+      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-50 light:text-slate-900">Transactions</h1>
+          <h2 className="sr-only">Transactions</h2>
           <p className="mt-1 text-sm text-slate-400 light:text-slate-500">
             {totalCount} transaction{totalCount === 1 ? "" : "s"}
           </p>
@@ -104,11 +107,11 @@ export default async function AccountingPage({
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
           <form method="GET" className="relative w-full min-w-48 sm:w-64 sm:flex-none">
             <Search className="pointer-events-none absolute z-10 left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input aria-label="Search by category"
+            <input aria-label="Search transactions"
               type="search"
               autoComplete="off"
               name="q"
-              placeholder="Search by category..."
+              placeholder="Category or description..."
               defaultValue={q}
               className={fieldStyles("pl-9")}
             />

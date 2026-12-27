@@ -65,3 +65,4 @@ export const TeamIcon = menuIcon("M12 3.4 19 6v5.6c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4
 export const SecurityIcon = menuIcon("M6.4 10.4h11.2a1.6 1.6 0 0 1 1.6 1.6v6.4a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6V12a1.6 1.6 0 0 1 1.6-1.6ZM8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8", [12, 15.2]);
 export const IntegrationsIcon = menuIcon("M9 3.6v4M15 3.6v4M6 7.6h12V11a6 6 0 0 1-12 0Z", [12, 20.2]);
 export const BillingIcon = menuIcon("M5.2 5.2h13.6a2 2 0 0 1 2 2v9.6a2 2 0 0 1-2 2h-13.6a2 2 0 0 1-2-2v-9.6a2 2 0 0 1 2-2ZM3.2 9.8h17.6M6.8 14.8h3.4", [16.4, 14.8]);
+export const ErrorsIcon = menuIcon("M12 4.2 20.6 19a.9.9 0 0 1-.8 1.4H4.2a.9.9 0 0 1-.8-1.4L12 4.2ZM12 9.6v4.6", [12, 17.2]);

@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   "document-send-failed": "The email couldn't be sent. Check your email settings, or download the PDF and send it yourself.",
   "invoice-paid-locked": "This invoice is paid, so it can't change. Undo the payment first.",
   "payroll-paid-locked": "This payroll run is paid, so it can't change. Move it back to Processed first, which also takes its wages out of Accounting.",
+  "bank-matched": "This is matched with a line on your bank statement, so its amount can't change and it can't be deleted. Undo the match under Bank first.",
   "books-locked": "The books are closed for that day, so this money can't change. The owner can open them in Security, Protection.",
   "transaction-linked": "This money was booked by another record, so it can't be deleted here. Change it where it came from.",
   "order-locked": "Only pending orders can change. Move it back to pending first.",

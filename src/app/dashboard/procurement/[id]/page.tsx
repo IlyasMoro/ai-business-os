@@ -45,6 +45,7 @@ export default async function PurchaseOrderDetailPage({
     include: {
       branch: { select: { name: true } },
       supplier: true,
+      bill: { select: { id: true, billNumber: true } },
       items: { include: { product: true } },
     },
   });
@@ -104,6 +105,16 @@ export default async function PurchaseOrderDetailPage({
               PDF
             </a>
             <EdiSendButton docType="850" recordId={purchaseOrder.id} supplierId={purchaseOrder.supplierId} />
+            {purchaseOrder.status === "ORDERED" && purchaseOrder.items.length > 0 && purchaseOrder.items.every((i) => i.product.trackingMode === "NONE") && (
+              <Link href={`/dashboard/procurement/${purchaseOrder.id}/scan`} className={buttonStyles("primary", "sm")}>
+                Scan delivery
+              </Link>
+            )}
+            {purchaseOrder.bill && hasRole(session, ["OWNER", "ADMIN"]) && (
+              <Link href={`/dashboard/accounting/bills/${purchaseOrder.bill.id}`} className={buttonStyles("secondary", "sm")}>
+                {purchaseOrder.bill.billNumber}
+              </Link>
+            )}
             {purchaseOrder.status === "ORDERED" &&
               purchaseOrder.items.some((i) => i.product.trackingMode !== "NONE") && (
                 <Link
