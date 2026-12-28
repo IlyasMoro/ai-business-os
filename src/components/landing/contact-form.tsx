@@ -13,6 +13,8 @@ import {
   UserRound,
   type Icon,
 } from "@/components/ui/icons";
+import { priceText } from "@/lib/currency";
+import { useCurrency } from "@/components/billing/currency";
 import { HONEYPOT_FIELD } from "@/lib/lead-form";
 import {
   asksForSize,
@@ -20,7 +22,7 @@ import {
   type ContactFormState,
   type ContactTopicId,
 } from "@/lib/contact";
-import { CUSTOM_PLAN, recommendedPlan } from "@/lib/plans";
+import { CUSTOM_PLAN, planPrice, recommendedPlan } from "@/lib/plans";
 import { submitContactMessage } from "@/lib/actions/contact";
 import { cn } from "@/lib/utils";
 import {
@@ -80,6 +82,7 @@ function Field({
 /** A live suggestion from the team size and branches, by the same rules as
  * the Billing page. */
 function PlanHint({ users, branches }: { users: number; branches: number }) {
+  const currency = useCurrency();
   const plan = recommendedPlan(Math.max(1, users), Math.max(1, branches));
   return (
     <div className={tip}>
@@ -94,7 +97,7 @@ function PlanHint({ users, branches }: { users: number; branches: number }) {
           {plan.branches === null
             ? "unlimited branches"
             : `${plan.branches} ${plan.branches === 1 ? "branch" : "branches"}`}{" "}
-          for ${plan.monthly.toLocaleString("en-US")} a month.{" "}
+          for {priceText(planPrice(plan, "monthly", currency), currency)} a month.{" "}
         </>
       )}
       <Link href="/pricing">Compare plans</Link>

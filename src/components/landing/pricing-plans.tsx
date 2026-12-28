@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "@/components/ui/icons";
-import { aboutRand, CUSTOM_PLAN, LISTED_PLANS, ENTERPRISE_CONTACT_HREF } from "@/lib/plans";
+import { CUSTOM_PLAN, customPlanCopy, LISTED_PLANS, planPrice, ENTERPRISE_CONTACT_HREF } from "@/lib/plans";
+import { priceText } from "@/lib/currency";
+import { CurrencySwitch, useCurrency } from "@/components/billing/currency";
 import { EnterpriseBuilder } from "@/components/billing/enterprise-builder";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
@@ -15,10 +17,12 @@ type Cycle = "monthly" | "yearly";
  * on the white page, with Growth in dark glass so the eye lands on it first. */
 export function PricingPlans() {
   const [cycle, setCycle] = useState<Cycle>("monthly");
+  const currency = useCurrency();
+  const custom = customPlanCopy(currency);
 
   return (
     <div>
-      <div className="flex justify-center">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <div role="group" aria-label="Billing period" className={cn(styles.glass, styles.cyclePill, "inline-flex")}>
           {(["monthly", "yearly"] as const).map((c) => (
             <button
@@ -33,11 +37,12 @@ export function PricingPlans() {
             </button>
           ))}
         </div>
+        <CurrencySwitch className={cn(styles.glass, styles.cyclePill, "inline-flex")} button={styles.cycleLink} on={styles.cycleOn} />
       </div>
 
       <div className={styles.plans}>
         {LISTED_PLANS.map((plan) => {
-          const perMonth = cycle === "monthly" ? plan.monthly : Math.round(plan.yearly / 12);
+          const perMonth = cycle === "monthly" ? planPrice(plan, "monthly", currency) : Math.round(planPrice(plan, "yearly", currency) / 12);
           return (
             <div key={plan.id} className={cn(styles.plan, plan.popular && cn(styles.glass, styles.planFeat))}>
               <div className={styles.planHead}>
@@ -47,14 +52,11 @@ export function PricingPlans() {
               <p className={styles.planTag}>{plan.tagline}</p>
 
               <p className={styles.planAmt}>
-                ${perMonth.toLocaleString("en-US")}
+                {priceText(perMonth, currency)}
                 <span> / month</span>
               </p>
               <p className={styles.planNote}>
-                {cycle === "yearly" ? `Billed $${plan.yearly.toLocaleString("en-US")} a year` : "Billed monthly"}
-                {/* A Rand guide so South African buyers needn't convert. */}
-                {" · "}
-                {aboutRand(perMonth)} a month
+                {cycle === "yearly" ? `Billed ${priceText(planPrice(plan, "yearly", currency), currency)} a year` : "Billed monthly"}
               </p>
 
               <Link href="/register" className={cn(plan.popular ? styles.btn : styles.btnDark, styles.planBtn)}>
@@ -84,8 +86,8 @@ export function PricingPlans() {
           </div>
           <p className={styles.planTag}>{CUSTOM_PLAN.tagline}</p>
 
-          <p className={styles.planAmt}>{CUSTOM_PLAN.priceLabel}</p>
-          <p className={styles.planNote}>{CUSTOM_PLAN.priceNote}</p>
+          <p className={styles.planAmt}>{custom.priceLabel}</p>
+          <p className={styles.planNote}>{custom.priceNote}</p>
 
           <div className="mt-5">
             <EnterpriseBuilder tone="landing" interval={cycle}>
@@ -108,7 +110,7 @@ export function PricingPlans() {
           <div className={styles.planList}>
             <p className={styles.planListHead}>{CUSTOM_PLAN.includesLabel}</p>
             <ul>
-              {CUSTOM_PLAN.features.map((feature) => (
+              {custom.features.map((feature) => (
                 <li key={feature}>
                   <span className={styles.planTick} aria-hidden>
                     <Check />
@@ -122,7 +124,7 @@ export function PricingPlans() {
       </div>
 
       <div className={styles.planFine}>
-        <p className={styles.planFineSmall}>Rand amounts are a guide. You are billed in US dollars.</p>
+        <p className={styles.planFineSmall}>You pay in the currency you choose. Rand prices are for South African companies.</p>
       </div>
     </div>
   );

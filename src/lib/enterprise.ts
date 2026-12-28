@@ -5,6 +5,7 @@
    custom limits are set from them (lib/stripe-sync.ts). No database access
    here. Public copy uses no hyphens. */
 
+import type { Currency } from "@/lib/currency";
 import type { BillingInterval } from "@/lib/plans";
 
 export const ENTERPRISE = {
@@ -26,6 +27,9 @@ export const ENTERPRISE = {
   aiPackPrice: 20,
   maxAiPacks: 40,
 } as const;
+
+/** The same unit prices in rand, a month. 40 users stay above Growth (R4,990). */
+export const ENTERPRISE_RAND = { perUser: 135, perBranch: 220, ediPrice: 850, aiPackPrice: 170 } as const;
 
 /** Yearly is ten months, like the plans' two months free. */
 const YEARLY_MONTHS = 10;
@@ -62,15 +66,16 @@ export function enterpriseQuantities(config: EnterpriseConfig): Record<Enterpris
 }
 
 /** Price of one unit of a part for the period. */
-export function enterpriseUnitPrice(part: EnterprisePart, interval: BillingInterval): number {
-  const monthly = { user: ENTERPRISE.perUser, branch: ENTERPRISE.perBranch, edi: ENTERPRISE.ediPrice, ai: ENTERPRISE.aiPackPrice }[part];
+export function enterpriseUnitPrice(part: EnterprisePart, interval: BillingInterval, currency: Currency = "usd"): number {
+  const p = currency === "zar" ? ENTERPRISE_RAND : ENTERPRISE;
+  const monthly = { user: p.perUser, branch: p.perBranch, edi: p.ediPrice, ai: p.aiPackPrice }[part];
   return interval === "monthly" ? monthly : monthly * YEARLY_MONTHS;
 }
 
 export type QuoteLine = { part: EnterprisePart; label: string; quantity: number; unit: number; amount: number };
 
 /** The price, line by line, for a month or a year. */
-export function enterpriseQuote(config: EnterpriseConfig, interval: BillingInterval = "monthly") {
+export function enterpriseQuote(config: EnterpriseConfig, interval: BillingInterval = "monthly", currency: Currency = "usd") {
   const q = enterpriseQuantities(config);
   const extraBranches = q.branch;
   const lines: QuoteLine[] = [
@@ -81,7 +86,7 @@ export function enterpriseQuote(config: EnterpriseConfig, interval: BillingInter
   ]
     .filter((l) => l.quantity > 0)
     .map((l) => {
-      const unit = enterpriseUnitPrice(l.part, interval);
+      const unit = enterpriseUnitPrice(l.part, interval, currency);
       return { ...l, unit, amount: unit * l.quantity };
     });
   const total = lines.reduce((s, l) => s + l.amount, 0);
@@ -89,7 +94,7 @@ export function enterpriseQuote(config: EnterpriseConfig, interval: BillingInter
 }
 
 /** The cheapest Enterprise a month: the minimum users, nothing else. */
-export const ENTERPRISE_FROM = ENTERPRISE.minUsers * ENTERPRISE.perUser;
+export const enterpriseFrom = (currency: Currency) => ENTERPRISE.minUsers * enterpriseUnitPrice("user", "monthly", currency);
 
 /** What the app allows for a bought configuration. */
 export function enterpriseLimits(config: EnterpriseConfig) {

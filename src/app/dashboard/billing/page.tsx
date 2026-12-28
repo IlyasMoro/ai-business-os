@@ -2,6 +2,8 @@ import { requireRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { startCheckout, changePlan, confirmCheckout, confirmAiTopUp, startAiTopUp, openBillingPortal, buyEnterprise } from "@/lib/actions/billing";
 import { ENTERPRISE, enterpriseFor, enterpriseQuote, type EnterpriseConfig } from "@/lib/enterprise";
+import { subscriptionCurrency } from "@/lib/billing-seats";
+import { DEFAULT_CURRENCY, priceText } from "@/lib/currency";
 import { PlanPicker } from "@/components/billing/plan-picker";
 import { PlanStatusHero, TRIAL_DAYS } from "@/components/billing/plan-status-hero";
 import type { BillingInterval } from "@/lib/plans";
@@ -11,7 +13,7 @@ import { Input, Label } from "@/components/ui-dark/input";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { CreditCard, Gauge, Percent } from "@/components/ui/icons";
 import { activeBranchCount, aiCreditsLeft, aiRequestsUsed, extraUsersBilled, getCompanyPlan, seatsUsed } from "@/lib/plan-limits";
-import { AI_TOPUP_PRICE, AI_TOPUP_REQUESTS, EXTRA_USER_PRICE, EXTRA_USER_YEARLY_PRICE, recommendedPlan } from "@/lib/plans";
+import { AI_TOPUP_PRICE, AI_TOPUP_REQUESTS, extraUserPrice, planPrice as priceOfPlan, recommendedPlan } from "@/lib/plans";
 
 export const metadata = { title: "Plan and billing" };
 
@@ -87,6 +89,9 @@ export default async function BillingPage({
   const isTrialing =
     subscription?.status === "TRIALING" &&
     (!subscription.trialEndsAt || subscription.trialEndsAt > new Date());
+  // A paying company stays in the currency it started in; the others choose.
+  const paysIn = (isActive || subscription?.status === "PAST_DUE") && subscription?.stripeSubscriptionId ? ((await subscriptionCurrency(subscription.stripeSubscriptionId)) ?? "usd") : null;
+  const currency = paysIn ?? DEFAULT_CURRENCY;
   const hasStripeCustomer = Boolean(subscription?.stripeCustomerId);
   const interval = (subscription?.billingInterval ?? null) as BillingInterval | null;
   // Paying on the old single $49 price: no plan price yet, but switching moves them onto one.
@@ -104,10 +109,8 @@ export default async function BillingPage({
     : null;
   const planPrice = interval
     ? builtConfig
-      ? enterpriseQuote(builtConfig, interval).total
-      : interval === "monthly"
-        ? plan.monthly
-        : plan.yearly
+      ? enterpriseQuote(builtConfig, interval, currency).total
+      : priceOfPlan(plan, interval, currency)
     : 0;
 
   return (
@@ -162,7 +165,7 @@ export default async function BillingPage({
                           kind: "active",
                           planLabel: legacyPrice
                             ? "AIBOS, $49 a month (earlier price)"
-                            : `${plan.name}${builtConfig ? ` for ${builtConfig.users} users` : ""}, $${planPrice.toLocaleString("en-US")} a ${interval === "monthly" ? "month" : "year"}`,
+                            : `${plan.name}${builtConfig ? ` for ${builtConfig.users} users` : ""}, ${priceText(planPrice, currency)} a ${interval === "monthly" ? "month" : "year"}`,
                           renewsOn: subscription?.currentPeriodEnd ?? null,
                           cancelling: Boolean(subscription?.cancelAtPeriodEnd),
                         }
@@ -180,13 +183,14 @@ export default async function BillingPage({
               <p className="text-sm text-slate-400 light:text-slate-500">
                 {isActive
                   ? "Change plan or billing period. Stripe charges or credits the difference straight away."
-                  : "Prices are in US dollars; Rand amounts are a guide. Cancel any time."}
+                  : "Pay in rand or US dollars. Cancel any time."}
               </p>
             </div>
           </div>
 
           <div className="mt-5">
             <PlanPicker
+              currency={paysIn ?? undefined}
               action={isActive ? changePlan : startCheckout}
               mode={isActive ? "change" : "checkout"}
               current={isActive && interval && !builtEnterprise ? { planId: plan.id, interval } : null}
@@ -237,7 +241,7 @@ export default async function BillingPage({
                 extendable={isActive && Boolean(interval) && plan.extraUsers}
                 note={
                   extraUsers > 0 && interval
-                    ? `+ ${extraUsers} extra at $${interval === "monthly" ? `${EXTRA_USER_PRICE} a month` : `${EXTRA_USER_YEARLY_PRICE} a year`}`
+                    ? `+ ${extraUsers} extra at ${priceText(extraUserPrice(interval, currency), currency)} a ${interval === "monthly" ? "month" : "year"}`
                     : null
                 }
               />
@@ -257,8 +261,9 @@ export default async function BillingPage({
                   requests are used after the monthly ones and never expire.
                 </p>
                 <form action={startAiTopUp}>
+                  <input type="hidden" name="currency" value={currency} />
                   <SubmitButton variant="secondary" pendingText="Redirecting...">
-                    Buy {AI_TOPUP_REQUESTS} for ${AI_TOPUP_PRICE}
+                    Buy {AI_TOPUP_REQUESTS} for {priceText(AI_TOPUP_PRICE[currency], currency)}
                   </SubmitButton>
                 </form>
               </div>

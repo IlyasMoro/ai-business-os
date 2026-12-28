@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { Check, Minus } from "@/components/ui/icons";
-import { CUSTOM_PLAN, PLAN_MATRIX, LISTED_PLANS, type PlanCell } from "@/lib/plans";
+import { CUSTOM_PLAN, customPlanCopy, planMatrix, planPrice, LISTED_PLANS, type PlanCell } from "@/lib/plans";
+import { priceText } from "@/lib/currency";
+import { useCurrency } from "@/components/billing/currency";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
 
 /* Every feature by plan, side by side: Starter, Growth, then Enterprise.
-   Rows come from PLAN_MATRIX in lib/plans.ts, so the table and the plan
+   Rows come from planMatrix in lib/plans.ts, so the table and the plan
    cards read the same source. Growth's column is tinted to match its
    highlighted card. */
 
@@ -32,6 +36,7 @@ function Cell({ value }: { value: PlanCell }) {
 const growthCol = "bg-[#f0f9fc]";
 
 export function PricingCompare() {
+  const currency = useCurrency();
   return (
     // The plans on sale as columns: on narrow screens the table scrolls
     // sideways inside its card instead of squeezing the columns.
@@ -61,7 +66,7 @@ export function PricingCompare() {
                   {plan.name}
                 </span>
                 <span className="mt-1 block text-lg font-extrabold text-[#0b1f5e] sm:text-2xl">
-                  ${plan.monthly.toLocaleString("en-US")}
+                  {priceText(planPrice(plan, "monthly", currency), currency)}
                   {/* On phones "/mo" drops below the price so the three columns fit. */}
                   <span className="block text-[11px] font-semibold text-[#8a93a3] sm:inline sm:text-xs"> /mo</span>
                 </span>
@@ -80,7 +85,7 @@ export function PricingCompare() {
                 {CUSTOM_PLAN.name}
               </span>
               <span className="mt-1 block text-lg font-extrabold text-[#0b1f5e] sm:text-2xl">
-                {CUSTOM_PLAN.priceLabel}
+                {customPlanCopy(currency).priceLabel}
                 <span className="block text-[11px] font-semibold text-[#8a93a3] sm:inline sm:text-xs"> /mo</span>
               </span>
               <span className="mt-3 hidden sm:block">
@@ -92,7 +97,7 @@ export function PricingCompare() {
           </tr>
         </thead>
 
-        {PLAN_MATRIX.map((group) => (
+        {planMatrix(currency).map((group) => (
           <tbody key={group.title}>
             <tr>
               <th scope="colgroup" colSpan={LISTED_PLANS.length + 2} className="bg-[#0b0f17] px-3 py-3 text-xs font-extrabold uppercase tracking-[0.06em] text-cyan-400 sm:px-6">

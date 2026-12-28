@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { Minus, Plus } from "@/components/ui/icons";
-import { ENTERPRISE, enterpriseQuote, normalizeEnterprise, type EnterpriseConfig } from "@/lib/enterprise";
+import { priceText } from "@/lib/currency";
+import { useCurrency } from "@/components/billing/currency";
+import { ENTERPRISE, enterpriseQuote, enterpriseUnitPrice, normalizeEnterprise, type EnterpriseConfig, type EnterprisePart } from "@/lib/enterprise";
 import type { BillingInterval } from "@/lib/plans";
+import type { Currency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
 /* The Enterprise plan builder: users, branches, the EDI add on and AI
@@ -73,6 +76,7 @@ export function EnterpriseBuilder({
   initial,
   minUsers = ENTERPRISE.minUsers,
   minBranches = 1,
+  currency: fixedCurrency,
   children,
 }: {
   tone: keyof typeof TONES;
@@ -81,6 +85,8 @@ export function EnterpriseBuilder({
   /** At least the team's people and active branches, on Billing. */
   minUsers?: number;
   minBranches?: number;
+  /** What a paying company already pays in; otherwise the visitor's choice. */
+  currency?: Currency;
   /** Rendered under the price, e.g. the form's submit button. */
   children?: React.ReactNode;
 }) {
@@ -101,7 +107,11 @@ export function EnterpriseBuilder({
       next.branches = Math.max(next.branches, minBranches);
       return next;
     });
-  const quote = enterpriseQuote(config, interval);
+  const picked = useCurrency();
+  const currency = fixedCurrency ?? picked;
+  const money = (n: number) => priceText(n, currency);
+  const unit = (part: EnterprisePart) => money(enterpriseUnitPrice(part, "monthly", currency));
+  const quote = enterpriseQuote(config, interval, currency);
   const per = interval === "monthly" ? "month" : "year";
   const aiTotal = ENTERPRISE.aiIncluded + config.aiPacks * ENTERPRISE.aiPackSize;
 
@@ -112,6 +122,7 @@ export function EnterpriseBuilder({
       <input type="hidden" name="branches" value={config.branches} />
       <input type="hidden" name="aiPacks" value={config.aiPacks} />
       <input type="hidden" name="interval" value={interval} />
+      <input type="hidden" name="currency" value={currency} />
       {config.edi && <input type="hidden" name="edi" value="on" />}
 
       <div className={cn("space-y-4 rounded-xl border p-4", tone.box)}>
@@ -132,7 +143,7 @@ export function EnterpriseBuilder({
             className={cn("mt-2 w-full", tone.accent)}
           />
           <p className={cn("mt-1 text-xs", tone.muted)}>
-            ${ENTERPRISE.perUser} each a {interval === "monthly" ? "month" : "month, billed yearly"}, {lowUsers} or more
+            {unit("user")} each a {interval === "monthly" ? "month" : "month, billed yearly"}, {lowUsers} or more
           </p>
         </div>
 
@@ -140,7 +151,7 @@ export function EnterpriseBuilder({
           <div>
             <p className={tone.label}>Branches</p>
             <p className={cn("text-xs", tone.muted)}>
-              {ENTERPRISE.includedBranches} included, then ${ENTERPRISE.perBranch} each
+              {ENTERPRISE.includedBranches} included, then {unit("branch")} each
             </p>
           </div>
           <Stepper label="Branches" value={config.branches} min={Math.max(1, minBranches)} max={ENTERPRISE.maxBranches} onChange={(delta) => update((c) => ({ branches: c.branches + delta }))} tone={tone} />
@@ -150,7 +161,7 @@ export function EnterpriseBuilder({
           <div>
             <p className={tone.label}>AI assistant requests a month</p>
             <p className={cn("text-xs", tone.muted)}>
-              {ENTERPRISE.aiIncluded.toLocaleString("en-US")} included, then ${ENTERPRISE.aiPackPrice} per {ENTERPRISE.aiPackSize}
+              {ENTERPRISE.aiIncluded.toLocaleString("en-US")} included, then {unit("ai")} per {ENTERPRISE.aiPackSize}
             </p>
           </div>
           <Stepper shown={aiTotal.toLocaleString("en-US")} label="AI request packs" value={config.aiPacks} min={0} max={ENTERPRISE.maxAiPacks} onChange={(delta) => update((c) => ({ aiPacks: c.aiPacks + delta }))} tone={tone} />
@@ -159,7 +170,7 @@ export function EnterpriseBuilder({
         <label className="flex cursor-pointer items-center justify-between gap-3">
           <span>
             <span className={cn("block", tone.label)}>EDI with your trading partners</span>
-            <span className={cn("block text-xs", tone.muted)}>Add on, ${ENTERPRISE.ediPrice} a month</span>
+            <span className={cn("block text-xs", tone.muted)}>Add on, {unit("edi")} a month</span>
           </span>
           <input type="checkbox" checked={config.edi} onChange={(e) => update({ edi: e.target.checked })} className={cn("h-4 w-4", tone.accent)} />
         </label>
@@ -171,16 +182,16 @@ export function EnterpriseBuilder({
             <li key={l.part} className="flex justify-between gap-3">
               <span>
                 {l.label}
-                {l.quantity > 1 && l.part !== "ai" && ` × $${l.unit.toLocaleString("en-US")}`}
+                {l.quantity > 1 && l.part !== "ai" && ` × ${money(l.unit)}`}
               </span>
-              <span className="tabular-nums">${l.amount.toLocaleString("en-US")}</span>
+              <span className="tabular-nums">{money(l.amount)}</span>
             </li>
           ))}
         </ul>
         <p className={cn("mt-2 flex items-baseline justify-between border-t pt-2", tone.line)}>
           <span className={tone.label}>Total</span>
           <span className={cn("text-lg", tone.value)}>
-            ${quote.total.toLocaleString("en-US")}
+            {money(quote.total)}
             <span className={cn("text-xs font-normal", tone.muted)}> / {per}</span>
           </span>
         </p>

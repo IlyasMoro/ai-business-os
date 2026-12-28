@@ -7,7 +7,10 @@ import {
   MAX_USERS,
   CUSTOM_PLAN,
   LISTED_PLANS,
-  PLAN_MATRIX,
+  planMatrix,
+  planPrice,
+  monthlyCostFor,
+  enterpriseMonthlyFor,
   PLANS,
   planById,
   parsePriceLookupKey,
@@ -17,12 +20,28 @@ import {
 } from "./plans";
 
 // The plan cards (each plan's `features` text) and the comparison table
-// (PLAN_MATRIX) must never quote different numbers.
+// (planMatrix) must never quote different numbers.
 
-const row = (label: string) => PLAN_MATRIX.flatMap((g) => g.rows).find((r) => r.label === label)!;
+const row = (label: string) => planMatrix("usd").flatMap((g) => g.rows).find((r) => r.label === label)!;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 describe("plans", () => {
+  it("keeps the rand prices in the same shape as the dollar ones", () => {
+    expect(LISTED_PLANS.map((p) => planPrice(p, "monthly", "zar"))).toEqual([1990, 4990]);
+    expect(planPrice(planById("starter"), "yearly", "zar")).toBe(19900);
+    for (let i = 1; i < PLANS.length; i++) {
+      expect(PLANS[i].rand).toBeGreaterThan(PLANS[i - 1].rand);
+      expect(PLANS[i].rand / PLANS[i].users).toBeLessThan(PLANS[i - 1].rand / PLANS[i - 1].users);
+    }
+    // Each team size gets the same advice whichever currency it pays in.
+    for (let users = 1; users <= MAX_USERS; users++) {
+      const best = (c: "zar" | "usd") =>
+        [...LISTED_PLANS.map((p) => [p.id, monthlyCostFor(p, users, c)] as const), ["scale", enterpriseMonthlyFor(users, 1, c)] as const].sort((a, b) => a[1] - b[1])[0][0];
+      expect([users, best("zar")]).toEqual([users, best("usd")]);
+    }
+    expect(JSON.stringify(planMatrix("zar"))).not.toContain("$");
+  });
+
   it("quotes each plan's users, branches and AI requests on its card", () => {
     LISTED_PLANS.forEach((plan, i) => {
       const text = plan.features.join(" | ");
@@ -61,7 +80,7 @@ describe("plans", () => {
   });
 
   it("gives every table row one value per plan", () => {
-    for (const r of PLAN_MATRIX.flatMap((g) => g.rows)) expect(r.values).toHaveLength(LISTED_PLANS.length + 1);
+    for (const r of planMatrix("usd").flatMap((g) => g.rows)) expect(r.values).toHaveLength(LISTED_PLANS.length + 1);
   });
 
   it("puts each Growth and Scale module on the right plans", () => {

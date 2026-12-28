@@ -17,7 +17,7 @@ import Link from "next/link";
 import { ShieldCheck } from "@/components/ui/icons";
 import { buttonStyles } from "@/components/ui-dark/button";
 import { canBillExtraUsers, getCompanyPlan, seatsUsed } from "@/lib/plan-limits";
-import { EXTRA_USER_PRICE, MAX_USERS } from "@/lib/plans";
+import { EXTRA_USER_BOTH, MAX_USERS } from "@/lib/plans";
 
 export const metadata = { title: "Team" };
 
@@ -91,10 +91,10 @@ export default async function TeamPage({
                   : !plan.extraUsers
                     ? "For more, the owner can move to Starter on the Billing page."
                     : billable
-                    ? `More are $${EXTRA_USER_PRICE} each a month, charged from the day they join.`
+                    ? `More are ${EXTRA_USER_BOTH} each a month, charged from the day they join.`
                     : seats >= plan.users
                       ? "To add more, the owner can subscribe to a plan on the Billing page."
-                      : `After that, extra users are $${EXTRA_USER_PRICE} each a month.`}
+                      : `After that, extra users are ${EXTRA_USER_BOTH} each a month.`}
               </p>
               <InviteForm companyRoles={companyRoles.map((r) => ({ id: r.id, name: r.name }))} />
             </CardContent>

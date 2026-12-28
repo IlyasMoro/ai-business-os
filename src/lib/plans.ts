@@ -1,13 +1,12 @@
 /* The subscription plans, in one place so the pricing page, the comparison
    table and (later) billing and plan limits all read the same numbers.
    Each plan includes a number of users; more can be added per user on any
-   plan. Prices are USD, with a rough Rand guide for South African buyers. Public copy uses no hyphens.
+   plan. Prices are set in rand and in US dollars (lib/currency.ts). Public
+   copy uses no hyphens. After changing a price, run scripts/stripe-plans.ts
+   so Stripe charges the same. lib/plan-limits.ts applies the limits. */
 
-   lib/plan-limits.ts applies these limits in the app. Billing still sells
-   the single $49 Stripe price (lib/actions/billing.ts), so every company is
-   on SCALE until checkout records a real plan. */
-
-import { ENTERPRISE, ENTERPRISE_FROM, enterpriseQuote, normalizeEnterprise } from "@/lib/enterprise";
+import { ENTERPRISE, enterpriseFrom, enterpriseQuote, enterpriseUnitPrice, normalizeEnterprise } from "@/lib/enterprise";
+import { priceText, type Currency } from "@/lib/currency";
 
 export type PlanId = "solo" | "starter" | "growth" | "business" | "scale";
 
@@ -15,9 +14,11 @@ export type Plan = {
   id: PlanId;
   name: string;
   tagline: string;
-  /** Price per month when paid monthly. */
+  /** Price per month in rand when paid monthly; a year is ten months. */
+  rand: number;
+  /** Price per month in US dollars when paid monthly. */
   monthly: number;
-  /** Price per year when paid yearly (two months free). */
+  /** Price per year in US dollars when paid yearly (two months free). */
   yearly: number;
   popular?: boolean;
   /** Bought online: a pricing card with a price and offered on Billing.
@@ -54,6 +55,7 @@ export const PLANS: Plan[] = [
     id: "solo",
     name: "Solo",
     tagline: "For very small teams getting started.",
+    rand: 690,
     monthly: 79,
     yearly: 790,
     listed: false,
@@ -77,6 +79,7 @@ export const PLANS: Plan[] = [
     id: "starter",
     name: "Starter",
     tagline: "For one location getting everything in one place.",
+    rand: 1990,
     monthly: 229,
     yearly: 2290,
     listed: true,
@@ -104,6 +107,7 @@ export const PLANS: Plan[] = [
     id: "growth",
     name: "Growth",
     tagline: "For growing businesses with more than one location.",
+    rand: 4990,
     monthly: 599,
     yearly: 5990,
     popular: true,
@@ -129,6 +133,7 @@ export const PLANS: Plan[] = [
     id: "business",
     name: "Business",
     tagline: "For established teams across several sites.",
+    rand: 7490,
     monthly: 899,
     yearly: 8990,
     listed: false,
@@ -146,6 +151,7 @@ export const PLANS: Plan[] = [
     id: "scale",
     name: "Enterprise",
     tagline: "For distributors and larger teams across many sites.",
+    rand: 13500,
     monthly: 1599,
     yearly: 15990,
     listed: false,
@@ -176,31 +182,44 @@ export const CUSTOM_PLAN = {
   id: "scale" as const,
   name: "Enterprise",
   tagline: "For larger teams and distributors. Build the plan you need.",
-  priceLabel: `From $${ENTERPRISE_FROM}`,
-  priceNote: `$${ENTERPRISE.perUser} per user a month, ${ENTERPRISE.minUsers} users or more`,
   includesLabel: "Everything in Growth, plus",
-  features: [
-    `As many users as you need, up to ${ENTERPRISE.maxUsers} online`,
-    `${ENTERPRISE.includedBranches} branches included, then $${ENTERPRISE.perBranch} each`,
-    `EDI with your trading partners, $${ENTERPRISE.ediPrice} a month`,
-    `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} AI assistant requests a month, more in packs`,
-    "Change users and branches yourself, anytime",
-    "Priority support",
-  ],
 };
+
+/** Enterprise's words with prices in them, in the chosen currency. */
+export function customPlanCopy(currency: Currency) {
+  const unit = (part: "user" | "branch" | "edi") => priceText(enterpriseUnitPrice(part, "monthly", currency), currency);
+  return {
+    priceLabel: `From ${priceText(enterpriseFrom(currency), currency)}`,
+    priceNote: `${unit("user")} per user a month, ${ENTERPRISE.minUsers} users or more`,
+    features: [
+      `As many users as you need, up to ${ENTERPRISE.maxUsers} online`,
+      `${ENTERPRISE.includedBranches} branches included, then ${unit("branch")} each`,
+      `EDI with your trading partners, ${unit("edi")} a month`,
+      `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} AI assistant requests a month, more in packs`,
+      "Change users and branches yourself, anytime",
+      "Priority support",
+    ],
+  };
+}
+
+/** A plan's price for a month or a year. */
+export function planPrice(plan: Plan, interval: BillingInterval, currency: Currency): number {
+  if (currency === "zar") return interval === "monthly" ? plan.rand : plan.rand * 10;
+  return interval === "monthly" ? plan.monthly : plan.yearly;
+}
 
 /** Where Enterprise questions go: contracts, invoicing, very large teams.
  * The public contact form, with the Enterprise topic picked. */
 export const ENTERPRISE_CONTACT_HREF = "/contact?topic=enterprise";
 
 /** What a plan costs a month for a team of `users`, extra users included. */
-export function monthlyCostFor(plan: Plan, users: number): number {
-  return plan.monthly + Math.max(0, users - plan.users) * EXTRA_USER_PRICE;
+export function monthlyCostFor(plan: Plan, users: number, currency: Currency = "usd"): number {
+  return planPrice(plan, "monthly", currency) + Math.max(0, users - plan.users) * extraUserPrice("monthly", currency);
 }
 
 /** What Enterprise costs a month for the same team, without add ons. */
-export function enterpriseMonthlyFor(users: number, branches: number): number {
-  return enterpriseQuote(normalizeEnterprise({ users, branches: Math.max(branches, ENTERPRISE.includedBranches) })).total;
+export function enterpriseMonthlyFor(users: number, branches: number, currency: Currency = "usd"): number {
+  return enterpriseQuote(normalizeEnterprise({ users, branches: Math.max(branches, ENTERPRISE.includedBranches) }), "monthly", currency).total;
 }
 
 /** The cheapest plan a month for a team of `users` (counting open
@@ -275,13 +294,22 @@ export function parsePriceLookupKey(key: string | null | undefined): { planId: P
 /** An AI top-up pack: bought once on Billing, used after the plan's
  * monthly requests run out, never expires. */
 export const AI_TOPUP_REQUESTS = 500;
-export const AI_TOPUP_PRICE = 20;
+export const AI_TOPUP_PRICE: Record<Currency, number> = { zar: 170, usd: 20 };
 export const AI_TOPUP_LOOKUP_KEY = "aibos_ai_topup_500";
 
 /** Monthly price for each user beyond a plan's included users. */
 export const EXTRA_USER_PRICE = 19;
 /** Yearly price per extra user: ten months, like the plans' 2 months free. */
 export const EXTRA_USER_YEARLY_PRICE = EXTRA_USER_PRICE * 10;
+/** The same in rand, a month. */
+export const EXTRA_USER_RAND = 155;
+
+export function extraUserPrice(interval: BillingInterval, currency: Currency): number {
+  return (currency === "zar" ? EXTRA_USER_RAND : EXTRA_USER_PRICE) * (interval === "monthly" ? 1 : 10);
+}
+
+/** Both prices, for places that don't know which one a company pays. */
+export const EXTRA_USER_BOTH = `${priceText(EXTRA_USER_RAND, "zar")} (${priceText(EXTRA_USER_PRICE, "usd")})`;
 
 /** The "Extra users" Stripe price for a billing period. Its quantity on a
  * subscription is the number of members above the plan's included users. */
@@ -292,19 +320,8 @@ export function extraUserLookupKey(interval: BillingInterval): string {
 /** Most people on any plan, extra users included; bigger companies get an Enterprise quote. */
 export const MAX_USERS = 150;
 
-/**
- * Rough Rand per US dollar for the "about R..." guide on the pricing page.
- * Update it when the exchange rate moves a lot; Stripe still bills USD.
- */
-export const ZAR_PER_USD = 16.5;
-
-/** "About R3,800": dollars in Rand, rounded to the nearest R100. */
-export function aboutRand(usd: number): string {
-  return `About R${(Math.round((usd * ZAR_PER_USD) / 100) * 100).toLocaleString("en-US")}`;
-}
-
-/** The lowest monthly price, for "From $200" style copy. */
-export const STARTING_PRICE = Math.min(...LISTED_PLANS.map((p) => p.monthly));
+/** The lowest monthly price, for "From R1,990" style copy. */
+export const startingPrice = (currency: Currency) => Math.min(...LISTED_PLANS.map((p) => planPrice(p, "monthly", currency)));
 
 /** One cell of the plan comparison: included, not included, or a value. */
 export type PlanCell = boolean | string;
@@ -322,20 +339,20 @@ const withFeature = (feature: PlanFeature) => perPlan((p) => planIncludes(p.id, 
 
 /** Every feature by plan (in PLANS order), for the pricing page's
  * comparison table. Keep it in step with each plan's `features` above. */
-export const PLAN_MATRIX: PlanRowGroup[] = [
+export const planMatrix = (currency: Currency): PlanRowGroup[] => [
   {
     title: "Team and locations",
     rows: [
       { label: "Users included", values: enterprise(perPlan((p) => String(p.users)), `${ENTERPRISE.minUsers} to ${ENTERPRISE.maxUsers}`) },
       {
         label: "Extra users, each a month",
-        values: enterprise(perPlan((p) => (p.extraUsers ? `$${EXTRA_USER_PRICE}` : false)), `$${ENTERPRISE.perUser}`),
+        values: enterprise(perPlan((p) => (p.extraUsers ? priceText(extraUserPrice("monthly", currency), currency) : false)), priceText(enterpriseUnitPrice("user", "monthly", currency), currency)),
       },
       {
         label: "Branches",
         values: enterprise(
           perPlan((p) => (p.branches === null ? "Unlimited" : p.branches === 1 ? "1" : `Up to ${p.branches}`)),
-          `${ENTERPRISE.includedBranches}, then $${ENTERPRISE.perBranch} each`
+          `${ENTERPRISE.includedBranches}, then ${priceText(enterpriseUnitPrice("branch", "monthly", currency), currency)} each`
         ),
       },
       { label: "Owner, admin and employee roles", values: ALL },
@@ -356,7 +373,7 @@ export const PLAN_MATRIX: PlanRowGroup[] = [
       { label: "Planning / MRP", values: withFeature("mrp") },
       { label: "Controlling", values: withFeature("controlling") },
       { label: "Automations and scheduled report emails", values: withFeature("automation") },
-      { label: "EDI with your trading partners", values: enterprise(withFeature("edi"), `$${ENTERPRISE.ediPrice} add on`) },
+      { label: "EDI with your trading partners", values: enterprise(withFeature("edi"), `${priceText(enterpriseUnitPrice("edi", "monthly", currency), currency)} add on`) },
     ],
   },
   {
@@ -391,7 +408,7 @@ export const PLAN_MATRIX: PlanRowGroup[] = [
         values: enterprise(perPlan((p) => p.aiRequests.toLocaleString("en-US")), `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} and up`),
       },
       { label: "AI asks before it acts", values: ALL },
-      { label: "Extra AI requests, never expire", values: perPlan(() => `$${AI_TOPUP_PRICE} per ${AI_TOPUP_REQUESTS}`) },
+      { label: "Extra AI requests, never expire", values: perPlan(() => `${priceText(AI_TOPUP_PRICE[currency], currency)} per ${AI_TOPUP_REQUESTS}`) },
       { label: "Send emails from your own Gmail address, coming soon", values: withFeature("integrations") },
       { label: "Email for invoices, quotes, reminders and notifications", values: ALL },
     ],

@@ -10,7 +10,8 @@ import { ProductPreview } from "@/components/landing/product-preview";
 import { SaleStory } from "@/components/landing/sale-story";
 import { FeatureSlider } from "@/components/landing/feature-slider";
 import { FaqSection } from "@/components/landing/faq-section";
-import { aboutRand, STARTING_PRICE } from "@/lib/plans";
+import { priceText } from "@/lib/currency";
+import { startingPrice } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
 import sars from "../../public/screenshots/feature-sars.webp";
@@ -58,7 +59,7 @@ const LOCAL = [
 ];
 
 const STATS = [
-  [`From $${STARTING_PRICE}`, `Per month · ${aboutRand(STARTING_PRICE)}`],
+  [`From ${priceText(startingPrice("zar"), "zar")}`, "Per month"],
   ["14 days", "Free trial"],
   ["8 departments", "One workspace"],
 ];

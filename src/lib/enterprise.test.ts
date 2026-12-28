@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ENTERPRISE,
-  ENTERPRISE_FROM,
+  enterpriseFrom,
   enterpriseFor,
   enterpriseFromItems,
   enterpriseLimits,
@@ -11,7 +11,7 @@ import {
   normalizeEnterprise,
   parseEnterpriseLookupKey,
 } from "@/lib/enterprise";
-import { planById } from "@/lib/plans";
+import { planById, planPrice } from "@/lib/plans";
 
 describe("Enterprise pricing", () => {
   it("prices users, branches over 3, EDI and AI packs", () => {
@@ -32,8 +32,9 @@ describe("Enterprise pricing", () => {
   });
 
   it("starts above Growth, so it never undercuts it", () => {
-    expect(ENTERPRISE_FROM).toBe(640);
-    expect(ENTERPRISE_FROM).toBeGreaterThan(planById("growth").monthly);
+    expect(enterpriseFrom("usd")).toBe(640);
+    expect(enterpriseFrom("zar")).toBe(5400);
+    for (const c of ["usd", "zar"] as const) expect(enterpriseFrom(c)).toBeGreaterThan(planPrice(planById("growth"), "monthly", c));
     expect(enterpriseQuote({ users: 40, branches: 1, edi: false, aiPacks: 0 }).lines).toHaveLength(1);
   });
 

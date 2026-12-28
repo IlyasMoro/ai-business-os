@@ -4,8 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/ui-dark/submit-button";
 import { EnterpriseBuilder } from "@/components/billing/enterprise-builder";
-import { aboutRand, CUSTOM_PLAN, enterpriseMonthlyFor, monthlyCostFor, ENTERPRISE_CONTACT_HREF, EXTRA_USER_PRICE, EXTRA_USER_YEARLY_PRICE, PLANS, planById, type BillingInterval, type PlanId } from "@/lib/plans";
-import { ENTERPRISE, DEFAULT_ENTERPRISE, enterpriseQuote, type EnterpriseConfig } from "@/lib/enterprise";
+import { CurrencySwitch, useCurrency } from "@/components/billing/currency";
+import { priceText, type Currency } from "@/lib/currency";
+import { CUSTOM_PLAN, enterpriseMonthlyFor, monthlyCostFor, ENTERPRISE_CONTACT_HREF, extraUserPrice, planPrice, PLANS, planById, type BillingInterval, type PlanId } from "@/lib/plans";
+import { ENTERPRISE, DEFAULT_ENTERPRISE, enterpriseQuote, enterpriseUnitPrice, type EnterpriseConfig } from "@/lib/enterprise";
 import { cn } from "@/lib/utils";
 import { Check } from "@/components/ui/icons";
 
@@ -38,6 +40,7 @@ export function PlanPicker({
   recommended,
   teamSummary,
   enterprise,
+  currency: fixedCurrency,
 }: {
   action: (formData: FormData) => Promise<void>;
   mode: "checkout" | "change";
@@ -55,13 +58,18 @@ export function PlanPicker({
     built: boolean;
     initialInterval: BillingInterval | null;
   };
+  /** What a paying company already pays in: Stripe can't change it, so no switch. */
+  currency?: Currency;
 }) {
+  const picked = useCurrency();
+  const currency = fixedCurrency ?? picked;
+  const money = (n: number) => priceText(n, currency);
   const offered = PLANS.filter((p) => p.listed || p.id === current?.planId).filter((p) => p.id !== CUSTOM_PLAN.id);
   // Enterprise is what fits: too many branches for the others, or cheaper.
   const enterpriseFits = !offered.some((p) => p.id === recommended);
   const { minUsers: users, minBranches: branches } = enterprise;
   // The plan they'd otherwise take, when Enterprise is the cheaper of the two.
-  const dearer = enterpriseFits ? offered.filter((p) => p.extraUsers && (p.branches === null || p.branches >= branches)).sort((a, b) => monthlyCostFor(a, users) - monthlyCostFor(b, users))[0] : undefined;
+  const dearer = enterpriseFits ? offered.filter((p) => p.extraUsers && (p.branches === null || p.branches >= branches)).sort((a, b) => monthlyCostFor(a, users, currency) - monthlyCostFor(b, users, currency))[0] : undefined;
   const [interval, setBillingInterval] = useState<BillingInterval>(current?.interval ?? enterprise.initialInterval ?? "monthly");
   const [selected, setSelected] = useState<Choice>(() => {
     if (enterprise.built) return "enterprise";
@@ -72,12 +80,9 @@ export function PlanPicker({
   });
 
   const isCurrent = (id: Choice) => id !== "enterprise" && current?.planId === id && current.interval === interval;
-  const priceOf = (id: PlanId) => {
-    const plan = planById(id);
-    return interval === "monthly" ? plan.monthly : plan.yearly;
-  };
+  const priceOf = (id: PlanId) => planPrice(planById(id), interval, currency);
   const per = interval === "monthly" ? "month" : "year";
-  const entFrom = enterpriseQuote(DEFAULT_ENTERPRISE, interval).total;
+  const entFrom = enterpriseQuote(DEFAULT_ENTERPRISE, interval, currency).total;
 
   const cards: {
     id: Choice;
@@ -86,18 +91,15 @@ export function PlanPicker({
     price: string;
     /** Enterprise starts at its price; shown as a small "From". */
     from?: boolean;
-    rand: string;
     lines: string[];
     badge: string | null;
   }[] = [
     ...offered.map((plan) => {
-      const price = priceOf(plan.id);
       return {
         id: plan.id as Choice,
         name: plan.name,
         tagline: SHORT_TAGLINE[plan.id] ?? plan.tagline,
-        price: `$${price.toLocaleString("en-US")}`,
-        rand: aboutRand(price),
+        price: money(priceOf(plan.id)),
         lines: [
           `${plan.users} users included`,
           plan.branches === null ? "Unlimited branches" : plan.branches === 1 ? "1 branch" : `Up to ${plan.branches} branches`,
@@ -111,15 +113,14 @@ export function PlanPicker({
       id: "enterprise",
       name: CUSTOM_PLAN.name,
       tagline: SHORT_TAGLINE.enterprise!,
-      price: `$${entFrom.toLocaleString("en-US")}`,
+      price: money(entFrom),
       from: true,
-      rand: aboutRand(entFrom),
       lines: [
-        `${ENTERPRISE.minUsers}+ users, $${ENTERPRISE.perUser} each`,
-        `${ENTERPRISE.includedBranches} branches, then $${ENTERPRISE.perBranch} each`,
+        `${ENTERPRISE.minUsers}+ users, ${money(enterpriseUnitPrice("user", "monthly", currency))} each`,
+        `${ENTERPRISE.includedBranches} branches, then ${money(enterpriseUnitPrice("branch", "monthly", currency))} each`,
         `${ENTERPRISE.aiIncluded.toLocaleString("en-US")} AI requests a month`,
         "Everything in Growth",
-        `Orders with big retailers by EDI, $${ENTERPRISE.ediPrice} extra`,
+        `Orders with big retailers by EDI, ${money(enterpriseUnitPrice("edi", "monthly", currency))} extra`,
       ],
       badge: enterprise.built ? "Your plan" : enterpriseFits ? "Fits your team" : null,
     },
@@ -130,6 +131,7 @@ export function PlanPicker({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
           aria-label="Billing period"
@@ -152,6 +154,14 @@ export function PlanPicker({
               {value === "yearly" && <span className="ml-1.5 text-xs opacity-80">2 months free</span>}
             </button>
           ))}
+        </div>
+        {!fixedCurrency && (
+          <CurrencySwitch
+            className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 light:border-slate-200 light:bg-slate-100"
+            button="rounded-full px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 light:text-slate-600 light:hover:text-slate-900"
+            on="bg-cyan-400 text-[#0a1428] hover:text-[#0a1428] light:text-[#0a1428] light:hover:text-[#0a1428]"
+          />
+        )}
         </div>
         <p className="text-sm text-slate-400 light:text-slate-500">{teamSummary}</p>
       </div>
@@ -201,7 +211,6 @@ export function PlanPicker({
                 <span className="text-2xl font-bold leading-none tracking-tight tabular-nums text-slate-50 light:text-slate-900">{card.price}</span>
                 <span className="text-sm text-slate-400 light:text-slate-500">/ {per}</span>
               </p>
-              <p className="mt-1 text-xs text-slate-500">{card.rand}</p>
               <ul className="mt-3 space-y-1.5 border-t border-white/[0.07] pt-3 text-[13px] leading-[1.125rem] text-slate-300 light:border-slate-200 light:text-slate-600">
                 {card.lines.map((line) => (
                   <li key={line} className="flex gap-2">
@@ -215,10 +224,10 @@ export function PlanPicker({
         })}
       </fieldset>
 
-      {dearer && (
+      {dearer && enterpriseMonthlyFor(users, branches, currency) < monthlyCostFor(dearer, users, currency) && (
         <p className="mt-4 rounded-lg border border-cyan-400/30 bg-cyan-400/[0.07] px-4 py-3 text-sm text-slate-200 light:border-cyan-200 light:bg-cyan-50 light:text-slate-700">
-          Enterprise costs less for your {users} users: ${enterpriseMonthlyFor(users, branches).toLocaleString("en-US")} a month instead of $
-          {monthlyCostFor(dearer, users).toLocaleString("en-US")} on {dearer.name}, with everything in Growth.
+          Enterprise costs less for your {users} users: {money(enterpriseMonthlyFor(users, branches, currency))} a month instead of{" "}
+          {money(monthlyCostFor(dearer, users, currency))} on {dearer.name}, with everything in Growth.
         </p>
       )}
 
@@ -236,7 +245,7 @@ export function PlanPicker({
               Talk to us
             </Link>
           </p>
-          <EnterpriseBuilder tone="app" interval={interval} initial={enterprise.initial} minUsers={enterprise.minUsers} minBranches={enterprise.minBranches}>
+          <EnterpriseBuilder tone="app" interval={interval} initial={enterprise.initial} minUsers={enterprise.minUsers} minBranches={enterprise.minBranches} currency={fixedCurrency}>
             <SubmitButton
               pendingText="Working..."
               className="h-auto w-full rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-[#0a1428] light:text-[#0a1428] shadow-md shadow-cyan-500/25 hover:bg-cyan-300 sm:w-auto"
@@ -249,8 +258,9 @@ export function PlanPicker({
         <form action={action} className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <input type="hidden" name="interval" value={interval} />
           <input type="hidden" name="plan" value={selected} />
+          <input type="hidden" name="currency" value={currency} />
           <p className="text-sm text-slate-400 light:text-slate-500">
-            Extra users: ${interval === "monthly" ? `${EXTRA_USER_PRICE} a month` : `${EXTRA_USER_YEARLY_PRICE} a year`} each ·{" "}
+            Extra users: {money(extraUserPrice(interval, currency))} a {per} each ·{" "}
             <Link href="/pricing#compare" className="text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
               Compare every feature
             </Link>
@@ -262,7 +272,7 @@ export function PlanPicker({
               pendingText="One moment..."
               className="h-auto w-full rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-[#0a1428] light:text-[#0a1428] shadow-md shadow-cyan-500/25 hover:bg-cyan-300 sm:w-auto"
             >
-              {mode === "checkout" ? "Subscribe to" : "Switch to"} {chosen!.name} · ${priceOf(chosen!.id).toLocaleString("en-US")}/{per}
+              {mode === "checkout" ? "Subscribe to" : "Switch to"} {chosen!.name} · {money(priceOf(chosen!.id))}/{per}
             </SubmitButton>
           )}
         </form>

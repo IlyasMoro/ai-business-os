@@ -14,7 +14,7 @@ import { sendEmailForCompany } from "@/lib/email-for-company";
 import { logAudit } from "@/lib/audit";
 import { getCompanyPlan, userRoom } from "@/lib/plan-limits";
 import { syncExtraUsers } from "@/lib/billing-seats";
-import { EXTRA_USER_PRICE, MAX_USERS } from "@/lib/plans";
+import { EXTRA_USER_BOTH, MAX_USERS } from "@/lib/plans";
 import {
   InviteTeamMemberSchema,
   AcceptInviteSchema,
@@ -84,7 +84,7 @@ export async function inviteTeamMember(
   if (room === "needs-plan") {
     const plan = await getCompanyPlan(session.companyId);
     return {
-      message: `Your plan includes ${plan.users} users, counting open invites. To add more, the owner can subscribe to a plan on the Billing page; extra users are then $${EXTRA_USER_PRICE} each a month.`,
+      message: `Your plan includes ${plan.users} users, counting open invites. To add more, the owner can subscribe to a plan on the Billing page; extra users are then ${EXTRA_USER_BOTH} each a month.`,
     };
   }
 
@@ -135,7 +135,7 @@ export async function inviteTeamMember(
   return {
     message:
       room === "extra"
-        ? `Invite sent to ${email}. Once they join they're an extra user, $${EXTRA_USER_PRICE} a month, charged from that day.`
+        ? `Invite sent to ${email}. Once they join they're an extra user, ${EXTRA_USER_BOTH} a month, charged from that day.`
         : `Invite sent to ${email}.`,
   };
 }

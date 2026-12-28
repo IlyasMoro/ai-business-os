@@ -11,6 +11,7 @@ import { syncSubscription } from "@/lib/stripe-sync";
 import { logAudit } from "@/lib/audit";
 import { activeBranchCount, getCompanyPlan, memberCount, seatsUsed } from "@/lib/plan-limits";
 import { findPriceId, isExtraUserItem } from "@/lib/billing-seats";
+import { asCurrency, type Currency } from "@/lib/currency";
 import { AI_TOPUP_KIND, creditAiTopUp } from "@/lib/ai-topups";
 import {
   enterpriseLookupKey,
@@ -59,11 +60,11 @@ async function getOrCreateStripeCustomerId(companyId: string, email: string, com
 
 /** The plan's Stripe price and, when the team is bigger than the plan
  * includes, the extra user price and quantity for the same period. */
-async function pricesFor(companyId: string, planId: PlanId, interval: BillingInterval) {
+async function pricesFor(companyId: string, planId: PlanId, interval: BillingInterval, currency: Currency) {
   const extraUsers = Math.max(0, (await memberCount(companyId)) - planById(planId).users);
   const [plan, extra] = await Promise.all([
-    findPriceId(priceLookupKey(planId, interval)),
-    extraUsers > 0 ? findPriceId(extraUserLookupKey(interval)) : Promise.resolve(null),
+    findPriceId(priceLookupKey(planId, interval), currency),
+    extraUsers > 0 ? findPriceId(extraUserLookupKey(interval), currency) : Promise.resolve(null),
   ]);
   const missing = !plan || (extraUsers > 0 && !extra);
   return { plan, extra, extraUsers, missing };
@@ -106,14 +107,14 @@ async function requireFits(companyId: string, planId: PlanId) {
 function parseChoice(formData: FormData) {
   const parsed = PlanChoiceSchema.safeParse({ plan: formData.get("plan"), interval: formData.get("interval") });
   if (!parsed.success) redirect(`${BASE}?error=invalid`);
-  return parsed.data;
+  return { ...parsed.data, currency: asCurrency(formData.get("currency")) };
 }
 
 /** Subscribe to a plan through Stripe Checkout. Companies that already pay
  * change plan instead (changePlan), so they never hold two subscriptions. */
 export async function startCheckout(formData: FormData) {
   const session = await requireRole(["OWNER"]);
-  const { plan, interval } = parseChoice(formData);
+  const { plan, interval, currency } = parseChoice(formData);
   const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
 
   const current = await db.subscription.findUnique({ where: { companyId: session.companyId } });
@@ -123,11 +124,12 @@ export async function startCheckout(formData: FormData) {
   await requireFits(session.companyId, plan);
 
   const url = await withStripe(async () => {
-    const prices = await pricesFor(session.companyId, plan, interval);
+    const prices = await pricesFor(session.companyId, plan, interval, currency);
     if (prices.missing) return `${BASE}?error=plan-price-missing`;
     const customerId = await getOrCreateStripeCustomerId(session.companyId, session.email, session.name);
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: "subscription",
+      currency,
       customer: customerId,
       line_items: [
         { price: prices.plan!, quantity: 1 },
@@ -174,10 +176,9 @@ export async function changePlan(formData: FormData) {
 
   const subscriptionId = current.stripeSubscriptionId;
   const outcome = await withStripe(async () => {
-    const [subscription, prices] = await Promise.all([
-      stripe.subscriptions.retrieve(subscriptionId),
-      pricesFor(session.companyId, plan, interval),
-    ]);
+    // A subscription keeps the currency it started in.
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const prices = await pricesFor(session.companyId, plan, interval, subscription.currency as Currency);
     if (prices.missing) return "plan-price-missing";
     const enterpriseItems = subscription.items.data.filter((i) => parseEnterpriseLookupKey(i.price.lookup_key));
     const planItem = subscription.items.data.find((i) => !isExtraUserItem(i) && !parseEnterpriseLookupKey(i.price.lookup_key));
@@ -227,14 +228,14 @@ function parseEnterprise(formData: FormData) {
     edi: formData.get("edi"),
     aiPacks: formData.get("aiPacks"),
   });
-  return { config, interval } as const;
+  return { config, interval, currency: asCurrency(formData.get("currency")) } as const;
 }
 
 /** The Stripe price for each part with a quantity above 0, or null when
  * one hasn't been created yet (scripts/stripe-plans.ts). */
-async function enterprisePrices(quantities: Record<EnterprisePart, number>, interval: "monthly" | "yearly") {
+async function enterprisePrices(quantities: Record<EnterprisePart, number>, interval: "monthly" | "yearly", currency: Currency) {
   const wanted = ENTERPRISE_PARTS.filter((part) => quantities[part] > 0);
-  const ids = await Promise.all(wanted.map((part) => findPriceId(enterpriseLookupKey(part, interval))));
+  const ids = await Promise.all(wanted.map((part) => findPriceId(enterpriseLookupKey(part, interval), currency)));
   if (ids.some((id) => !id)) return null;
   return wanted.map((part, i) => ({ part, price: ids[i]!, quantity: quantities[part] }));
 }
@@ -248,7 +249,7 @@ async function enterprisePrices(quantities: Record<EnterprisePart, number>, inte
  */
 export async function buyEnterprise(formData: FormData) {
   const session = await requireRole(["OWNER"]);
-  const { config, interval } = parseEnterprise(formData);
+  const { config, interval, currency } = parseEnterprise(formData);
   const [seats, branches] = await Promise.all([seatsUsed(session.companyId), activeBranchCount(session.companyId)]);
   if (seats > config.users) redirect(`${BASE}?error=enterprise-users`);
   if (branches > config.branches) redirect(`${BASE}?error=enterprise-branches`);
@@ -260,11 +261,12 @@ export async function buyEnterprise(formData: FormData) {
 
   if (!paying || !current?.stripeSubscriptionId) {
     const url = await withStripe(async () => {
-      const lines = await enterprisePrices(quantities, interval);
+      const lines = await enterprisePrices(quantities, interval, currency);
       if (!lines) return `${BASE}?error=plan-price-missing`;
       const customerId = await getOrCreateStripeCustomerId(session.companyId, session.email, session.name);
       const checkoutSession = await stripe.checkout.sessions.create({
         mode: "subscription",
+        currency,
         customer: customerId,
         line_items: lines.map((l) => ({ price: l.price, quantity: l.quantity })),
         success_url: `${baseUrl}${BASE}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -280,7 +282,8 @@ export async function buyEnterprise(formData: FormData) {
   if (current.status !== "ACTIVE") redirect(`${BASE}?error=plan-not-active`);
   const subscriptionId = current.stripeSubscriptionId;
   const outcome = await withStripe(async () => {
-    const [subscription, lines] = await Promise.all([stripe.subscriptions.retrieve(subscriptionId), enterprisePrices(quantities, interval)]);
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const lines = await enterprisePrices(quantities, interval, subscription.currency as Currency);
     if (!lines) return "plan-price-missing";
     // Keep each Enterprise line that is still wanted (new price and
     // quantity), add the missing ones, and remove everything else: an
@@ -314,16 +317,18 @@ export async function buyEnterprise(formData: FormData) {
 
 /** Buy AI requests: a one-time Stripe Checkout for top-up packs. The owner
  * can pick 1 to 10 packs there. They're credited by creditAiTopUp. */
-export async function startAiTopUp() {
+export async function startAiTopUp(formData: FormData) {
   const session = await requireRole(["OWNER"]);
+  const currency = asCurrency(formData.get("currency"));
   const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
 
   const url = await withStripe(async () => {
-    const price = await findPriceId(AI_TOPUP_LOOKUP_KEY);
+    const price = await findPriceId(AI_TOPUP_LOOKUP_KEY, currency);
     if (!price) return `${BASE}?error=plan-price-missing`;
     const customerId = await getOrCreateStripeCustomerId(session.companyId, session.email, session.name);
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: "payment",
+      currency,
       customer: customerId,
       line_items: [{ price, quantity: 1, adjustable_quantity: { enabled: true, minimum: 1, maximum: 10 } }],
       success_url: `${baseUrl}${BASE}?topup=success&session_id={CHECKOUT_SESSION_ID}`,

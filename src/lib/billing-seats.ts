@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { db } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { extraUsersBilled } from "@/lib/plan-limits";
+import type { Currency } from "@/lib/currency";
 import { extraUserLookupKey, type BillingInterval } from "@/lib/plans";
 
 /* Extra users on the Stripe subscription: one "extra user" line whose
@@ -10,11 +11,23 @@ import { extraUserLookupKey, type BillingInterval } from "@/lib/plans";
    prorated (create_prorations): a member who joins mid period is charged for
    the rest of it on the next invoice, and a removed one is credited. */
 
-/** A Stripe price by lookup key, or null if it hasn't been created yet
- * (scripts/stripe-plans.ts). */
-export async function findPriceId(lookupKey: string): Promise<string | null> {
-  const { data } = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
-  return data[0]?.id ?? null;
+/** A Stripe price by lookup key, or null if it hasn't been created yet, or
+ * has no amount in that currency (scripts/stripe-plans.ts), so nobody who
+ * was shown rand is ever charged in dollars. */
+export async function findPriceId(lookupKey: string, currency: Currency): Promise<string | null> {
+  const { data } = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1, expand: ["data.currency_options"] });
+  const price = data[0];
+  return price && (price.currency === currency || price.currency_options?.[currency]) ? price.id : null;
+}
+
+/** What a company already pays in, from Stripe; null when it can't be read. */
+export async function subscriptionCurrency(subscriptionId: string): Promise<Currency | null> {
+  try {
+    return (await stripe.subscriptions.retrieve(subscriptionId)).currency === "zar" ? "zar" : "usd";
+  } catch (err) {
+    console.error("[billing] could not read the subscription's currency:", err);
+    return null;
+  }
 }
 
 export function isExtraUserItem(item: Stripe.SubscriptionItem): boolean {
@@ -41,7 +54,7 @@ export async function syncExtraUsers(companyId: string): Promise<void> {
       return;
     }
 
-    const price = await findPriceId(extraUserLookupKey(sub.billingInterval as BillingInterval));
+    const price = await findPriceId(extraUserLookupKey(sub.billingInterval as BillingInterval), subscription.currency as Currency);
     if (!price) {
       console.error("[billing] extra user price is missing; run scripts/stripe-plans.ts");
       return;
