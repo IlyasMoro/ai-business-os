@@ -6,20 +6,19 @@ import { Reveal } from "@/components/landing/reveal";
 import { SiteHeader } from "@/components/landing/site-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { AiTerminalPreview } from "@/components/landing/ai-terminal-preview";
-import { FeatureGrid } from "@/components/landing/feature-grid";
+import { ProductPreview } from "@/components/landing/product-preview";
 import { SaleStory } from "@/components/landing/sale-story";
+import { FeatureSlider } from "@/components/landing/feature-slider";
 import { FaqSection } from "@/components/landing/faq-section";
 import { aboutRand, STARTING_PRICE } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import styles from "@/components/landing/landing.module.css";
-import dashboard from "../../public/screenshots/dashboard-overview.webp";
 import sars from "../../public/screenshots/feature-sars.webp";
 
-/* The public home page, in the same calm look as sign in: white and very
-   light grey, navy, soft corners, one main button. In order: what it is and
-   for whom, a real picture, why it fits South Africa, everything it does,
-   the assistant, one sale from start to end, trust, questions. Styles live
-   in components/landing/landing.module.css. */
+/* A white page with dark glass accents: a black glass hero over the
+   blurred dashboard, the product shot overlapping it, then what makes it
+   fit South Africa, How it works, Features, the trust panel and the FAQ, closing on a dark glass
+   footer. Styles live in components/landing/landing.module.css. */
 
 // Each point restates an answer in faq-data.ts, so the two never disagree,
 // and links to where a visitor can check it. Kept to about three lines each.
@@ -58,6 +57,12 @@ const LOCAL = [
   { title: "WhatsApp, where your customers are", text: "Open a chat with the message and the quote link already written." },
 ];
 
+const STATS = [
+  [`From $${STARTING_PRICE}`, `Per month · ${aboutRand(STARTING_PRICE)}`],
+  ["14 days", "Free trial"],
+  ["8 departments", "One workspace"],
+];
+
 // What people see in the browser tab and on Google: what AIBOS is, not just its name.
 export const metadata: Metadata = {
   title: { absolute: "AIBOS by Synmart: business software for South African companies" },
@@ -81,107 +86,124 @@ export default function Home() {
       <SiteHeader light />
 
       <main>
+        {/* Hero: black glass over the dashboard, blurred the way a photo would sit */}
         <section className={styles.hero}>
-          <h1 className={cn(styles.heroH, "animate-fade-up animate-fade-up-2")}>Run your whole business in one place</h1>
-          <p className={cn(styles.heroSub, "animate-fade-up animate-fade-up-3")}>
-            Made for South African companies. Sales, stock, invoices and payroll, with an AI assistant that asks before it acts.
-          </p>
-          <div className={cn(styles.heroCta, "animate-fade-up animate-fade-up-4")}>
-            <Link href="/register" className={styles.btnDark}>
-              Start free trial
-            </Link>
-            <Link href="#features" className={styles.btnLine}>
-              See what it does
-            </Link>
+          <div
+            aria-hidden
+            className={styles.heroBg}
+            style={{ backgroundImage: "url(/screenshots/hero-backdrop.webp)" }}
+          />
+          <div className={styles.heroIn}>
+            <h1 className={cn(styles.heroH, "animate-fade-up animate-fade-up-2")}>
+              Run your whole business in one place
+            </h1>
+            <p className={cn(styles.heroSub, "animate-fade-up animate-fade-up-3")}>
+              Made for South African companies. Sales, stock, invoices and payroll, with an AI assistant that asks before
+              it acts.
+            </p>
+            <div className={cn(styles.footCta, "justify-center animate-fade-up animate-fade-up-4")}>
+              <Link href="/register" className={styles.btn}>
+                Start free trial
+              </Link>
+              <Link href="#how" className={styles.footGhost}>
+                See how it works
+                <ArrowRight aria-hidden />
+              </Link>
+            </div>
+            <p className={cn(styles.heroNote, "animate-fade-up animate-fade-up-4")}>
+              14 day free trial &nbsp;·&nbsp; No credit card required
+            </p>
           </div>
-          <p className={cn(styles.heroNote, "animate-fade-up animate-fade-up-4")}>
-            <span>14 days free</span>
-            <span>No credit card</span>
-            <span>
-              From ${STARTING_PRICE} a month ({aboutRand(STARTING_PRICE).replace("About", "about")})
-            </span>
-          </p>
         </section>
 
-        <div className={styles.shot}>
-          <Image
-            src={dashboard}
-            alt="The AIBOS home page of an example company: money overdue, revenue, expenses, profit, projects and customers"
-            className={styles.shotImg}
-            sizes="(min-width: 1280px) 1180px, 94vw"
-            preload
-          />
+        {/* Product shot overlapping the hero, with the AI assistant shown as a
+            live widget on top of it. */}
+        <section id="copilot" className="scroll-mt-24">
+          <div className={styles.shot}>
+            <ProductPreview />
+            <div className="relative mx-auto mt-6 max-w-xl lg:absolute lg:-bottom-14 lg:right-4 lg:mx-0 lg:mt-0 lg:w-[23rem] min-[1360px]:-right-8">
+              <AiTerminalPreview />
+            </div>
+          </div>
+        </section>
+
+        <div className={styles.stats}>
+          {STATS.map(([value, label], i) => (
+            <Reveal key={label} delay={i * 75}>
+              <div className={cn(styles.stat, i === 0 && cn(styles.glass, styles.statFeat))}>
+                <p className={styles.statValue}>{value}</p>
+                <p className={styles.statLabel}>{label}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
 
         <section id="south-africa" className={styles.section}>
-          <div className={styles.split}>
-            <Reveal>
-              <p className={styles.eyebrow}>Made for South Africa</p>
-              <h2 className={styles.title}>It knows how business works here</h2>
-              <ul className={styles.ticks}>
-                {LOCAL.map((l) => (
-                  <li key={l.title}>
-                    <span aria-hidden>
-                      <Check />
-                    </span>
-                    <div>
-                      <h3>{l.title}</h3>
-                      <p>{l.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={90}>
-              <Image src={sars} alt="The SARS page in AIBOS: what is owed, and the EMP201 figures for November and December" className={styles.shotImg} sizes="(min-width: 1000px) 600px, 94vw" />
-            </Reveal>
-          </div>
-        </section>
-
-        <section id="features" className={styles.section}>
-          <SectionHead eyebrow="Features" title="Everything your business needs" sub="One system instead of five. What you enter once is there for everyone who needs it." />
-          <Reveal>
-            <FeatureGrid />
-          </Reveal>
-        </section>
-
-        <section id="copilot" className={styles.section}>
-          <div className={cn(styles.split, styles.splitFlip)}>
-            {/* The words first, for reading and on phones; the picture stands on the left on wide screens. */}
-            <Reveal>
-              <p className={styles.eyebrow}>AI assistant</p>
-              <h2 className={styles.title}>Ask it anything. You decide.</h2>
-              <p className={styles.sub}>
-                Ask who owes you money, what is running low or which deals may close. It answers from your own figures and prepares the next step. Nothing is sent or changed until you approve it.
-              </p>
-            </Reveal>
-            <Reveal delay={90}>
-              <AiTerminalPreview />
+          <div className={styles.local}>
+            <div>
+              <SectionHead eyebrow="Made for South Africa" title="It knows how business works here" />
+              <Reveal>
+                <ul className={styles.localList}>
+                  {LOCAL.map((l) => (
+                    <li key={l.title}>
+                      <span className={styles.localTick} aria-hidden>
+                        <Check />
+                      </span>
+                      <div>
+                        <h3>{l.title}</h3>
+                        <p>{l.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </div>
+            <Reveal delay={90} className={cn(styles.glass, styles.localShot)}>
+              <Image src={sars} alt="The SARS page in AIBOS: what is owed, and the EMP201 figures for November and December" sizes="(min-width: 1000px) 620px, 94vw" />
             </Reveal>
           </div>
         </section>
 
+        {/* One sale, followed through every department */}
         <section id="how" className={styles.section}>
-          <SectionHead eyebrow="How it works" title="One sale. Every department up to date." sub="From the first quote to the money in the bank, each step updates the next. Nobody types the same thing twice." />
-          <Reveal className={cn(styles.glass, styles.storyPanel)}>
+          <SectionHead
+            eyebrow="How it works"
+            title="One sale. Every department up to date."
+            sub="Work is entered once. From the first quote to the money in the bank, each step updates the next, so nobody types the same thing twice."
+          />
+          <Reveal className={cn(styles.glass, styles.constellationPanel)}>
             <SaleStory />
           </Reveal>
         </section>
 
+        <section id="features" className={styles.section}>
+          <SectionHead
+            eyebrow="Features"
+            title="Every department, one workspace"
+            sub="One system instead of five. What you enter once is there for the whole team."
+          />
+          <FeatureSlider />
+        </section>
+
         <section className={styles.section}>
-          <SectionHead eyebrow="Trust" title="Your business stays yours" />
-          <Reveal className={styles.trustGrid}>
-            {TRUST.map((item) => (
-              <div key={item.title} className={styles.trust}>
-                <item.icon className={styles.trustIc} aria-hidden />
-                <h3 className={styles.cardT}>{item.title}</h3>
-                <p className={styles.cardD}>{item.text}</p>
-                <Link href={item.link.href} className={styles.trustLink}>
-                  {item.link.label}
-                  <ArrowRight aria-hidden />
-                </Link>
-              </div>
-            ))}
+          <Reveal className={cn(styles.glass, styles.trustbox)}>
+            <p className={styles.trustEyebrow}>What you can count on</p>
+            <h2 className={styles.trustTitle}>Built to earn your trust</h2>
+            <div className={styles.trustGrid}>
+              {TRUST.map((item) => (
+                <div key={item.title} className={styles.trust}>
+                  <span className={styles.trustIc} aria-hidden>
+                    <item.icon />
+                  </span>
+                  <p className={styles.trustT}>{item.title}</p>
+                  <p className={styles.trustD}>{item.text}</p>
+                  <Link href={item.link.href} className={styles.trustLink}>
+                    {item.link.label}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </div>
+              ))}
+            </div>
           </Reveal>
         </section>
 

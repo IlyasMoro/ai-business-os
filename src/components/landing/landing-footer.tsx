@@ -14,9 +14,9 @@ const COLUMNS = [
   {
     title: "Product",
     links: [
-      { href: "/#features", label: "Features" },
       { href: "/#copilot", label: "AI Assistant" },
       { href: "/#how", label: "How it works" },
+      { href: "/#features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
     ],
   },
@@ -50,7 +50,9 @@ export function LandingFooter({ className }: { className?: string }) {
         {/* The closing pitch. */}
         <div className={styles.footPitch}>
           <h2 className={styles.footH}>See it with your own business</h2>
-          <p className={styles.footP}>14 days free with everything included. No credit card needed.</p>
+          <p className={styles.footP}>
+            14 days free with everything included. No credit card needed.
+          </p>
           <div className={styles.footCta}>
             <Link href="/register" className={styles.btn}>
               Start free trial

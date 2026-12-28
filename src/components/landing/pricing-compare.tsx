@@ -53,11 +53,11 @@ export function PricingCompare() {
             {LISTED_PLANS.map((plan) => (
               <th key={plan.id} scope="col" className={cn("px-1.5 pb-5 pt-6 text-center align-bottom sm:px-3", plan.popular && growthCol)}>
                 {plan.popular && (
-                  <span className="mb-2 hidden rounded-full bg-cyan-400 px-2 py-0.5 text-[11px] font-bold text-[#0a1428] sm:inline-block">
+                  <span className="mb-2 hidden rounded-full bg-cyan-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#0a1428] sm:inline-block">
                     Recommended
                   </span>
                 )}
-                <span className="block text-xs font-bold text-[#0b1f5e] sm:text-sm">
+                <span className="block text-xs font-extrabold uppercase tracking-[0.06em] text-[#0b1f5e] sm:text-sm">
                   {plan.name}
                 </span>
                 <span className="mt-1 block text-lg font-extrabold text-[#0b1f5e] sm:text-2xl">
@@ -68,7 +68,7 @@ export function PricingCompare() {
                 {/* The wrapper hides it on phones: the button class sets its
                     own display, which would beat a utility on the link. */}
                 <span className="mt-3 hidden sm:block">
-                  <Link href="/register" className={cn(styles.btnDark, "px-4 py-2 text-[12.5px]")}>
+                  <Link href="/register" className={cn(plan.popular ? styles.btn : styles.btnDark, "px-4 py-2 text-[12.5px]")}>
                     Start trial
                   </Link>
                 </span>
@@ -76,7 +76,7 @@ export function PricingCompare() {
             ))}
             {/* Enterprise is built by the client: a starting price, and a link to the builder. */}
             <th scope="col" className="px-1.5 pb-5 pt-6 text-center align-bottom sm:px-3">
-              <span className="block text-xs font-bold text-[#0b1f5e] sm:text-sm">
+              <span className="block text-xs font-extrabold uppercase tracking-[0.06em] text-[#0b1f5e] sm:text-sm">
                 {CUSTOM_PLAN.name}
               </span>
               <span className="mt-1 block text-lg font-extrabold text-[#0b1f5e] sm:text-2xl">
@@ -95,7 +95,7 @@ export function PricingCompare() {
         {PLAN_MATRIX.map((group) => (
           <tbody key={group.title}>
             <tr>
-              <th scope="colgroup" colSpan={LISTED_PLANS.length + 2} className="bg-[#eef2fb] px-3 py-3 text-xs font-bold text-[#0b1f5e] sm:px-6">
+              <th scope="colgroup" colSpan={LISTED_PLANS.length + 2} className="bg-[#0b0f17] px-3 py-3 text-xs font-extrabold uppercase tracking-[0.06em] text-cyan-400 sm:px-6">
                 {group.title}
               </th>
             </tr>
