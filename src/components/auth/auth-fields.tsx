@@ -160,7 +160,7 @@ export function PasswordField({
             </div>
             <p className="mt-1.5 text-xs text-slate-500">
               {value ? <span className={cn("font-semibold", STRENGTH[score].text)}>{STRENGTH[score].label}. </span> : null}
-              At least 10 characters. A few words that don&apos;t belong together work best.
+              At least 10 characters. A few unrelated words work best.
             </p>
           </div>
         )}

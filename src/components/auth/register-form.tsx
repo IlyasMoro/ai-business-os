@@ -17,30 +17,32 @@ export function RegisterForm() {
   });
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-4 [&_input]:py-2.5 [&_button[type=submit]]:py-3">
       {state?.message && <AuthAlert tone="error">{state.message}</AuthAlert>}
 
-      <AuthField
-        id="companyName"
-        label="Company name"
-        icon={Building2}
-        placeholder="Good Hope Butchery"
-        autoComplete="organization"
-        autoFocus
-        required
-        errors={state?.errors?.companyName}
-        {...bind("companyName")}
-      />
-      <AuthField
-        id="name"
-        label="Your name"
-        icon={User}
-        placeholder="Your full name"
-        autoComplete="name"
-        required
-        errors={state?.errors?.name}
-        {...bind("name")}
-      />
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
+        <AuthField
+          id="companyName"
+          label="Company name"
+          icon={Building2}
+          placeholder="Your company"
+          autoComplete="organization"
+          autoFocus
+          required
+          errors={state?.errors?.companyName}
+          {...bind("companyName")}
+        />
+        <AuthField
+          id="name"
+          label="Your name"
+          icon={User}
+          placeholder="Your full name"
+          autoComplete="name"
+          required
+          errors={state?.errors?.name}
+          {...bind("name")}
+        />
+      </div>
       <AuthField
         id="email"
         type="email"
@@ -59,7 +61,7 @@ export function RegisterForm() {
       </AuthSubmit>
 
       <p className="text-center text-xs leading-relaxed text-slate-500">
-        By creating an account you agree to our{" "}
+        By joining you agree to our{" "}
         <Link href="/terms" className={authLink}>
           Terms
         </Link>{" "}

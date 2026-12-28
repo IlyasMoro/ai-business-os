@@ -9,9 +9,9 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Create your workspace"
-      sub="14 days free with every module. No credit card needed."
+      sub="14 days free. No credit card needed."
       topLink={{ lead: "Already have an account?", label: "Sign in", href: "/login" }}
-      panel="Everything your business runs on, ready in a minute."
+      panel={{ title: "Run your business from your desk or your phone", text: "See who owes you, what is in stock and what you earn, wherever you are." }}
     >
       <RegisterForm />
     </AuthShell>
