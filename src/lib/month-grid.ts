@@ -9,6 +9,13 @@ export function todayInSouthAfrica(now = new Date()): Date {
   return new Date(y, m - 1, d);
 }
 
+/** What a date and time field sends ("2026-12-29T10:00") is the time on the
+ * clock in South Africa. The server runs on UTC, so it has to be told: read
+ * plainly, 10:00 would be stored as 12:00. A date alone stays as it is. */
+export function fromTimeField(value: string): Date {
+  return new Date(/T\d{2}:\d{2}(:\d{2})?$/.test(value) ? `${value}+02:00` : value);
+}
+
 /** The month in "2026-12", or `today`'s for anything else. */
 export function parseMonth(value: string | undefined, today: Date): Date {
   const m = /^(20\d{2})-(0[1-9]|1[0-2])$/.exec(value ?? "");

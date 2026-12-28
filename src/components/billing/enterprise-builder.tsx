@@ -21,7 +21,8 @@ const TONES = {
     muted: "text-[#6b7686]",
     box: "border-[#d5dce5] bg-[#f6f8fb]",
     step: "border-[#d5dce5] bg-white text-[#0b1f5e] hover:bg-[#eef2f7]",
-    accent: "accent-[#0891b2] [color-scheme:light]",
+    on: "border-[#0b1f5e] bg-[#0b1f5e] text-white",
+    toggle: "bg-[#c3ccd8] checked:bg-[#0891b2]",
     line: "border-[#e6e9ee]",
   },
   app: {
@@ -30,10 +31,48 @@ const TONES = {
     muted: "text-slate-400 light:text-slate-500",
     box: "border-white/[0.08] bg-white/[0.03] light:border-slate-200 light:bg-slate-50",
     step: "border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/10 light:border-slate-300 light:bg-white light:text-slate-800",
-    accent: "accent-cyan-400",
+    on: "border-cyan-400 bg-cyan-400 text-[#0a1428]",
+    toggle: "bg-white/20 checked:bg-cyan-400 light:bg-slate-300 light:checked:bg-cyan-500",
     line: "border-white/[0.06] light:border-slate-200",
   },
 } as const;
+
+const TEAM_SIZES = [75, 100, 200, 300, 500];
+
+/** The number of users, typed. It is brought into range when you leave the
+ * box, so "1" on the way to "120" doesn't jump to 40. */
+function UsersInput({ id, value, min, onCommit, className }: { id: string; value: number; min: number; onCommit: (n: number) => void; className: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft) onCommit(Number(draft));
+    setDraft(null);
+  };
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode="numeric"
+      maxLength={3}
+      value={draft ?? String(value)}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => {
+        const text = e.target.value.replace(/\D/g, "");
+        setDraft(text);
+        const n = Number(text);
+        if (n >= min && n <= ENTERPRISE.maxUsers) onCommit(n);
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        // Enter sets the number; it must not buy the plan.
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        }
+      }}
+      className={cn("h-8 w-14 rounded-md border text-center text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-cyan-500", className)}
+    />
+  );
+}
 
 function Stepper({
   label,
@@ -43,11 +82,14 @@ function Stepper({
   onChange,
   tone,
   shown,
+  input,
 }: {
   label: string;
   value: number;
   /** What to show instead of the count, e.g. the requests the packs add up to. */
   shown?: string;
+  /** A box to type in, in place of the count. */
+  input?: React.ReactNode;
   min: number;
   max: number;
   /** Called with +1 or -1. */
@@ -60,9 +102,11 @@ function Stepper({
       <button type="button" className={btn} onClick={() => onChange(-1)} disabled={value <= min} aria-label={`Fewer ${label.toLowerCase()}`}>
         <Minus className="h-3.5 w-3.5" />
       </button>
-      <span className={cn("min-w-8 text-center", tone.value)} aria-live="polite">
-        {shown ?? value}
-      </span>
+      {input ?? (
+        <span className={cn("min-w-8 text-center", tone.value)} aria-live="polite">
+          {shown ?? value}
+        </span>
+      )}
       <button type="button" className={btn} onClick={() => onChange(1)} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`}>
         <Plus className="h-3.5 w-3.5" />
       </button>
@@ -127,24 +171,43 @@ export function EnterpriseBuilder({
 
       <div className={cn("space-y-4 rounded-xl border p-4", tone.box)}>
         <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor={`ent-users-${toneName}`} className={tone.label}>
-              Users
-            </label>
-            <span className={tone.value}>{config.users}</span>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <label htmlFor={`ent-users-${toneName}`} className={tone.label}>
+                Users
+              </label>
+              <p className={cn("text-xs", tone.muted)}>
+                {unit("user")} each a {interval === "monthly" ? "month" : "month, billed yearly"}, {lowUsers} or more
+              </p>
+            </div>
+            <Stepper
+              label="Users"
+              value={config.users}
+              min={lowUsers}
+              max={ENTERPRISE.maxUsers}
+              onChange={(delta) => update((c) => ({ users: c.users + delta }))}
+              tone={tone}
+              input={<UsersInput id={`ent-users-${toneName}`} value={config.users} min={lowUsers} onCommit={(users) => update({ users })} className={tone.step} />}
+            />
           </div>
-          <input
-            id={`ent-users-${toneName}`}
-            type="range"
-            min={lowUsers}
-            max={ENTERPRISE.maxUsers}
-            value={config.users}
-            onChange={(e) => update({ users: Number(e.target.value) })}
-            className={cn("mt-2 w-full", tone.accent)}
-          />
-          <p className={cn("mt-1 text-xs", tone.muted)}>
-            {unit("user")} each a {interval === "monthly" ? "month" : "month, billed yearly"}, {lowUsers} or more
-          </p>
+          {/* Jump to a team size, instead of pressing + a hundred times. */}
+          <div className="mt-3 grid auto-cols-fr grid-flow-col gap-1.5" role="group" aria-label="Team size">
+            {[lowUsers, ...TEAM_SIZES.filter((n) => n > lowUsers)].map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-pressed={config.users === n}
+                aria-label={`${n} users`}
+                onClick={() => update({ users: n })}
+                className={cn(
+                  "rounded-md border px-1 py-1.5 text-xs font-semibold tabular-nums transition-colors",
+                  config.users === n ? tone.on : tone.step
+                )}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-3">
@@ -172,7 +235,19 @@ export function EnterpriseBuilder({
             <span className={cn("block", tone.label)}>EDI with your trading partners</span>
             <span className={cn("block text-xs", tone.muted)}>Add on, {unit("edi")} a month</span>
           </span>
-          <input type="checkbox" checked={config.edi} onChange={(e) => update({ edi: e.target.checked })} className={cn("h-4 w-4", tone.accent)} />
+          {/* A checkbox drawn as a switch. */}
+          <input
+            type="checkbox"
+            role="switch"
+            checked={config.edi}
+            onChange={(e) => update({ edi: e.target.checked })}
+            className={cn(
+              "relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full transition-colors",
+              "before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow before:transition-transform checked:before:translate-x-5",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500",
+              tone.toggle
+            )}
+          />
         </label>
       </div>
 

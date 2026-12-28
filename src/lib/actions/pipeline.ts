@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 import { verifySession, hasRole } from "@/lib/dal";
+import { fromTimeField } from "@/lib/month-grid";
 import { db } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import {
@@ -92,7 +93,7 @@ function parseDeal(formData: FormData) {
 
 function dateOrNull(value: string | undefined) {
   if (!value) return null;
-  const date = new Date(value);
+  const date = fromTimeField(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 

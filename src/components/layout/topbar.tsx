@@ -61,7 +61,7 @@ export function Topbar({
           lockedHrefs={lockedHrefs}
           badges={badges}
         />
-        <TopClock now={now} agenda={agenda} />
+        <TopClock now={now} agenda={agenda} who={email} />
         <BranchSwitcher branches={branch.options} currentId={branch.currentId} locked={branch.locked} />
       </div>
       {/* Search is the quiet box in the middle; the assistant's star is
