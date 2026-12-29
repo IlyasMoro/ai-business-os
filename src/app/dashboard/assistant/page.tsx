@@ -2,8 +2,9 @@ import { verifySession, hasRole } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { DeleteButton } from "@/components/ui-dark/delete-button";
 import { Button } from "@/components/ui-dark/button";
-import { CopilotChat, type CopilotMessage, type CopilotAction } from "@/components/assistant/copilot-chat";
+import { CopilotChat, type CopilotMessage } from "@/components/assistant/copilot-chat";
 import { clearChatHistory, approveAiAction, rejectAiAction } from "@/lib/actions/assistant";
+import { AI_ACTION_FIELDS, toActionView } from "@/lib/ai-action-view";
 import { getBranchContext } from "@/lib/branches";
 import { getCopilotBrief } from "@/lib/copilot-brief";
 import { canOpenModule } from "@/lib/role-access";
@@ -23,7 +24,7 @@ export default async function AssistantPage() {
         id: true,
         role: true,
         content: true,
-        aiActions: { select: { id: true, summary: true, status: true }, orderBy: { createdAt: "asc" } },
+        aiActions: { select: AI_ACTION_FIELDS, orderBy: { createdAt: "asc" } },
       },
     }),
     db.aiAction.findMany({
@@ -43,7 +44,7 @@ export default async function AssistantPage() {
     id: m.id,
     role: m.role,
     content: m.content,
-    actions: m.aiActions as CopilotAction[],
+    actions: m.aiActions.map(toActionView),
   }));
 
   // Actions are company wide but chats are per user, so an action another

@@ -1,16 +1,14 @@
 "use server";
 
-import { formatDate, formatCurrency } from "@/lib/utils";
-import { balanceDue } from "@/lib/invoice-rules";
-import { takeInvoiceNumber } from "@/lib/invoice-number";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { verifySession, hasRole } from "@/lib/dal";
+import { getCurrentUser, verifySession, hasRole } from "@/lib/dal";
 import { canOpenModule, type ModuleKey } from "@/lib/role-access";
 import { tidyAssistantText } from "@/lib/assistant-text";
 import { db } from "@/lib/db";
-import { getBranchContext, resolveNewRecordBranch } from "@/lib/branches";
-import { sendEmailForCompany } from "@/lib/email-for-company";
+import { getBranchContext } from "@/lib/branches";
+import { createAiInvoice } from "@/lib/ai-invoice";
+import { customersToChase, emailChase } from "@/lib/chase-data";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getCompanyPlan, takeAiRequest } from "@/lib/plan-limits";
 import { generateAssistantReply } from "@/lib/ai";
@@ -18,7 +16,7 @@ import { describeOpenPage } from "@/lib/copilot-page";
 import { getBusinessSnapshot, formatSnapshotForPrompt } from "@/lib/business-snapshot";
 import { ChatMessageSchema, type ChatMessageFormState } from "@/lib/validation/assistant";
 import { TicketStatusValues, TicketPriorityValues } from "@/lib/validation/support";
-import { CustomerStatusValues } from "@/lib/validation/ai-actions";
+import { AiInvoiceSchema, CustomerStatusValues } from "@/lib/validation/ai-actions";
 
 export async function sendChatMessage(
   _state: ChatMessageFormState,
@@ -147,6 +145,7 @@ export async function clearChatHistory() {
 
 async function executeAiAction(
   companyId: string,
+  userId: string,
   type: string,
   input: string
 ): Promise<{ result?: unknown; error?: string }> {
@@ -201,48 +200,18 @@ async function executeAiAction(
       return { result: { customerId: args.customerId, status: args.status } };
     }
     case "CREATE_INVOICE": {
-      const customer = await db.customer.findUnique({
-        where: { id: args.customerId, companyId },
-        select: { id: true },
-      });
-      if (!customer) return { error: "Customer no longer exists." };
-
-      const dueDate = new Date(args.dueDate);
-      if (Number.isNaN(dueDate.getTime())) return { error: "Invalid due date." };
-
-      const invoiceNumber = await takeInvoiceNumber(db, companyId);
-
-      const invoice = await db.invoice.create({
-        data: { invoiceNumber, customerId: args.customerId, dueDate, companyId, branchId: await resolveNewRecordBranch() },
-      });
-      return { result: { invoiceId: invoice.id, invoiceNumber } };
+      const invoice = AiInvoiceSchema.safeParse(args);
+      if (!invoice.success) return { error: "This was prepared by an older version. Ask the assistant again." };
+      return createAiInvoice(companyId, userId, invoice.data);
     }
     case "SEND_OVERDUE_REMINDER": {
-      const customer = await db.customer.findUnique({
-        where: { id: args.customerId, companyId },
-        select: { name: true, email: true },
-      });
-      if (!customer?.email) return { error: "Customer has no email on file." };
-
-      const invoices = await db.invoice.findMany({
-        where: { companyId, customerId: args.customerId, status: { in: ["SENT", "OVERDUE"] } },
-        select: { invoiceNumber: true, totalAmount: true, amountPaid: true, amountCredited: true, dueDate: true },
-      });
-      if (invoices.length === 0) return { error: "No outstanding invoices for this customer." };
-
-      const lines = invoices
-        .map(
-          (inv) =>
-            `<li>${inv.invoiceNumber}: ${formatCurrency(balanceDue(inv))} owed, due ${formatDate(inv.dueDate)}</li>`
-        )
-        .join("");
-
-      await sendEmailForCompany(companyId, {
-        to: customer.email,
-        subject: "Payment reminder: outstanding invoice(s)",
-        html: `<p>Hi ${customer.name},</p><p>This is a friendly reminder that the following invoice(s) are outstanding:</p><ul>${lines}</ul><p>Please arrange payment at your earliest convenience.</p>`,
-      });
-      return { result: { customerEmail: customer.email, invoiceCount: invoices.length } };
+      const user = await getCurrentUser();
+      const [customer] = await customersToChase(companyId, { name: user.name, company: user.company.name }, String(args.customerId));
+      if (!customer) return { error: "Nothing is late for this customer any more." };
+      const { email } = customer;
+      if (!email) return { error: "Customer has no email on file." };
+      await emailChase(companyId, { ...customer, email }, { id: userId, company: user.company.name });
+      return { result: { customerEmail: email, invoiceCount: customer.count } };
     }
     default:
       return { error: `Unknown action type: ${type}` };
@@ -262,9 +231,12 @@ export async function approveAiAction(actionId: string) {
   if (!action || action.status !== "PENDING") {
     return;
   }
+  // Claimed first: two quick presses must not make two invoices.
+  const claimed = await db.aiAction.updateMany({ where: { id: actionId, companyId: session.companyId, status: "PENDING" }, data: { status: "APPROVED" } });
+  if (claimed.count === 0) return;
 
   try {
-    const { result, error } = await executeAiAction(session.companyId, action.type, action.input);
+    const { result, error } = await executeAiAction(session.companyId, session.userId, action.type, action.input);
     await db.aiAction.update({
       where: { id: actionId },
       data: {
@@ -293,7 +265,7 @@ export async function approveAiAction(actionId: string) {
   revalidatePath("/dashboard/projects");
   revalidatePath("/dashboard/support");
   revalidatePath("/dashboard/crm");
-  revalidatePath("/dashboard/invoicing");
+  revalidatePath("/dashboard/invoicing", "layout");
 }
 
 export async function rejectAiAction(actionId: string) {
@@ -310,8 +282,8 @@ export async function rejectAiAction(actionId: string) {
     return;
   }
 
-  await db.aiAction.update({
-    where: { id: actionId },
+  await db.aiAction.updateMany({
+    where: { id: actionId, companyId: session.companyId, status: "PENDING" },
     data: {
       status: "REJECTED",
       decidedByUserId: session.userId,

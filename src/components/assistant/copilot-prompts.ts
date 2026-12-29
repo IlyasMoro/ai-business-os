@@ -17,7 +17,7 @@ const FOR_PAGE: Record<string, string[]> = {
   marketing: ["Which campaign works best?", "What does each lead cost us?"],
   quotes: ["Which deals might close this month?", "How much is in the pipeline?"],
   sales: ["Which orders are still open?", "Summarize this month's sales"],
-  invoicing: ["Who owes me the most?", "Which invoices are overdue?"],
+  invoicing: ["Who should I ask for payment first?", "Which invoices are overdue?"],
   support: ["Which tickets are most urgent?", "List the open tickets"],
   reports: ["Summarize last month's sales", "What revenue can I expect next month?"],
   projects: ["Which projects are active?", "Create a follow up task"],

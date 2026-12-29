@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as z from "zod";
 import { approveAiAction, rejectAiAction, sendChatMessage } from "@/lib/actions/assistant";
+import { AI_ACTION_FIELDS, toActionView } from "@/lib/ai-action-view";
 import { hasRole, requireModuleApi } from "@/lib/dal";
 import { db } from "@/lib/db";
 import { checkSubscriptionAccess } from "@/lib/subscription-access";
@@ -26,11 +27,11 @@ async function conversation(session: Session) {
     where: { companyId: session.companyId, userId: session.userId },
     orderBy: { createdAt: "desc" },
     take: 40,
-    select: { id: true, role: true, content: true, aiActions: { select: { id: true, summary: true, status: true }, orderBy: { createdAt: "asc" } } },
+    select: { id: true, role: true, content: true, aiActions: { select: AI_ACTION_FIELDS, orderBy: { createdAt: "asc" } } },
   });
   return {
     canDecide: hasRole(session, ["OWNER", "ADMIN"]),
-    messages: rows.reverse().map((m) => ({ id: m.id, role: m.role, content: m.content, actions: m.aiActions })),
+    messages: rows.reverse().map((m) => ({ id: m.id, role: m.role, content: m.content, actions: m.aiActions.map(toActionView) })),
   };
 }
 

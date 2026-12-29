@@ -2,6 +2,7 @@ import "server-only";
 import { balanceDue } from "@/lib/invoice-rules";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { subMonths, startOfMonth, endOfMonth } from "date-fns";
+import { draftAiInvoice } from "@/lib/ai-invoice";
 import { lookUp } from "@/lib/ai-lookups";
 import { db } from "@/lib/db";
 import { customerScope, dealScope } from "@/lib/crm-access";
@@ -411,27 +412,14 @@ export async function proposeAiAction(
     }
     case "create_invoice": {
       const parsed = CreateInvoiceArgs.safeParse(rawArgs);
-      if (!parsed.success) return { error: "Invalid arguments for create_invoice." };
+      if (!parsed.success) return { error: "Invalid arguments for create_invoice: it needs a customerId and at least one line with a quantity. Ask what to bill if that is not clear." };
 
-      const customer = await db.customer.findUnique({
-        where: { id: parsed.data.customerId, companyId },
-        select: { id: true, name: true },
-      });
-      if (!customer) return { error: "customerId does not belong to this company." };
+      const draft = await draftAiInvoice(companyId, parsed.data);
+      if ("error" in draft) return draft;
 
-      const dueDate = new Date(parsed.data.dueDate);
-      if (Number.isNaN(dueDate.getTime())) return { error: "Invalid dueDate." };
-
-      const summary = summarizeCreateInvoice(customer.name, parsed.data.dueDate);
+      const summary = summarizeCreateInvoice(draft.customer, draft.invoice.dueDate, formatCurrency(draft.invoice.total));
       const action = await db.aiAction.create({
-        data: {
-          type: "CREATE_INVOICE",
-          summary,
-          input: JSON.stringify(parsed.data),
-          companyId,
-          requestedByUserId,
-          chatMessageId,
-        },
+        data: { type: "CREATE_INVOICE", summary, input: JSON.stringify(draft.invoice), companyId, requestedByUserId, chatMessageId },
       });
       return { id: action.id, summary };
     }

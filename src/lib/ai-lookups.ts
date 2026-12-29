@@ -1,5 +1,8 @@
 import "server-only";
 import { endOfMonth, startOfMonth, subMonths } from "date-fns";
+import { CHASE_REST_DAYS } from "@/lib/chase";
+import { customersToChase } from "@/lib/chase-data";
+import { getCurrentUser } from "@/lib/dal";
 import { customerScope } from "@/lib/crm-access";
 import { db } from "@/lib/db";
 import { formatQty } from "@/lib/quantity";
@@ -53,6 +56,16 @@ export async function lookUp(companyId: string, name: string, rawArgs: unknown, 
           inStock: `${formatQty(p.branchStock.reduce((s, b) => s + b.quantity, 0))}${sign(p.unit)}`,
           byBranch: p.branchStock.map((b) => `${b.branch.name}: ${formatQty(b.quantity)}${sign(p.unit)}`),
         })),
+      };
+    }
+    case "list_customers_to_chase": {
+      const user = await getCurrentUser();
+      const list = await customersToChase(companyId, { name: user.name, company: user.company.name });
+      return {
+        note: `Ready messages for each are on [Who owes you](/dashboard/invoicing/owed), to send by WhatsApp or email. Do not ask again within ${CHASE_REST_DAYS} days.`,
+        customers: list.length,
+        totalLate: formatCurrency(list.reduce((s, c) => s + c.owed, 0)),
+        first: list.slice(0, 15).map((c) => ({ customerId: c.id, name: c.name, late: formatCurrency(c.owed), invoices: c.count, oldestDaysLate: c.days, lastReminded: c.asked ? formatDate(c.asked) : "never", askNow: c.rested, hasEmail: Boolean(c.email) })),
       };
     }
     case "list_open_orders": {

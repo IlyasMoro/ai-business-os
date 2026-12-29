@@ -184,14 +184,28 @@ export const TOOL_DEFINITIONS: Groq.Chat.ChatCompletionTool[] = [
     function: {
       name: "create_invoice",
       description:
-        "Propose creating a new draft invoice for a customer. Requires a customer id from find_customer.",
+        "Propose a draft invoice with its lines. Requires a customer id from find_customer. Prices and VAT are looked up by the system: only give unitPrice when the person named a price, or for something that is not a product. If the person did not say what to bill, ask first.",
       parameters: {
         type: "object",
         properties: {
           customerId: { type: "string" },
-          dueDate: { type: "string", description: "Due date, YYYY-MM-DD." },
+          dueDate: { type: ["string", "null"], description: "Due date, YYYY-MM-DD. Null when the person gave none: it becomes 30 days from today." },
+          lines: {
+            type: "array",
+            description: "What is billed, one entry per product or service.",
+            items: {
+              type: "object",
+              properties: {
+                product: { type: ["string", "null"], description: "Product name or SKU, as the person said it. Null for a service that is not a product." },
+                description: { type: ["string", "null"], description: "Only for a service: what it is." },
+                quantity: { type: "number", description: "How many, or the kilograms or litres." },
+                unitPrice: { type: ["number", "null"], description: "Price for one in rand, before VAT. Null to use the product's own price." },
+              },
+              required: ["quantity"],
+            },
+          },
         },
-        required: ["customerId", "dueDate"],
+        required: ["customerId", "lines"],
       },
     },
   },
@@ -208,6 +222,14 @@ export const TOOL_DEFINITIONS: Groq.Chat.ChatCompletionTool[] = [
         },
         required: ["customerId"],
       },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_customers_to_chase",
+      description: "Customers with invoices past their due date, who to ask for payment first: amount late, days late and when they were last reminded. Read-only.",
+      parameters: { type: "object", properties: {} },
     },
   },
   {
@@ -269,6 +291,7 @@ const READ_TOOL_NAMES = new Set([
   "forecast_next_month_revenue",
   "pipeline_report",
   "campaign_report",
+  "list_customers_to_chase",
   "list_low_stock",
   "find_product",
   "list_open_orders",
@@ -297,6 +320,7 @@ export const TOOL_MODULE: Record<string, ModuleKey> = {
   update_ticket_priority: "support",
   list_overdue_invoices: "invoicing",
   create_invoice: "invoicing",
+  list_customers_to_chase: "invoicing",
   send_overdue_reminder: "invoicing",
   list_projects: "projects",
   create_task: "projects",
@@ -353,8 +377,31 @@ export const CreateInvoiceArgs = z.object({
   dueDate: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, { error: "dueDate must be YYYY-MM-DD." }),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, { error: "dueDate must be YYYY-MM-DD." })
+    .nullish(),
+  lines: z
+    .array(
+      z.object({
+        product: z.string().trim().max(200).nullish(),
+        description: z.string().trim().max(300).nullish(),
+        quantity: z.number().positive().max(1_000_000),
+        unitPrice: z.number().min(0).max(100_000_000).nullish(),
+      })
+    )
+    .min(1)
+    .max(50),
 });
+export type CreateInvoiceInput = z.infer<typeof CreateInvoiceArgs>;
+
+/** The invoice as looked up and shown for approval (lib/ai-invoice.ts). */
+export const AiInvoiceSchema = z.object({
+  customerId: z.string(),
+  dueDate: z.string(),
+  taxRate: z.number(),
+  total: z.number(),
+  lines: z.array(z.object({ productId: z.string().nullable(), description: z.string(), unit: z.enum(["EACH", "KG", "L"]).nullable(), quantity: z.number(), unitPrice: z.number(), usualPrice: z.number().nullable() })).min(1),
+});
+export type AiInvoice = z.infer<typeof AiInvoiceSchema>;
 export const SendOverdueReminderArgs = z.object({
   customerId: z.string().min(1),
 });
@@ -382,10 +429,10 @@ export function summarizeUpdateCustomerStatus(name: string, status: string) {
   return `Set customer "${name}" status to ${word(status)}`;
 }
 
-export function summarizeCreateInvoice(customerName: string, dueDate: string) {
-  return `Create a draft invoice for "${customerName}" due ${day(dueDate)}`;
+export function summarizeCreateInvoice(customerName: string, dueDate: string, total: string) {
+  return `Create a draft invoice for "${customerName}", ${total}, due ${day(dueDate)}`;
 }
 
 export function summarizeSendOverdueReminder(customerName: string) {
-  return `Email "${customerName}" a reminder about their overdue invoice(s)`;
+  return `Email "${customerName}" a payment reminder with their statement`;
 }

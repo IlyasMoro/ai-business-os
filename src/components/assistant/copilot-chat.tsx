@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from "react";
 import { ArrowUp, Check, MapPin, X } from "@/components/ui/icons";
 import { CopilotMark } from "@/components/brand/copilot-mark";
@@ -9,13 +10,14 @@ import { Button } from "@/components/ui-dark/button";
 import { Markdown } from "./markdown";
 import { Welcome } from "./copilot-welcome";
 import { VoiceButton } from "./voice-button";
+import type { ActionView } from "@/lib/ai-action-view";
 import type { Brief } from "@/lib/copilot-brief";
 import { sendChatMessage, approveAiAction, rejectAiAction } from "@/lib/actions/assistant";
 import type { ChatMessageFormState } from "@/lib/validation/assistant";
 
 type ActionStatus = "PENDING" | "APPROVED" | "EXECUTED" | "REJECTED" | "FAILED";
 
-export type CopilotAction = { id: string; summary: string; status: ActionStatus };
+export type CopilotAction = ActionView;
 
 export type CopilotMessage = {
   id: string;
@@ -302,7 +304,7 @@ function ActionCard({ action, canDecide, decide }: { action: CopilotAction; canD
     <div
       className={cn(
         "flex flex-col gap-3 rounded-xl border p-3",
-        !decide && "sm:flex-row sm:items-center sm:justify-between",
+        !decide && !action.lines && "sm:flex-row sm:items-center sm:justify-between",
         isPending
           ? "border-amber-500/30 bg-amber-500/[0.06] light:border-amber-600/30 light:bg-amber-500/[0.08]"
           : "border-white/[0.08] bg-white/[0.03] light:border-slate-200 light:bg-white/60"
@@ -313,6 +315,25 @@ function ActionCard({ action, canDecide, decide }: { action: CopilotAction; canD
         <Badge tone={statusTone[action.status]} className="mt-1.5">
           {statusLabel[action.status]}
         </Badge>
+        {action.lines && (
+          <dl className="mt-3 border-t border-white/10 light:border-slate-300/70">
+            {action.lines.map((l, i) => (
+              <div key={i} className={cn("flex items-baseline justify-between gap-4 py-2", i === action.lines!.length - 1 ? "border-t border-white/10 text-base font-semibold text-slate-50 light:border-slate-300/70 light:text-slate-900" : "text-sm")}>
+                <dt className="min-w-0 break-words">
+                  {l.text}
+                  {l.note && <span className="block text-xs text-slate-400 light:text-slate-600">{l.note}</span>}
+                </dt>
+                <dd className="shrink-0 tabular-nums">{l.amount}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {action.link && (
+          <Link href={action.link.href} className="mt-2 inline-block text-sm font-semibold text-cyan-300 hover:text-cyan-200 light:text-cyan-800">
+            {action.link.label}
+          </Link>
+        )}
+        {action.error && <p className="mt-1.5 text-sm text-red-400 light:text-red-600">{action.error}</p>}
         {failed && <p role="alert" className="mt-1.5 text-sm text-red-400 light:text-red-600">That could not be saved. Please try again.</p>}
       </div>
       {isPending &&
